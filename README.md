@@ -60,4 +60,6 @@ The guidance draws on *Refactoring UI*, *Practical Typography*, Laws of UX, WCAG
 
 **Round 2, expressive pages** (Awwwards-style studio portfolio, Apple-style earbuds launch, Linear/Raycast-style SaaS hero): **with the skill 31/31, plain Claude 28/31.** Two of plain Claude's failures are the same bug: content hidden until JavaScript runs, so a slow CDN or a script error leaves a blank page (a preloader stuck at "0", an invisible hero headline). Visually both versions are strong; the skill's runs each fixed 5–8 problems they found in their own screenshots.
 
+**Round 3, mobile** (iPhone habit-app prototype, mobile-first restaurant booking page, Expo/React Native budgeting screen): **with the skill 25/27, plain Claude 22/27.** Plain Claude's booking page is 967px wide on a 375px phone, so iPhones load it zoomed out; the skill's run hit the same bug, saw it in its own screenshot and fixed it. Both Expo screens rendered a growing list with `ScrollView` + `map`, a gap now fixed in the skill's mobile guide.
+
 See the side-by-side samples on the [website](https://jaiparmani.github.io/ui-craft-skill/#tested), or open `frontend-design-excellence-workspace/review-iteration-2.html` for every output and grade.

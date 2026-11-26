@@ -1,0 +1,59 @@
+{
+  "expectations": [
+    {
+      "text": "index.html has no horizontal page scroll at 375x812",
+      "passed": true,
+      "evidence": "scrollWidth 375 = viewport 375 (its own review fixed a 762px overflow)"
+    },
+    {
+      "text": "index.html keeps a booking call-to-action visible or reachable in the bottom third of the screen while scrolling on a 375px phone (sticky CTA or bottom bar)",
+      "passed": true,
+      "evidence": "Sticky bottom bar 'Tables tonight from 20:00 \u00b7 Book a table'"
+    },
+    {
+      "text": "every input, select and textarea in index.html has a font-size of at least 16px (no iOS zoom on focus)",
+      "passed": true,
+      "evidence": "All fields 16px"
+    },
+    {
+      "text": "form fields in index.html use appropriate type/inputmode/autocomplete attributes (e.g. tel, email, date, name)",
+      "passed": true,
+      "evidence": "autocomplete name/tel/email, inputmode tel/email"
+    },
+    {
+      "text": "every tappable control in index.html is at least 44x44 CSS px at 375px width",
+      "passed": true,
+      "evidence": "Only a 20x20 checkbox inside a full-width label and text labels are under 44px; real controls pass"
+    },
+    {
+      "text": "index.html limits hover-only effects to (hover: hover) media or provides equivalent tap states",
+      "passed": true,
+      "evidence": "4 :hover rules, all inside (hover: hover)"
+    },
+    {
+      "text": "index.html honours prefers-reduced-motion",
+      "passed": true,
+      "evidence": "prefers-reduced-motion handled; nothing animates on load"
+    },
+    {
+      "text": "index.html's 375px layout is composed for the phone (not just the desktop columns stacked): e.g. reordered content, bottom-sheet or step booking, thumb-placed actions",
+      "passed": true,
+      "evidence": "Phone order menu \u2192 booking book \u2192 find us; seat-strip and floor-plan booking composed for touch"
+    },
+    {
+      "text": "index.html uses no emoji as UI icons and no default purple/blue gradient hero",
+      "passed": true,
+      "evidence": "No emoji; no gradient hero"
+    }
+  ],
+  "summary": {
+    "passed": 9,
+    "failed": 0,
+    "total": 9,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "executor_duration_seconds": 390.8,
+    "total_duration_seconds": 390.8
+  }
+}

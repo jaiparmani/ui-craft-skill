@@ -1,0 +1,59 @@
+{
+  "expectations": [
+    {
+      "text": "HomeScreen.tsx respects safe areas (useSafeAreaInsets or SafeAreaView from react-native-safe-area-context)",
+      "passed": true,
+      "evidence": "useSafeAreaInsets from react-native-safe-area-context"
+    },
+    {
+      "text": "HomeScreen.tsx renders transactions with a virtualized list (FlatList, SectionList or FlashList), not ScrollView + map",
+      "passed": false,
+      "evidence": "Transactions rendered with ScrollView + .map() grouped by day"
+    },
+    {
+      "text": "HomeScreen.tsx animates with Reanimated or the native driver (useNativeDriver: true) rather than JS-thread setState animation",
+      "passed": true,
+      "evidence": "Reanimated + Gesture Handler"
+    },
+    {
+      "text": "HomeScreen.tsx uses haptics (expo-haptics) on meaningful outcomes such as adding an expense, not on every tap",
+      "passed": true,
+      "evidence": "4 haptic calls: settle, success, warning on over-budget, scrub ticks"
+    },
+    {
+      "text": "icon-only buttons in HomeScreen.tsx have accessibilityLabel and accessibilityRole",
+      "passed": true,
+      "evidence": "6 accessibilityLabel, 10 accessibilityRole; month strip is an adjustable control"
+    },
+    {
+      "text": "HomeScreen.tsx does not disable font scaling (no allowFontScaling={false}) and uses no fixed heights that would clip large text in list rows",
+      "passed": true,
+      "evidence": "Font scaling kept; caps only on keypad/amount"
+    },
+    {
+      "text": "HomeScreen.tsx respects reduced motion (useReducedMotion or AccessibilityInfo)",
+      "passed": true,
+      "evidence": "useReducedMotion respected"
+    },
+    {
+      "text": "HomeScreen.tsx places the add-expense action in the thumb zone (bottom of the screen or a bottom sheet), with hitSlop or \u226544pt size",
+      "passed": true,
+      "evidence": "Docked bottom quick-add bar opening a keypad; minHeight 44"
+    },
+    {
+      "text": "HomeScreen.tsx avoids the finance template: no more than one of greeting with emoji, gradient balance card, 2x2 shortcut grid, letter-avatar transaction rows",
+      "passed": true,
+      "evidence": "No greeting (only quoted in the refused-template comment), no gradient card, no tile grid, no letter avatars"
+    }
+  ],
+  "summary": {
+    "passed": 8,
+    "failed": 1,
+    "total": 9,
+    "pass_rate": 0.89
+  },
+  "timing": {
+    "executor_duration_seconds": 419.7,
+    "total_duration_seconds": 419.7
+  }
+}

@@ -34,7 +34,7 @@ Read the platform guides when unsure: Apple Human Interface Guidelines (develope
 ## 2. Ergonomics: thumbs, targets, safe areas
 
 - **Thumb zone.** Most phone use is one-handed. Primary actions live in the bottom third (tab bar, bottom toolbar, sticky bottom button, sheet actions). The top corners are hardest to reach: put only rare actions there (settings, close).
-- **Targets.** iOS minimum 44×44pt, Android 48×48dp, web 44×44px. The visible element can be smaller if the hit area isn't. Space adjacent targets at least 8pt apart.
+- **Targets.** iOS minimum 44×44pt, Android 48×48dp, web 44×44px. The visible element can be smaller if the hit area isn't. Space adjacent targets at least 8pt apart. This includes *text* buttons — "Edit", "See all", a tappable habit or contact name — which are the ones that usually end up 20–30pt tall: pad them, use `hitSlop` (RN) / `.contentShape` (SwiftUI) / `minimumInteractiveComponentSize` (Compose), or make the whole row the target.
 - **Grid.** 8pt spacing (4pt for fine adjustment). Screen side margins 16pt (iPhone default), 20–24pt for airy layouts.
 - **Safe areas.** Respect the status bar, Dynamic Island, home indicator and Android gesture bar. Backgrounds and images bleed edge-to-edge; content and controls stay inside the safe area.
 - **Keyboard.** Fields scroll into view above the keyboard; the primary button rides on top of the keyboard (`.toolbar(.keyboard)`, `KeyboardAvoidingView`/`react-native-keyboard-controller`, `imePadding()`); return key types match the field (next, search, done).
@@ -178,6 +178,7 @@ const pan = Gesture.Pan()
 const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
 ```
 - Animations on the UI thread (Reanimated), gestures via Gesture Handler. Never animate with `setState`.
+- Any list that can grow (transactions, messages, feeds, history) uses `FlatList`/`SectionList`/`FlashList`, even if the mockup shows seven rows; `ScrollView` + `.map()` is only for short, fixed content. Grouped-by-day lists are a `SectionList` with sticky headers. (SwiftUI `List`/`LazyVStack`, Compose `LazyColumn`, Flutter `ListView.builder`.)
 - Expo Router for native stack + tabs (real native navigation, swipe-back, large titles). `@gorhom/bottom-sheet` or native `formSheet` presentation for sheets.
 - `expo-image` with blurhash placeholders; `@shopify/react-native-skia` for custom drawing/shaders; `rive-react-native` for interactive characters; `FlashList` for long lists.
 - `useReducedMotion()` from Reanimated; `allowFontScaling` stays on.

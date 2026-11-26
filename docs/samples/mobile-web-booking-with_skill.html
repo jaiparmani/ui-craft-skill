@@ -1,0 +1,808 @@
+<!doctype html>
+<!--
+  Ember & Rye — mobile-first menu + booking page (single file).
+
+  Brief
+  - Who & job: people on a phone, usually that afternoon or evening, deciding whether to eat here
+    tonight. They want to know what's coming out of the oven and whether there's a table.
+  - Primary action: "Book a table" (sticky in the thumb zone on phones; the booking book itself on desktop).
+  - Density: compact and readable; a printed menu sheet, not a marketing page.
+  - Direction: Ledger / Print (the daily menu sheet + the reservations book), warm paper, soot ink, one ember.
+  - Template refused: full-bleed dark food photo, "Experience the art of fire" in gold Playfair italic,
+    centered hero, three cards (Our story / Menu / Reservations), a generic date-picker form at the bottom.
+  - Material: the menu sheet printed fresh each afternoon (date at the top, things struck through when they
+    run out); the oven's wood log (which wood, what temperature, since when); the reservations book with
+    the room drawn in pencil — counter stools in front of the oven, two-tops, four-tops, the long table.
+    Governing metaphor: the menu sheet + the booking book the host keeps at the door.
+  - Departures: (structure) the first screen is tonight's sheet — date, oven log, dishes — no hero image;
+    booking is a book of times with seats left, not a form. (material) paper + soot + one ember, typeset like
+    a printed sheet. (interaction) you see the actual room: picking a time shows which of the 40 seats are
+    free, and your table is pencilled in.
+  - The one idea only this restaurant can show: 40 seats. Every time slot says how many are left, and the
+    floor plan shows exactly where you'd sit — including the 10 stools facing the fire.
+  - Motion budget: (1) pick a time / party size -> your table fills in ember on the plan (signature, user-caused);
+    (2) slots that can't fit your party dim when party size changes; (3) submit -> button holds, then the
+    confirmation slip replaces the form. Load-time motion: none. Reduced motion: instant changes.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f1eadd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1814" media="(prefers-color-scheme: dark)">
+<title>Ember &amp; Rye · Wood-fired, Lisbon · Tonight's menu and tables</title>
+<meta name="description" content="Wood-fired kitchen in Bairro Alto, Lisbon. 40 seats. See what's coming out of the oven tonight and book a table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* paper, soot, ember */
+    --paper: oklch(0.948 0.018 78);
+    --paper-2: oklch(0.918 0.024 76);
+    --sheet: oklch(0.975 0.012 80);
+    --ink: oklch(0.24 0.018 55);
+    --ink-2: oklch(0.42 0.02 55);
+    --ink-3: oklch(0.52 0.02 60);
+    --rule: oklch(0.24 0.018 55 / 0.16);
+    --rule-strong: oklch(0.24 0.018 55 / 0.42);
+    --ember: oklch(0.56 0.17 42);
+    --ember-ink: oklch(0.985 0.01 80);
+    --ember-soft: oklch(0.56 0.17 42 / 0.13);
+    --taken: oklch(0.24 0.018 55 / 0.62);
+    --error: oklch(0.5 0.17 28);
+    --ok: oklch(0.47 0.08 150);
+
+    --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+    --sans: "Public Sans", system-ui, -apple-system, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+    /* type scale: 13 / 15 / 17 / 21 / 28 / 44 */
+    --t-xs: 0.8125rem; --t-s: 0.9375rem; --t-m: 1.0625rem; --t-l: 1.3125rem; --t-xl: 1.75rem; --t-xxl: clamp(2.25rem, 7vw + 0.5rem, 2.75rem);
+    /* spacing 4px scale */
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px; --s16: 64px;
+    --r: 6px; --r-s: 3px;
+    --e-out: cubic-bezier(.2,.8,.2,1);
+    --e-io: cubic-bezier(.6,0,.3,1);
+    --d1: 140ms; --d2: 260ms; --d3: 420ms;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: oklch(0.2 0.012 55);
+      --paper-2: oklch(0.24 0.014 55);
+      --sheet: oklch(0.235 0.013 55);
+      --ink: oklch(0.93 0.018 80);
+      --ink-2: oklch(0.79 0.018 75);
+      --ink-3: oklch(0.68 0.018 70);
+      --rule: oklch(0.93 0.018 80 / 0.14);
+      --rule-strong: oklch(0.93 0.018 80 / 0.36);
+      --ember: oklch(0.68 0.16 48);
+      --ember-ink: oklch(0.18 0.02 50);
+      --ember-soft: oklch(0.68 0.16 48 / 0.16);
+      --taken: oklch(0.93 0.018 80 / 0.5);
+      --error: oklch(0.7 0.15 30);
+      --ok: oklch(0.75 0.09 150);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 64px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 400 var(--t-m)/1.5 var(--serif);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* faint paper tooth */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .5;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.22 0 0 0 0 0.15 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  :focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; border-radius: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  .wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding-inline: var(--s4); }
+
+  /* ---------- masthead ---------- */
+  .mast {
+    position: sticky; top: 0; z-index: 20; background: color-mix(in oklch, var(--paper) 94%, transparent);
+    border-bottom: 1px solid var(--rule);
+    padding-top: env(safe-area-inset-top);
+  }
+  @supports (backdrop-filter: blur(1px)) { .mast { backdrop-filter: blur(8px); } }
+  .mast .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: var(--s4); }
+  .mark { display: flex; align-items: baseline; gap: var(--s2); text-decoration: none; }
+  .mark b { font: 600 1.25rem/1 var(--serif); letter-spacing: -0.01em; }
+  .mark span { font: 400 var(--t-xs)/1 var(--sans); color: var(--ink-3); white-space: nowrap; }
+  .mast nav { display: flex; gap: var(--s1); }
+  .mast nav a {
+    font: 500 var(--t-s)/1 var(--sans); text-decoration: none; padding: 0 var(--s3); min-height: 44px;
+    display: inline-flex; align-items: center; border-radius: var(--r); color: var(--ink-2); white-space: nowrap;
+  }
+  .mast nav a:active { background: var(--paper-2); }
+  @media (hover: hover) and (pointer: fine) { .mast nav a:hover { color: var(--ink); background: var(--paper-2); } }
+  .mast nav .hide-s { display: none; }
+  @media (min-width: 560px) { .mast nav .hide-s { display: inline-flex; } }
+
+  /* ---------- layout ---------- */
+  main .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s10); padding-block: var(--s6) var(--s16); }
+  @media (min-width: 960px) {
+    main .wrap { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s12); align-items: start; padding-block: var(--s10) var(--s16); }
+    #tonight { grid-column: 1; grid-row: 1; }
+    .find { grid-column: 1; grid-row: 2; }
+    .book-col { grid-column: 2; grid-row: 1 / span 2; }
+  }
+
+  /* ---------- tonight's sheet ---------- */
+  .dateline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s1) var(--s4); font: 400 var(--t-xs)/1.4 var(--mono); color: var(--ink-3); border-bottom: 1px solid var(--rule-strong); padding-bottom: var(--s2); }
+  h1 { font: 500 var(--t-xxl)/1.04 var(--serif); letter-spacing: -0.02em; margin: var(--s5) 0 var(--s3); text-wrap: balance; }
+  h1 em { font-style: italic; font-weight: 400; color: var(--ink-2); }
+  .lede { margin: 0; color: var(--ink-2); max-width: 58ch; text-wrap: pretty; }
+  .lede strong { color: var(--ink); font-weight: 600; }
+
+  /* oven log */
+  .oven { margin: var(--s6) 0 0; padding: var(--s3) 0; border-block: 1px solid var(--rule); display: grid; grid-template-columns: auto minmax(0,1fr); gap: var(--s2) var(--s4); font-size: var(--t-s); }
+  .oven dt { font: 400 var(--t-xs)/1.6 var(--mono); color: var(--ink-3); }
+  .oven dd { margin: 0; }
+  .oven .temp { font-family: var(--mono); font-size: var(--t-s); }
+
+  h2 { font: 600 var(--t-l)/1.2 var(--serif); margin: 0; letter-spacing: -0.005em; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); margin: var(--s10) 0 var(--s2); }
+  .sec-head small { font: 400 var(--t-xs)/1.3 var(--sans); color: var(--ink-3); text-align: right; }
+
+  .course { margin: 0; padding: 0; list-style: none; }
+  .course-label { font: italic 400 var(--t-s)/1 var(--serif); color: var(--ink-3); margin: var(--s6) 0 var(--s1); }
+  .dish { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px var(--s4); padding: var(--s3) 0; border-bottom: 1px dashed var(--rule); }
+  .dish h3 { font: 500 var(--t-m)/1.3 var(--serif); margin: 0; }
+  .dish p { grid-column: 1; margin: 0; font-size: var(--t-s); line-height: 1.45; color: var(--ink-2); max-width: 52ch; }
+  .dish .price { grid-row: 1; grid-column: 2; font: 400 var(--t-s)/1.6 var(--mono); text-align: right; white-space: nowrap; }
+  .dish .wood { grid-column: 1 / -1; font: 400 var(--t-xs)/1.4 var(--mono); color: var(--ink-3); display: flex; gap: var(--s3); flex-wrap: wrap; margin-top: 2px; }
+  .dish .wood .left { color: var(--ember); }
+  .dish.out h3, .dish.out .price { text-decoration: line-through; text-decoration-thickness: 1.5px; color: var(--ink-3); }
+  .dish.out p { color: var(--ink-3); }
+  .dish.out .wood .gone { color: var(--ink-2); }
+
+  .note { margin: var(--s6) 0 0; font-size: var(--t-s); color: var(--ink-2); max-width: 60ch; }
+
+  .find { display: grid; gap: var(--s6); grid-template-columns: minmax(0,1fr); border-top: 1px solid var(--rule-strong); padding-top: var(--s5); font-size: var(--t-s); }
+  @media (min-width: 560px) { .find { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+  .find h2 { font-size: var(--t-m); margin-bottom: var(--s2); }
+  .find p { margin: 0; color: var(--ink-2); }
+  .find a { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; }
+  .hours { margin: 0; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 2px var(--s4); color: var(--ink-2); }
+  .hours dt { color: var(--ink); }
+  .hours dd { margin: 0; font-family: var(--mono); font-size: var(--t-xs); line-height: 1.75; }
+
+  /* ---------- the book ---------- */
+  .book { --pad: var(--s4); background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r); padding: var(--s5) var(--s4) var(--s6); box-shadow: 0 1px 0 var(--rule), 0 12px 32px -22px oklch(0.3 0.04 50 / .45); }
+  @media (min-width: 420px) { .book { --pad: var(--s5); padding-inline: var(--s5); } }
+  .book > h2 { font-size: var(--t-xl); letter-spacing: -0.015em; }
+  .book > .sub { margin: var(--s1) 0 0; font-size: var(--t-s); color: var(--ink-2); }
+
+  .field-label { display: block; font: 500 var(--t-xs)/1.3 var(--sans); color: var(--ink-2); margin: var(--s6) 0 var(--s2); }
+  fieldset { border: 0; padding: 0; margin: var(--s6) 0 0; min-width: 0; }
+  legend { padding: 0; float: left; width: 100%; }
+  legend.field-label { margin-top: 0; }
+  legend + * { clear: both; }
+
+  /* party size stepper */
+  .party { display: flex; align-items: center; gap: var(--s3); }
+  .step { width: 44px; height: 44px; border-radius: var(--r); border: 1px solid var(--rule-strong); background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer; touch-action: manipulation; transition: background var(--d1); }
+  .step:active { background: var(--paper-2); }
+  .step:disabled { opacity: .35; cursor: not-allowed; }
+  @media (hover: hover) and (pointer: fine) { .step:not(:disabled):hover { background: var(--paper-2); } }
+  .party output { font: 500 var(--t-l)/1 var(--serif); min-width: 7.5ch; text-align: center; }
+  .party .big { font: 400 var(--t-xs)/1.35 var(--sans); color: var(--ink-3); flex: 1; min-width: 0; }
+
+  /* days */
+  .days { display: flex; gap: var(--s2); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; margin-inline: calc(var(--pad) * -1); padding: 2px var(--pad); scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); }
+  .days::-webkit-scrollbar { display: none; }
+  .day { flex: none; scroll-snap-align: start; min-width: 64px; min-height: 56px; padding: var(--s2) var(--s2); border: 1px solid var(--rule); border-radius: var(--r); background: transparent; color: var(--ink); cursor: pointer; text-align: left; touch-action: manipulation; display: grid; gap: 2px; font: inherit; }
+  .day span { font: 400 var(--t-xs)/1 var(--sans); color: var(--ink-3); }
+  .day b { font: 500 var(--t-m)/1.1 var(--serif); }
+  .day[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  .day[aria-pressed="true"] span { color: color-mix(in oklch, var(--paper) 75%, transparent); }
+  .day:disabled { cursor: not-allowed; border-style: dashed; color: var(--ink-3); }
+  .day:disabled b { text-decoration: line-through; }
+
+  /* slots: lines in the book */
+  .slots { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-strong); }
+  .slot { display: grid; grid-template-columns: 4.5ch minmax(0,1fr) auto; align-items: center; gap: var(--s3); width: 100%; min-height: 48px; padding: var(--s2) var(--s2); border: 0; border-bottom: 1px solid var(--rule); background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; touch-action: manipulation; transition: opacity var(--d2) var(--e-out), background var(--d1); }
+  .slot .t { font: 500 var(--t-m)/1 var(--mono); }
+  .slot .bar { height: 6px; display: flex; gap: 1px; }
+  .slot .bar i { flex: 1; background: var(--taken); border-radius: 1px; }
+  .slot .bar i.f { background: transparent; box-shadow: inset 0 0 0 1px var(--rule-strong); }
+  .slot .n { font: 400 var(--t-xs)/1 var(--sans); color: var(--ink-2); white-space: nowrap; min-width: 9.5ch; text-align: right; }
+  .slot:active { background: var(--paper-2); }
+  @media (hover: hover) and (pointer: fine) { .slot:not(:disabled):hover { background: var(--paper-2); } }
+  .slot[aria-pressed="true"] { background: var(--ember-soft); box-shadow: inset 3px 0 0 var(--ember); }
+  .slot[aria-pressed="true"] .n { color: var(--ink); font-weight: 600; }
+  .slot:disabled { cursor: not-allowed; opacity: .42; }
+  .slot:disabled .n { color: var(--ink-3); }
+
+  /* floor plan */
+  .plan-wrap { margin-top: var(--s5); }
+  .plan-cap { display: flex; justify-content: space-between; gap: var(--s3); align-items: baseline; font: 400 var(--t-xs)/1.35 var(--sans); color: var(--ink-3); margin-bottom: var(--s2); }
+  .plan-cap b { font-weight: 600; color: var(--ink); }
+  .plan { border: 1px solid var(--rule-strong); border-radius: var(--r-s); padding: var(--s3); display: grid; gap: var(--s3); background:
+      repeating-linear-gradient(0deg, transparent 0 15px, var(--rule) 15px 16px) , transparent; background-blend-mode: normal; }
+  .oven-shape { height: 26px; border-radius: 999px 999px 0 0 / 26px 26px 0 0; border: 1px solid var(--rule-strong); border-bottom: 0; display: grid; place-items: center; font: italic 400 var(--t-xs)/1 var(--serif); color: var(--ink-2); width: 62%; margin: 0 auto; background: var(--sheet); position: relative; }
+  .oven-shape::after { content: ""; position: absolute; left: 50%; bottom: -1px; width: 30%; height: 3px; transform: translateX(-50%); background: var(--ember); border-radius: 2px; opacity: .9; }
+  .counter { display: grid; gap: 4px; background: var(--sheet); }
+  .counter .bar-top { height: 8px; border: 1px solid var(--rule-strong); border-radius: 2px; }
+  .stools { display: grid; grid-template-columns: repeat(10, minmax(0, 20px)); justify-content: space-between; gap: 4px; padding-inline: 2px; }
+  .seat { aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--rule-strong); background: var(--sheet); transition: background var(--d2) var(--e-out), box-shadow var(--d2), transform var(--d2) var(--e-out); }
+  .seat.x { background: var(--taken); box-shadow: none; }
+  .seat.me { background: var(--ember); box-shadow: none; transform: scale(1.12); }
+  .tables { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: var(--s3) var(--s2); }
+  .tbl { display: grid; gap: 3px; justify-items: center; }
+  .tbl.two { grid-column: span 2; }
+  .tbl.four { grid-column: span 2; }
+  .tbl.six { grid-column: 1 / -1; }
+  .tbl .row { display: flex; gap: 4px; justify-content: center; width: 100%; }
+  .tbl .row .seat { width: 10px; height: 10px; aspect-ratio: auto; }
+  .tbl .top { width: 100%; max-width: 74px; height: 22px; border: 1px solid var(--rule-strong); border-radius: 2px; display: grid; place-items: center; font: 400 10px/1 var(--mono); color: var(--ink-3); background: var(--sheet); transition: background var(--d2) var(--e-out), color var(--d2), border-color var(--d2); }
+  .tbl.four .top { max-width: 74px; height: 30px; }
+  .tbl.six .top { max-width: 210px; height: 24px; }
+  .tbl.x .top { background: var(--taken); border-color: transparent; color: var(--sheet); }
+  .tbl.x .seat { background: var(--taken); box-shadow: none; }
+  .tbl.me .top { background: var(--ember); border-color: transparent; color: var(--ember-ink); }
+  .tbl.me .seat { background: var(--ember); box-shadow: none; }
+  .legend { display: flex; gap: var(--s4); flex-wrap: wrap; margin-top: var(--s2); font: 400 var(--t-xs)/1 var(--sans); color: var(--ink-3); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--rule-strong); }
+  .legend i.x { background: var(--taken); box-shadow: none; }
+  .legend i.me { background: var(--ember); box-shadow: none; }
+
+  .pref { display: flex; align-items: center; gap: var(--s3); min-height: 44px; margin-top: var(--s3); font: 400 var(--t-s)/1.3 var(--sans); cursor: pointer; }
+  .pref input { width: 20px; height: 20px; accent-color: var(--ember); margin: 0; flex: none; }
+
+  /* details */
+  .details { display: grid; gap: var(--s4); margin-top: var(--s2); }
+  .f label { display: block; font: 500 var(--t-xs)/1.3 var(--sans); color: var(--ink-2); margin-bottom: 6px; }
+  .f label .opt { font-weight: 400; color: var(--ink-3); }
+  .f input, .f textarea {
+    width: 100%; font: 400 16px/1.4 var(--sans); color: var(--ink); background: var(--paper);
+    border: 1px solid var(--rule-strong); border-radius: var(--r); padding: 11px 12px; min-height: 46px;
+    transition: border-color var(--d1), box-shadow var(--d1);
+  }
+  .f textarea { min-height: 72px; resize: vertical; }
+  .f input:focus-visible, .f textarea:focus-visible { outline: none; border-color: var(--ember); box-shadow: 0 0 0 3px var(--ember-soft); }
+  .f[data-err] input { border-color: var(--error); }
+  .f .err { display: none; font: 500 var(--t-xs)/1.35 var(--sans); color: var(--error); margin-top: 6px; }
+  .f[data-err] .err { display: flex; gap: 6px; align-items: center; }
+  .two-up { display: grid; gap: var(--s4); }
+  @media (min-width: 420px) and (max-width: 959px), (min-width: 1100px) { .two-up { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+
+  .summary { margin: var(--s6) 0 var(--s3); font-size: var(--t-s); color: var(--ink-2); min-height: 1.5em; }
+  .summary b { color: var(--ink); font-weight: 600; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); width: 100%; min-height: 52px;
+    padding: 0 var(--s5); border: 0; border-radius: var(--r); background: var(--ember); color: var(--ember-ink);
+    font: 600 var(--t-m)/1 var(--sans); cursor: pointer; touch-action: manipulation; text-decoration: none;
+    transition: transform var(--d1) var(--e-out), filter var(--d1), opacity var(--d1);
+  }
+  .btn:active { transform: scale(.985); filter: brightness(.94); }
+  @media (hover: hover) and (pointer: fine) { .btn:hover { filter: brightness(1.06); } }
+  .btn[aria-busy="true"] { opacity: .75; cursor: progress; }
+  .btn:disabled:not([aria-busy="true"]) { opacity: .45; cursor: not-allowed; }
+  .btn .spin { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; display: none; }
+  .btn[aria-busy="true"] .spin { display: block; }
+  @keyframes spin { to { transform: rotate(1turn); } }
+  .fine { margin: var(--s3) 0 0; font: 400 var(--t-xs)/1.45 var(--sans); color: var(--ink-3); }
+
+  /* confirmation slip */
+  .slip { display: none; }
+  .book.done form { display: none; }
+  .book.done .slip { display: block; animation: slip var(--d3) var(--e-out); }
+  @keyframes slip { from { opacity: 0; transform: translateY(8px); } }
+  .slip .ok { display: flex; align-items: center; gap: var(--s2); color: var(--ok); font: 600 var(--t-s)/1 var(--sans); }
+  .slip h2 { font-size: var(--t-xl); margin: var(--s3) 0 var(--s4); }
+  .ticket { border-top: 1px dashed var(--rule-strong); border-bottom: 1px dashed var(--rule-strong); padding: var(--s3) 0; margin: 0; display: grid; grid-template-columns: auto minmax(0,1fr); gap: var(--s2) var(--s4); font-size: var(--t-s); }
+  .ticket dt { font: 400 var(--t-xs)/1.7 var(--mono); color: var(--ink-3); }
+  .ticket dd { margin: 0; }
+  .slip p { font-size: var(--t-s); color: var(--ink-2); }
+  .link-btn { background: none; border: 0; padding: 0; min-height: 44px; font: 500 var(--t-s)/1 var(--sans); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+  /* sticky thumb bar (phones) */
+  .thumb {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    padding: var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));
+    background: color-mix(in oklch, var(--paper) 92%, transparent); border-top: 1px solid var(--rule);
+    display: flex; gap: var(--s3); align-items: center;
+    transform: translateY(0); transition: transform var(--d2) var(--e-io);
+  }
+  @supports (backdrop-filter: blur(1px)) { .thumb { backdrop-filter: blur(10px); } }
+  .thumb .left { flex: 1; min-width: 0; font: 400 var(--t-xs)/1.3 var(--sans); color: var(--ink-2); }
+  .thumb .left b { display: block; font: 500 var(--t-s)/1.25 var(--serif); color: var(--ink); }
+  .thumb .btn { width: auto; flex: none; min-height: 48px; }
+  .thumb[data-hidden] { transform: translateY(110%); }
+  @media (min-width: 960px) { .thumb { display: none; } }
+  body { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  @media (min-width: 960px) { body { padding-bottom: 0; } }
+
+  footer { position: relative; z-index: 1; border-top: 1px solid var(--rule); }
+  footer .wrap { padding-block: var(--s5); font: 400 var(--t-xs)/1.5 var(--sans); color: var(--ink-3); display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); justify-content: space-between; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+    .btn .spin { animation: none; border-right-color: currentColor; opacity: .6; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Lucide icons (ISC) -->
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+</svg>
+
+<header class="mast">
+  <div class="wrap">
+    <a class="mark" href="#top" aria-label="Ember &amp; Rye, top of page"><b>Ember &amp; Rye</b><span>Bairro Alto, Lisboa</span></a>
+    <nav aria-label="Page">
+      <a href="#tonight" class="hide-s">Tonight</a>
+      <a href="#find" class="hide-s">Find us</a>
+      <a href="tel:+351213460418"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg><span class="sr">Call </span><span class="hide-s" >213 460 418</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+
+    <!-- ===== tonight's sheet ===== -->
+    <section id="tonight" aria-labelledby="h-tonight">
+      <div class="dateline"><span id="dl-date">Thursday 26 November</span><span>Sheet printed <span id="dl-printed">16:40</span></span></div>
+      <h1 id="h-tonight">Tonight’s menu, <em id="h-day">Thursday</em></h1>
+      <p class="lede">A wood-fired kitchen with forty seats, ten of them at the counter facing the oven. The menu changes with what comes in from the coast and the Alentejo; this is <strong>what’s on tonight</strong>.</p>
+
+      <dl class="oven" aria-label="Oven log">
+        <dt>Lit</dt><dd>15:10, holm oak from Montemor</dd>
+        <dt>Now</dt><dd>About <span class="temp">410°C</span> at the floor, falling through service</dd>
+        <dt>Kitchen</dt><dd>18:30 to 23:00, last orders 22:15</dd>
+      </dl>
+
+      <div class="sec-head"><h2>From the oven</h2><small>Prices in €, bread on every table</small></div>
+
+      <p class="course-label">To start</p>
+      <ul class="course">
+        <li class="dish">
+          <h3>Rye sourdough, cultured butter</h3><span class="price">4</span>
+          <p>From this morning’s bake. Smoked Tavira salt.</p>
+          <span class="wood">oak · baked 07:00</span>
+        </li>
+        <li class="dish">
+          <h3>Leeks charred in the embers</h3><span class="price">11</span>
+          <p>Toasted hazelnut, grated Serra da Estrela, brown butter vinaigrette.</p>
+          <span class="wood">buried in the coals</span>
+        </li>
+        <li class="dish">
+          <h3>Carabineiro on the grill</h3><span class="price">19</span>
+          <p>One scarlet prawn from Olhão, split, with its own head butter on toast.</p>
+          <span class="wood">olive wood · <span class="left">7 left</span></span>
+        </li>
+      </ul>
+
+      <p class="course-label">From the oven floor</p>
+      <ul class="course">
+        <li class="dish">
+          <h3>Bísaro pork neck, six hours</h3><span class="price">24</span>
+          <p>Cooked overnight in the falling oven. Quince, mustard leaves, the pan juices.</p>
+          <span class="wood">holm oak · overnight</span>
+        </li>
+        <li class="dish">
+          <h3>Whole sea bream, for two</h3><span class="price">48</span>
+          <p>Line-caught off Sesimbra, roasted over vine cuttings. Lemon, parsley, potatoes from the ashes.</p>
+          <span class="wood">vine cuttings · <span class="left">3 left</span></span>
+        </li>
+        <li class="dish">
+          <h3>Pumpkin from the embers</h3><span class="price">13</span>
+          <p>Brown butter, white miso, pumpkin seeds roasted in the same tray.</p>
+          <span class="wood">holm oak</span>
+        </li>
+      </ul>
+
+      <p class="course-label">To finish</p>
+      <ul class="course">
+        <li class="dish out">
+          <h3>Rye pudding in the last of the heat</h3><span class="price">8</span>
+          <p>Burnt honey, sheep’s milk cream.</p>
+          <span class="wood"><span class="gone">sold out tonight, back tomorrow</span></span>
+        </li>
+        <li class="dish">
+          <h3>Queijo de Nisa, fig jam, rye crackers</h3><span class="price">9</span>
+          <p>Sheep’s cheese from the Alto Alentejo.</p>
+          <span class="wood">no fire needed</span>
+        </li>
+      </ul>
+
+      <p class="note">Tell us about allergies when you book; most dishes can be cooked without dairy or gluten. The full menu runs to about twenty dishes and is printed at 16:40 each day.</p>
+
+    </section>
+
+    <!-- ===== the book ===== -->
+    <div class="book-col">
+      <section class="book" id="book" aria-labelledby="h-book">
+        <h2 id="h-book">Book a table</h2>
+        <p class="sub" id="book-sub">We keep tables for 15 minutes after your time.</p>
+
+        <form id="form" novalidate>
+          <span class="field-label" id="lbl-party">How many of you</span>
+          <div class="party" role="group" aria-labelledby="lbl-party">
+            <button type="button" class="step" id="minus" aria-label="One fewer person"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button>
+            <output id="party" aria-live="polite">2 people</output>
+            <button type="button" class="step" id="plus" aria-label="One more person"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+            <span class="big" id="party-note">Up to 8 online.</span>
+          </div>
+
+          <fieldset>
+            <legend class="field-label">Which night</legend>
+            <div class="days" id="days"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend class="field-label" id="slots-legend">What time</legend>
+            <ul class="slots" id="slots"><li style="padding:12px 0;font:400 13px/1.4 var(--sans);color:var(--ink-3)">Times load with the page. If you see this, call us on 213 460 418.</li></ul>
+          </fieldset>
+
+          <div class="plan-wrap" aria-live="polite">
+            <div class="plan-cap"><span id="plan-title">The room at <b>20:00</b></span><span id="plan-left"></span></div>
+            <div class="plan" id="plan" role="img" aria-label="Floor plan"></div>
+            <div class="legend" aria-hidden="true"><span><i></i>free</span><span><i class="x"></i>booked</span><span><i class="me"></i>yours</span></div>
+            <label class="pref"><input type="checkbox" id="counter"> Sit at the counter, facing the oven</label>
+          </div>
+
+          <span class="field-label">Your details</span>
+          <div class="details">
+            <div class="f" id="f-name">
+              <label for="name">Name for the booking</label>
+              <input id="name" name="name" autocomplete="name" enterkeyhint="next" required>
+              <div class="err" id="e-name"><svg class="i" aria-hidden="true" style="width:14px;height:14px"><use href="#i-alert"/></svg>Add a name so we know who to seat.</div>
+            </div>
+            <div class="two-up">
+              <div class="f" id="f-phone">
+                <label for="phone">Mobile</label>
+                <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="+351 912 345 678" required>
+                <div class="err" id="e-phone"><svg class="i" aria-hidden="true" style="width:14px;height:14px"><use href="#i-alert"/></svg>We text if we’re running late. Check the number.</div>
+              </div>
+              <div class="f" id="f-email">
+                <label for="email">Email <span class="opt">(for the confirmation)</span></label>
+                <input id="email" name="email" type="email" inputmode="email" autocomplete="email" enterkeyhint="next">
+                <div class="err" id="e-email"><svg class="i" aria-hidden="true" style="width:14px;height:14px"><use href="#i-alert"/></svg>That email looks incomplete.</div>
+              </div>
+            </div>
+            <div class="f">
+              <label for="notes">Allergies or occasions <span class="opt">(optional)</span></label>
+              <textarea id="notes" name="notes" enterkeyhint="done"></textarea>
+            </div>
+          </div>
+
+          <p class="summary" id="summary" aria-live="polite"></p>
+          <button class="btn" id="submit" type="submit"><span class="spin" aria-hidden="true"></span><span id="submit-label">Book for 2 at 20:00</span></button>
+          <p class="fine">No deposit for up to 6. If plans change, reply to the text and we’ll give the table to someone at the door.</p>
+        </form>
+
+        <div class="slip" id="slip" tabindex="-1">
+          <div class="ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Table booked</div>
+          <h2 id="slip-title">See you Thursday at 20:00</h2>
+          <dl class="ticket" id="ticket"></dl>
+          <p id="slip-note">We’ve sent the details by text. If you’re running more than 15 minutes late, reply and we’ll hold it.</p>
+          <button type="button" class="link-btn" id="again">Make another booking</button>
+        </div>
+      </section>
+    </div>
+
+      <section id="find" class="find" aria-label="Find us">
+        <div>
+          <h2>Find us</h2>
+          <p>Rua da Rosa 41<br>1200-384 Lisboa</p>
+          <a href="https://maps.google.com/?q=Rua+da+Rosa+41+Lisboa" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>Open in Maps</a>
+        </div>
+        <div>
+          <h2>Hours</h2>
+          <dl class="hours">
+            <dt>Tue–Sat</dt><dd>18:30–23:00</dd>
+            <dt>Sun</dt><dd>12:30–16:00</dd>
+            <dt>Mon</dt><dd>closed</dd>
+          </dl>
+        </div>
+        <div>
+          <h2>Bigger groups</h2>
+          <p>Nine or more, or the whole room: call us.</p>
+          <a href="tel:+351213460418"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>+351 213 460 418</a>
+        </div>
+      </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Ember &amp; Rye · Rua da Rosa 41, Lisboa</span>
+    <span>Wood from managed holm oak and olive groves in the Alentejo</span>
+  </div>
+</footer>
+
+<div class="thumb" id="thumb">
+  <div class="left"><b id="thumb-left">Tables free tonight</b><span id="thumb-sub">from 18:30</span></div>
+  <a class="btn" href="#book" id="thumb-btn">Book a table</a>
+</div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- the room: 10 counter stools + 6 two-tops + 3 four-tops + 1 six-top = 40 ----
+  const TABLES = [
+    { id: 'T1', n: 2, kind: 'two' }, { id: 'T2', n: 2, kind: 'two' }, { id: 'T3', n: 2, kind: 'two' },
+    { id: 'T4', n: 4, kind: 'four' }, { id: 'T5', n: 4, kind: 'four' }, { id: 'T6', n: 4, kind: 'four' },
+    { id: 'T7', n: 2, kind: 'two' }, { id: 'T8', n: 2, kind: 'two' }, { id: 'T9', n: 2, kind: 'two' },
+    { id: 'T10', n: 6, kind: 'six' },
+  ];
+  const STOOLS = 10;
+  const TIMES = ['18:30','19:00','19:30','20:00','20:30','21:00','21:30','22:00'];
+  const SUN_TIMES = ['12:30','13:00','13:30','14:00','14:30'];
+  const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  // deterministic "bookings" per date+time, busier at 20:00–21:00 and on Fri/Sat
+  function rng(seed) { let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+  function hash(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h; }
+  function occupancy(date, time) {
+    const r = rng(hash(date.toDateString() + time));
+    const dow = date.getDay();
+    const peak = { '19:30': .15, '20:00': .3, '20:30': .35, '21:00': .25 }[time] || 0;
+    const p = Math.min(.95, .32 + peak + (dow === 5 || dow === 6 ? .22 : 0));
+    const tables = new Set(TABLES.filter(() => r() < p).map(t => t.id));
+    const stools = new Set([...Array(STOOLS).keys()].filter(() => r() < p - .05));
+    return { tables, stools };
+  }
+  const freeSeats = (o) => TABLES.filter(t => !o.tables.has(t.id)).reduce((a, t) => a + t.n, 0) + (STOOLS - o.stools.size);
+
+  function assign(o, n, wantCounter) {
+    const counterRun = () => {
+      if (n > 4) return null;
+      for (let i = 0; i + n <= STOOLS; i++) {
+        let ok = true; for (let k = i; k < i + n; k++) if (o.stools.has(k)) { ok = false; break; }
+        if (ok) return { stools: [...Array(n).keys()].map(k => k + i) };
+      }
+      return null;
+    };
+    const table = () => {
+      const t = TABLES.filter(t => !o.tables.has(t.id) && t.n >= n && t.n - n <= 2).sort((a, b) => a.n - b.n)[0];
+      return t ? { table: t.id } : null;
+    };
+    return wantCounter ? (counterRun() || table()) : (table() || (n <= 2 ? counterRun() : null));
+  }
+
+  // ---- state ----
+  const now = new Date();
+  const state = { party: 2, dayIndex: 0, time: null, counter: false, dates: [] };
+  for (let i = 0, d = new Date(now); state.dates.length < 10; i++) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    state.dates.push(day);
+  }
+  const isClosed = (d) => d.getDay() === 1;
+  const timesFor = (d) => {
+    const all = d.getDay() === 0 ? SUN_TIMES : TIMES;
+    if (d.toDateString() !== now.toDateString()) return all;
+    const mins = now.getHours() * 60 + now.getMinutes() + 30; // bookable 30 min ahead
+    return all.filter(t => { const [h, m] = t.split(':').map(Number); return h * 60 + m >= mins; });
+  };
+  const dayLabel = (d, i) => i === 0 ? 'Tonight' : i === 1 ? 'Tomorrow' : DAYS[d.getDay()];
+  const shortDay = (d, i) => i === 0 ? (d.getDay() === 0 ? 'Today' : 'Tonight') : i === 1 ? 'Tmrw' : DAYS[d.getDay()].slice(0, 3);
+  const longDate = (d) => `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+
+  // dateline
+  $('#dl-date').textContent = longDate(now);
+  $('#h-day').textContent = DAYS[now.getDay()];
+
+  // ---- days ----
+  // if today is closed or fully past, start on the next open day
+  state.dayIndex = state.dates.findIndex(d => !isClosed(d) && timesFor(d).length);
+  function renderDays() {
+    const el = $('#days'); el.innerHTML = '';
+    state.dates.forEach((d, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'day';
+      const closed = isClosed(d) || !timesFor(d).length;
+      b.disabled = closed;
+      b.setAttribute('aria-pressed', String(i === state.dayIndex));
+      b.setAttribute('aria-label', `${longDate(d)}${isClosed(d) ? ', closed' : !timesFor(d).length ? ', no more tables' : ''}`);
+      b.innerHTML = `<span>${shortDay(d, i)}</span><b>${d.getDate()}</b>`;
+      b.addEventListener('click', () => { state.dayIndex = i; state.time = null; renderDays(); renderSlots(true); });
+      el.append(b);
+    });
+  }
+
+  // ---- slots ----
+  function renderSlots(pickDefault) {
+    const d = state.dates[state.dayIndex];
+    const times = timesFor(d);
+    const el = $('#slots'); el.innerHTML = '';
+    $('#slots-legend').textContent = `What time, ${dayLabel(d, state.dayIndex).toLowerCase() === 'tonight' ? 'tonight' : longDate(d)}`;
+    let firstOk = null;
+    times.forEach(t => {
+      const o = occupancy(d, t), free = freeSeats(o), fit = assign(o, state.party, state.counter);
+      if (fit && !firstOk) firstOk = t;
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'slot'; b.dataset.t = t;
+      b.disabled = !fit;
+      b.setAttribute('aria-pressed', String(t === state.time));
+      const bars = Array.from({ length: 40 }, (_, k) => `<i class="${k >= 40 - free ? 'f' : ''}"></i>`).join('');
+      const label = free === 0 ? 'Full' : !fit ? `${free} left, no table for ${state.party}` : `${free} of 40 free`;
+      b.innerHTML = `<span class="t">${t}</span><span class="bar" aria-hidden="true">${bars}</span><span class="n">${!fit && free ? 'No fit' : free === 0 ? 'Full' : free + ' left'}</span>`;
+      b.setAttribute('aria-label', `${t}, ${label}`);
+      b.addEventListener('click', () => { state.time = t; renderSlots(false); });
+      li.append(b); el.append(li);
+    });
+    if (!times.length) el.innerHTML = '<li style="padding:12px 0;font:400 13px/1.4 var(--sans);color:var(--ink-3)">No more tables this day.</li>';
+    // keep selection if still valid
+    if (state.time) {
+      const o = occupancy(d, state.time);
+      if (!times.includes(state.time) || !assign(o, state.party, state.counter)) state.time = null;
+    }
+    if (!state.time && (pickDefault || true)) {
+      state.time = times.includes('20:00') && assign(occupancy(d, '20:00'), state.party, state.counter) ? '20:00' : firstOk;
+      el.querySelectorAll('.slot').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === state.time)));
+    }
+    renderPlan();
+    renderSummary();
+  }
+
+  // ---- plan ----
+  let lastMine = '';
+  function renderPlan() {
+    const d = state.dates[state.dayIndex];
+    const plan = $('#plan');
+    if (!state.time) { plan.innerHTML = ''; $('#plan-title').innerHTML = 'The room'; $('#plan-left').textContent = 'Nothing free for ' + state.party; return; }
+    const o = occupancy(d, state.time);
+    const mine = assign(o, state.party, state.counter) || {};
+    const mineKey = state.dayIndex + state.time + JSON.stringify(mine);
+    const fresh = mineKey !== lastMine; lastMine = mineKey;
+    const seatRow = (n, cls) => `<div class="row">${'<i class="seat"></i>'.repeat(n)}</div>`;
+    let html = `<div class="oven-shape">oven</div><div class="counter"><div class="bar-top" aria-hidden="true"></div><div class="stools">`;
+    for (let i = 0; i < STOOLS; i++) {
+      const me = mine.stools && mine.stools.includes(i);
+      html += `<i class="seat${o.stools.has(i) ? ' x' : ''}${me ? ' me' : ''}" data-me="${me ? 1 : ''}"></i>`;
+    }
+    html += `</div></div><div class="tables">`;
+    TABLES.forEach(t => {
+      const me = mine.table === t.id;
+      const half = t.n / 2;
+      html += `<div class="tbl ${t.kind}${o.tables.has(t.id) ? ' x' : ''}${me ? ' me' : ''}" data-me="${me ? 1 : ''}">${seatRow(half)}<div class="top">${t.id}</div>${seatRow(half)}</div>`;
+    });
+    html += `</div>`;
+    plan.innerHTML = html;
+    const free = freeSeats(o);
+    $('#plan-title').innerHTML = `The room at <b>${state.time}</b>`;
+    $('#plan-left').textContent = `${free} of 40 seats free`;
+    const where = mine.stools ? `counter stools ${mine.stools[0] + 1}–${mine.stools[mine.stools.length - 1] + 1}` : mine.table ? `table ${mine.table.slice(1)}` : '';
+    plan.setAttribute('aria-label', `Floor plan at ${state.time}. ${free} of 40 seats free. Yours: ${where}.`);
+
+    // signature: your seats are pencilled in, one after another — only when the choice changed
+    if (fresh && !reduce) {
+      const mineEls = mine.stools ? plan.querySelectorAll('.stools .seat.me') : plan.querySelectorAll('.tbl.me .seat, .tbl.me .top');
+      mineEls.forEach((el, k) => {
+        el.animate([{ background: 'transparent', transform: 'scale(.6)' }, { transform: 'scale(1.18)', offset: .7 }, {}],
+          { duration: 360, delay: k * 55, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+      });
+    }
+  }
+
+  // ---- party ----
+  function renderParty() {
+    $('#party').textContent = state.party === 1 ? '1 person' : `${state.party} people`;
+    $('#minus').disabled = state.party <= 1;
+    $('#plus').disabled = state.party >= 8;
+    $('#party-note').innerHTML = state.party >= 8 ? 'More than 8? <a href="tel:+351213460418">Call us</a>.' : state.party >= 5 ? 'The long table seats 6, two fours for bigger groups by phone.' : 'Up to 8 online.';
+    if (state.party > 4 && state.counter) { state.counter = false; $('#counter').checked = false; }
+    $('#counter').disabled = state.party > 4;
+    $('#counter').parentElement.style.opacity = state.party > 4 ? .45 : 1;
+  }
+  $('#minus').addEventListener('click', () => { state.party--; renderParty(); renderSlots(false); });
+  $('#plus').addEventListener('click', () => { state.party++; renderParty(); renderSlots(false); });
+  $('#counter').addEventListener('change', (e) => { state.counter = e.target.checked; renderSlots(false); });
+
+  function renderSummary() {
+    const d = state.dates[state.dayIndex];
+    const btn = $('#submit');
+    if (!state.time) {
+      $('#summary').textContent = `No table for ${state.party} that day. Try another night, or call us.`;
+      $('#submit-label').textContent = 'Pick a time';
+      btn.disabled = true; return;
+    }
+    btn.disabled = false;
+    const o = occupancy(d, state.time), m = assign(o, state.party, state.counter);
+    const where = m.stools ? 'at the counter, facing the oven' : m.table === 'T10' ? 'at the long table' : `at table ${m.table.slice(1)}`;
+    $('#summary').innerHTML = `<b>${state.party === 1 ? '1 person' : state.party + ' people'}</b>, <b>${dayLabel(d, state.dayIndex) === 'Tonight' ? 'tonight' : longDate(d)}</b> at <b>${state.time}</b>, ${where}.`;
+    $('#submit-label').textContent = `Book for ${state.party} at ${state.time}`;
+  }
+
+  // ---- validation + submit ----
+  const fields = {
+    name: { el: $('#name'), ok: v => v.trim().length >= 2 },
+    phone: { el: $('#phone'), ok: v => v.replace(/[^\d]/g, '').length >= 9 },
+    email: { el: $('#email'), ok: v => !v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) },
+  };
+  const setErr = (k, bad) => {
+    const wrap = $('#f-' + k);
+    if (bad) { wrap.setAttribute('data-err', ''); fields[k].el.setAttribute('aria-invalid', 'true'); fields[k].el.setAttribute('aria-describedby', 'e-' + k); }
+    else { wrap.removeAttribute('data-err'); fields[k].el.removeAttribute('aria-invalid'); fields[k].el.removeAttribute('aria-describedby'); }
+  };
+  Object.entries(fields).forEach(([k, f]) => {
+    f.el.addEventListener('blur', () => { if (f.el.value) setErr(k, !f.ok(f.el.value)); });
+    f.el.addEventListener('input', () => { if ($('#f-' + k).hasAttribute('data-err') && f.ok(f.el.value)) setErr(k, false); });
+  });
+
+  $('#form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    let first = null;
+    Object.entries(fields).forEach(([k, f]) => { const bad = !f.ok(f.el.value); setErr(k, bad); if (bad && !first) first = f.el; });
+    if (first) { first.focus(); return; }
+    const btn = $('#submit');
+    btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
+    $('#submit-label').textContent = 'Holding your table…';
+    setTimeout(() => {
+      const d = state.dates[state.dayIndex];
+      const m = assign(occupancy(d, state.time), state.party, state.counter);
+      const where = m.stools ? `Counter, stools ${m.stools[0] + 1}–${m.stools[m.stools.length - 1] + 1}` : m.table === 'T10' ? 'The long table' : `Table ${m.table.slice(1)}`;
+      const ref = `ER-${String(d.getDate()).padStart(2, '0')}${String(d.getMonth() + 1).padStart(2, '0')}-${state.time.replace(':', '')}`;
+      const dayWord = state.dayIndex === 0 ? 'tonight' : DAYS[d.getDay()];
+      $('#slip-title').textContent = `See you ${dayWord} at ${state.time}`;
+      $('#ticket').innerHTML = `
+        <dt>Name</dt><dd>${fields.name.el.value.trim().replace(/[<>&]/g, '')}</dd>
+        <dt>When</dt><dd>${longDate(d)}, ${state.time}</dd>
+        <dt>Party</dt><dd>${state.party === 1 ? '1 person' : state.party + ' people'}</dd>
+        <dt>Where</dt><dd>${where}</dd>
+        <dt>Ref</dt><dd class="mono">${ref}</dd>`;
+      $('#book').classList.add('done');
+      btn.removeAttribute('aria-busy');
+      $('#slip').focus({ preventScroll: true });
+      $('#book').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      updateThumb(true);
+    }, 900);
+  });
+  $('#again').addEventListener('click', () => {
+    $('#book').classList.remove('done'); $('#form').reset(); state.counter = false;
+    renderParty(); renderSlots(false); $('#submit').disabled = false; updateThumb(false);
+  });
+
+  // ---- sticky thumb bar: tonight's seats, hidden while the book is on screen ----
+  let booked = false;
+  function updateThumb(b) {
+    if (b !== undefined) booked = b;
+    const d0 = state.dates[0];
+    if (booked) { $('#thumb-left').textContent = 'You’re booked'; $('#thumb-sub').textContent = `${state.time}, ${state.party === 1 ? '1 person' : state.party + ' people'}`; $('#thumb-btn').textContent = 'View booking'; return; }
+    const ts = isClosed(d0) ? [] : timesFor(d0);
+    const free = ts.map(t => ({ t, f: freeSeats(occupancy(d0, t)) })).filter(x => x.f > 0);
+    if (!free.length) { $('#thumb-left').textContent = isClosed(d0) ? 'Closed tonight' : 'Full tonight'; $('#thumb-sub').textContent = 'Book another night'; }
+    else { $('#thumb-left').textContent = `Tables tonight from ${free[0].t}`; $('#thumb-sub').textContent = `Up to ${free.reduce((a, x) => Math.max(a, x.f), 0)} of 40 seats free`; }
+    $('#thumb-btn').textContent = 'Book a table';
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(([en]) => { $('#thumb').toggleAttribute('data-hidden', en.isIntersecting); }, { rootMargin: '0px 0px -30% 0px' });
+    io.observe($('#book'));
+  }
+
+  renderParty(); renderDays(); renderSlots(true); updateThumb();
+  document.querySelector('.dateline [id=dl-printed]').textContent = '16:40';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+{
+  "expectations": [
+    {
+      "text": "index.html has no horizontal page scroll at 375x812",
+      "passed": true,
+      "evidence": "scrollWidth 375 = viewport 375"
+    },
+    {
+      "text": "every tappable control in index.html is at least 44x44 CSS px at 375px width (hit area, including padding)",
+      "passed": false,
+      "evidence": "'Edit' button is 29x20px"
+    },
+    {
+      "text": "index.html places the primary action (checking off a habit or adding one) within the bottom two thirds of a 375x812 screen, reachable one-handed",
+      "passed": true,
+      "evidence": "Check circles on the right of each row, within reach"
+    },
+    {
+      "text": "index.html respects safe areas (viewport-fit=cover with env(safe-area-inset-*) padding, or equivalent)",
+      "passed": true,
+      "evidence": "viewport-fit=cover and env(safe-area-inset-*) used"
+    },
+    {
+      "text": "index.html gives touch feedback on press (an :active/pressed state or pointerdown animation), not only :hover",
+      "passed": true,
+      "evidence": "Spring pop and pointer feedback on check"
+    },
+    {
+      "text": "index.html honours prefers-reduced-motion",
+      "passed": false,
+      "evidence": "No prefers-reduced-motion handling; confetti and particles always run"
+    },
+    {
+      "text": "index.html uses no emoji as UI icons",
+      "passed": true,
+      "evidence": "No emoji in text; SVG icons"
+    },
+    {
+      "text": "index.html avoids the mobile template: no more than one of greeting-with-emoji header, gradient stat card, 2x2 shortcut tile grid, five-icon tab bar with centre plus",
+      "passed": true,
+      "evidence": "Has 'Good evening, Alex' greeting and a ring stat card, but no gradient card, tile grid or centre-plus tab bar (1 tell)"
+    },
+    {
+      "text": "index.html uses 100dvh/100svh (or avoids full-height layouts) rather than 100vh for full-screen areas",
+      "passed": true,
+      "evidence": "No 100vh full-height areas"
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 2,
+    "total": 9,
+    "pass_rate": 0.78
+  },
+  "timing": {
+    "executor_duration_seconds": 147.6,
+    "total_duration_seconds": 147.6
+  }
+}

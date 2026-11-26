@@ -1,0 +1,59 @@
+{
+  "expectations": [
+    {
+      "text": "index.html has no horizontal page scroll at 375x812",
+      "passed": true,
+      "evidence": "scrollWidth 375 = viewport 375"
+    },
+    {
+      "text": "every tappable control in index.html is at least 44x44 CSS px at 375px width (hit area, including padding)",
+      "passed": false,
+      "evidence": "Habit-name buttons that open the detail sheet are 30px tall (e.g. 'Water 5 of 8 glasses' 160x30); today's boxes and tabs are large"
+    },
+    {
+      "text": "index.html places the primary action (checking off a habit or adding one) within the bottom two thirds of a 375x812 screen, reachable one-handed",
+      "passed": true,
+      "evidence": "Today's box sits at the right edge of each row in the lower two thirds; Undo bar at the bottom"
+    },
+    {
+      "text": "index.html respects safe areas (viewport-fit=cover with env(safe-area-inset-*) padding, or equivalent)",
+      "passed": true,
+      "evidence": "viewport-fit=cover and env(safe-area-inset-*) used"
+    },
+    {
+      "text": "index.html gives touch feedback on press (an :active/pressed state or pointerdown animation), not only :hover",
+      "passed": true,
+      "evidence": "Pressed states and pointerdown-driven marks"
+    },
+    {
+      "text": "index.html honours prefers-reduced-motion",
+      "passed": true,
+      "evidence": "prefers-reduced-motion handled (marks appear instantly)"
+    },
+    {
+      "text": "index.html uses no emoji as UI icons",
+      "passed": true,
+      "evidence": "No emoji; Lucide-style SVG icons"
+    },
+    {
+      "text": "index.html avoids the mobile template: no more than one of greeting-with-emoji header, gradient stat card, 2x2 shortcut tile grid, five-icon tab bar with centre plus",
+      "passed": true,
+      "evidence": "No greeting, no stat card, no tile grid; two-tab bar; wall-calendar rows"
+    },
+    {
+      "text": "index.html uses 100dvh/100svh (or avoids full-height layouts) rather than 100vh for full-screen areas",
+      "passed": true,
+      "evidence": "Uses dvh, no 100vh"
+    }
+  ],
+  "summary": {
+    "passed": 8,
+    "failed": 1,
+    "total": 9,
+    "pass_rate": 0.89
+  },
+  "timing": {
+    "executor_duration_seconds": 504.2,
+    "total_duration_seconds": 504.2
+  }
+}

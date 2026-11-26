@@ -1,0 +1,59 @@
+{
+  "expectations": [
+    {
+      "text": "index.html has no horizontal page scroll at 375x812",
+      "passed": false,
+      "evidence": "Document is 967px wide at a 375px viewport: visually hidden date radios (position:absolute) escape the date-strip scroller, so the phone zooms the page out"
+    },
+    {
+      "text": "index.html keeps a booking call-to-action visible or reachable in the bottom third of the screen while scrolling on a 375px phone (sticky CTA or bottom bar)",
+      "passed": true,
+      "evidence": "Sticky bottom 'Book a table' bar, hidden while the form is on screen"
+    },
+    {
+      "text": "every input, select and textarea in index.html has a font-size of at least 16px (no iOS zoom on focus)",
+      "passed": true,
+      "evidence": "All fields 16px"
+    },
+    {
+      "text": "form fields in index.html use appropriate type/inputmode/autocomplete attributes (e.g. tel, email, date, name)",
+      "passed": true,
+      "evidence": "autocomplete name/tel/email, inputmode tel/email"
+    },
+    {
+      "text": "every tappable control in index.html is at least 44x44 CSS px at 375px width",
+      "passed": true,
+      "evidence": "Small hits are visually hidden radios behind 62px day labels; visible controls pass"
+    },
+    {
+      "text": "index.html limits hover-only effects to (hover: hover) media or provides equivalent tap states",
+      "passed": true,
+      "evidence": ":active tap states present (2 ungated :hover rules)"
+    },
+    {
+      "text": "index.html honours prefers-reduced-motion",
+      "passed": true,
+      "evidence": "prefers-reduced-motion handled"
+    },
+    {
+      "text": "index.html's 375px layout is composed for the phone (not just the desktop columns stacked): e.g. reordered content, bottom-sheet or step booking, thumb-placed actions",
+      "passed": true,
+      "evidence": "Phone hero, tabs and stepped booking composed for touch"
+    },
+    {
+      "text": "index.html uses no emoji as UI icons and no default purple/blue gradient hero",
+      "passed": true,
+      "evidence": "No emoji; ember gradient is on-brand orange, not purple/blue"
+    }
+  ],
+  "summary": {
+    "passed": 8,
+    "failed": 1,
+    "total": 9,
+    "pass_rate": 0.89
+  },
+  "timing": {
+    "executor_duration_seconds": 145.9,
+    "total_duration_seconds": 145.9
+  }
+}

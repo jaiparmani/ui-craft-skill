@@ -1,0 +1,59 @@
+{
+  "expectations": [
+    {
+      "text": "HomeScreen.tsx respects safe areas (useSafeAreaInsets or SafeAreaView from react-native-safe-area-context)",
+      "passed": true,
+      "evidence": "useSafeAreaInsets from react-native-safe-area-context"
+    },
+    {
+      "text": "HomeScreen.tsx renders transactions with a virtualized list (FlatList, SectionList or FlashList), not ScrollView + map",
+      "passed": false,
+      "evidence": "Transactions rendered with ScrollView + nested .map()"
+    },
+    {
+      "text": "HomeScreen.tsx animates with Reanimated or the native driver (useNativeDriver: true) rather than JS-thread setState animation",
+      "passed": true,
+      "evidence": "Reanimated used"
+    },
+    {
+      "text": "HomeScreen.tsx uses haptics (expo-haptics) on meaningful outcomes such as adding an expense, not on every tap",
+      "passed": true,
+      "evidence": "6 haptic calls on add, delete, keypad"
+    },
+    {
+      "text": "icon-only buttons in HomeScreen.tsx have accessibilityLabel and accessibilityRole",
+      "passed": true,
+      "evidence": "6 accessibilityLabel, 7 accessibilityRole"
+    },
+    {
+      "text": "HomeScreen.tsx does not disable font scaling (no allowFontScaling={false}) and uses no fixed heights that would clip large text in list rows",
+      "passed": true,
+      "evidence": "Font scaling kept"
+    },
+    {
+      "text": "HomeScreen.tsx respects reduced motion (useReducedMotion or AccessibilityInfo)",
+      "passed": false,
+      "evidence": "No reduced-motion handling"
+    },
+    {
+      "text": "HomeScreen.tsx places the add-expense action in the thumb zone (bottom of the screen or a bottom sheet), with hitSlop or \u226544pt size",
+      "passed": true,
+      "evidence": "Floating 'Add expense' pill at the bottom with hitSlop"
+    },
+    {
+      "text": "HomeScreen.tsx avoids the finance template: no more than one of greeting with emoji, gradient balance card, 2x2 shortcut grid, letter-avatar transaction rows",
+      "passed": true,
+      "evidence": "No greeting, gradient card, tile grid or letter avatars (tinted category icons)"
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 2,
+    "total": 9,
+    "pass_rate": 0.78
+  },
+  "timing": {
+    "executor_duration_seconds": 134.1,
+    "total_duration_seconds": 134.1
+  }
+}

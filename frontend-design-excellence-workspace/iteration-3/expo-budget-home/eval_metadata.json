@@ -1,0 +1,15 @@
+{
+  "eval_name": "expo-budget-home",
+  "prompt": "Write the home screen for our Expo (React Native, TypeScript) budgeting app: show this month's remaining budget, recent transactions, and a way to add an expense quickly. Put it in HomeScreen.tsx. Assume expo-router and the usual Expo libraries are available. Make it feel premium and native, not like a generic finance app template.",
+  "assertions": [
+    "HomeScreen.tsx respects safe areas (useSafeAreaInsets or SafeAreaView from react-native-safe-area-context)",
+    "HomeScreen.tsx renders transactions with a virtualized list (FlatList, SectionList or FlashList), not ScrollView + map",
+    "HomeScreen.tsx animates with Reanimated or the native driver (useNativeDriver: true) rather than JS-thread setState animation",
+    "HomeScreen.tsx uses haptics (expo-haptics) on meaningful outcomes such as adding an expense, not on every tap",
+    "icon-only buttons in HomeScreen.tsx have accessibilityLabel and accessibilityRole",
+    "HomeScreen.tsx does not disable font scaling (no allowFontScaling={false}) and uses no fixed heights that would clip large text in list rows",
+    "HomeScreen.tsx respects reduced motion (useReducedMotion or AccessibilityInfo)",
+    "HomeScreen.tsx places the add-expense action in the thumb zone (bottom of the screen or a bottom sheet), with hitSlop or \u226544pt size",
+    "HomeScreen.tsx avoids the finance template: no more than one of greeting with emoji, gradient balance card, 2x2 shortcut grid, letter-avatar transaction rows"
+  ]
+}

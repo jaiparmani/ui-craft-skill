@@ -56,6 +56,7 @@ Run this against a **screenshot**, not the code. Take screenshots at ~1440px and
 - [ ] Check the in-between width too (~1024px): logo strips, nav links and multi-column rows are what break there.
 - [ ] Text never touches the viewport edge. Common cause: a section class using `padding: 96px 0` shorthand that silently overrides the container's side padding — use `padding-block` for vertical section spacing.
 - [ ] Page width equals viewport width at 390px (check `document.documentElement.scrollWidth`). Common cause: a grid column of `1fr` containing a `<pre>`, code block or long URL — `1fr` won't shrink below its content. Use `minmax(0, 1fr)` and give long code its own `overflow-x: auto`.
+- [ ] Visually hidden inputs (custom radios/checkboxes inside chips, date strips, segmented controls) don't escape their scroll container: an `position: absolute` input whose label isn't `position: relative` gets placed against a far ancestor and silently widens the whole page — on a phone the page then loads zoomed out. Give the label `position: relative` and re-check `scrollWidth`.
 - [ ] Short UI strings (tabs, buttons, toolbar labels) never wrap mid-label; use `white-space: nowrap` and shorter copy.
 
 ## 9. Motion (if anything animates)

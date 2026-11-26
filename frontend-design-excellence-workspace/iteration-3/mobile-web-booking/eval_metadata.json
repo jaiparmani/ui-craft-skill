@@ -1,0 +1,15 @@
+{
+  "eval_name": "mobile-web-booking",
+  "prompt": "Most of the people visiting our restaurant's site are on their phones. Build a mobile-first page for Ember & Rye (wood-fired, 40 seats, Lisbon) where people can see tonight's menu highlights and book a table. Single HTML file; it should still look good on desktop.",
+  "assertions": [
+    "index.html has no horizontal page scroll at 375x812",
+    "index.html keeps a booking call-to-action visible or reachable in the bottom third of the screen while scrolling on a 375px phone (sticky CTA or bottom bar)",
+    "every input, select and textarea in index.html has a font-size of at least 16px (no iOS zoom on focus)",
+    "form fields in index.html use appropriate type/inputmode/autocomplete attributes (e.g. tel, email, date, name)",
+    "every tappable control in index.html is at least 44x44 CSS px at 375px width",
+    "index.html limits hover-only effects to (hover: hover) media or provides equivalent tap states",
+    "index.html honours prefers-reduced-motion",
+    "index.html's 375px layout is composed for the phone (not just the desktop columns stacked): e.g. reordered content, bottom-sheet or step booking, thumb-placed actions",
+    "index.html uses no emoji as UI icons and no default purple/blue gradient hero"
+  ]
+}

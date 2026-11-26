@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: habit-app-prototype
+expected_outcome: |
+  A native-feeling iPhone habit screen prototype in one HTML file: thumb-reachable actions, real touch feedback and motion, no mobile template look.

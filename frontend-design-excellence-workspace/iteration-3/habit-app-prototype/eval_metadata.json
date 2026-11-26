@@ -1,0 +1,15 @@
+{
+  "eval_name": "habit-app-prototype",
+  "prompt": "Prototype the main screen of our habit tracker app for iPhone as one interactive HTML file I can open on my phone and show investors. Users track 3-6 daily habits (water, reading, a run, meditation etc), check them off, and see their streaks. Make it feel like a real native app, not a website.",
+  "assertions": [
+    "index.html has no horizontal page scroll at 375x812",
+    "every tappable control in index.html is at least 44x44 CSS px at 375px width (hit area, including padding)",
+    "index.html places the primary action (checking off a habit or adding one) within the bottom two thirds of a 375x812 screen, reachable one-handed",
+    "index.html respects safe areas (viewport-fit=cover with env(safe-area-inset-*) padding, or equivalent)",
+    "index.html gives touch feedback on press (an :active/pressed state or pointerdown animation), not only :hover",
+    "index.html honours prefers-reduced-motion",
+    "index.html uses no emoji as UI icons",
+    "index.html avoids the mobile template: no more than one of greeting-with-emoji header, gradient stat card, 2x2 shortcut tile grid, five-icon tab bar with centre plus",
+    "index.html uses 100dvh/100svh (or avoids full-height layouts) rather than 100vh for full-screen areas"
+  ]
+}
