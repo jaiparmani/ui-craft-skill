@@ -2,7 +2,18 @@
 
 A [Claude Code](https://claude.com/claude-code) skill that makes Claude build frontends at the level of top product teams and award-winning studios: from clean, premium product UI (Linear, Stripe, Apple, Raycast quality) to expressive, motion-rich sites with scroll storytelling, kinetic typography, pinned sections, micro-interactions, page transitions and 3D, and native-feeling mobile apps (iOS, Android, React Native, Flutter) and mobile web.
 
-**Website:** https://jaiparmani.github.io/ui-craft-skill/
+## See it live
+
+**[jaiparmani.github.io/ui-craft-skill](https://jaiparmani.github.io/ui-craft-skill/)** — the skill's website, built with the skill itself.
+
+| Page | What it shows |
+|---|---|
+| [Tidewise mobile app](https://jaiparmani.github.io/ui-craft-skill/examples/mobile-app.html) | Native-feeling app prototype: scrub the tide curve, drag the sheet, tap a spot |
+| [Meridian One launch](https://jaiparmani.github.io/ui-craft-skill/examples/motion-launch.html) | Expressive scroll storytelling with GSAP and Lenis |
+| [Ledger](https://jaiparmani.github.io/ui-craft-skill/examples/ledger.html) | A spending dashboard as a passbook page, not KPI cards |
+| [Fieldnote landing](https://jaiparmani.github.io/ui-craft-skill/examples/landing.html) | Editorial marketing page |
+| [Settings form](https://jaiparmani.github.io/ui-craft-skill/examples/settings-form.html) | Forms done right |
+| [With vs without the skill](https://jaiparmani.github.io/ui-craft-skill/#tested) | The same prompts built by plain Claude and with the skill, side by side |
 
 ## What it does
 
