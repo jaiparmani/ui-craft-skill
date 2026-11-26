@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: finance-dashboard-not-generic
+expected_outcome: |
+  A personal-finance overview that is usable and correct but does not look like the second-generation AI template (dark bento cards, one electric blue, Geist/Inter, eyebrow labels, launch-voice copy, motion on every element).

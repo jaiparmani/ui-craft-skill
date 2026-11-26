@@ -1,14 +1,14 @@
 # frontend-design-excellence
 
-A [Claude Code](https://claude.com/claude-code) skill that makes Claude build frontends at the level of top product teams and award-winning studios: from clean, premium product UI (Linear, Stripe, Apple, Raycast quality) to expressive, motion-rich sites with scroll storytelling, kinetic typography, pinned sections, micro-interactions, page transitions and 3D.
+A [Claude Code](https://claude.com/claude-code) skill that makes Claude build frontends at the level of top product teams and award-winning studios: from clean, premium product UI (Linear, Stripe, Apple, Raycast quality) to expressive, motion-rich sites with scroll storytelling, kinetic typography, pinned sections, micro-interactions, page transitions and 3D, and native-feeling mobile apps (iOS, Android, React Native, Flutter) and mobile web.
 
 **Website:** https://jaiparmani.github.io/ui-craft-skill/
 
 ## What it does
 
-First the skill picks a **mode**: Product UI (apps, dashboards, forms), Premium marketing (product and launch pages), or Expressive (portfolios, studio and campaign sites). Then it follows six steps:
+First the skill picks a **mode**: Product UI (apps, dashboards, forms), Premium marketing (product and launch pages), or Expressive (portfolios, studio and campaign sites). Platform is a second axis: for phones it also applies mobile rules (native skeleton with a branded skin, thumb-first layout, springs that follow the finger, shared-element transitions, meaningful haptics, simulator screenshots). Then it follows six steps:
 
-1. **Brief.** Audience, the one primary action, density, a single named visual style, and for expressive work a concept and one signature moment.
+1. **Brief.** Audience, the one primary action, density, a single named visual style, and an anti-template pass: name the generic version, borrow a real-world material, commit to three departures (one structural), write the copy first. Expressive work adds a concept and one signature moment.
 2. **Tokens.** A closed set of spacing, type, color, radius, shadow and motion values.
 3. **Hierarchy.** Size, weight, spacing and contrast first, color last. Every state designed.
 4. **Motion plan.** Only motion that shows hierarchy, creates continuity or rewards interaction, built with the right tool: CSS, GSAP, Motion, Lenis, Three.js/React Three Fiber or Lottie.
@@ -17,7 +17,7 @@ First the skill picks a **mode**: Product UI (apps, dashboards, forms), Premium 
 
 Step 5 is the one that matters: models can't judge a UI from its source code.
 
-It also includes 17 telltale "AI look" patterns with what to do instead, nine visual directions, a reference library of award-winning and premium sites (Locomotive, Active Theory, Resn, Bruno Simon, Apple, Linear, Stripe, Raycast, Godly, Awwwards, Codrops, Minimal Gallery) with what to study in each, recipes for six motion patterns, a tech-stack guide, design tokens, component patterns, a review checklist, and four complete example pages.
+It also includes a catalog of "AI look" tells, including the newer, tasteful-looking ones (dark bento cards, one electric blue, Geist/Inter, eyebrow labels, launch-voice copy, motion on every element), an anti-template pass that runs before any code, an AI-look audit that runs on screenshots, nine visual directions, a reference library of award-winning and premium sites (Locomotive, Active Theory, Resn, Bruno Simon, Apple, Linear, Stripe, Raycast, Godly, Awwwards, Codrops, Minimal Gallery) with what to study in each, recipes for six motion patterns, a tech-stack guide, design tokens, component patterns, a mobile guide with SwiftUI, Jetpack Compose, React Native/Expo and Flutter recipes, a review checklist, and six complete example pages (including a native-feeling mobile app prototype).
 
 ## Install
 

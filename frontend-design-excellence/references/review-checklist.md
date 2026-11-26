@@ -71,5 +71,16 @@ Run this against a **screenshot**, not the code. Take screenshots at ~1440px and
 - [ ] Icons from one set with consistent stroke and size.
 - [ ] It looks like it belongs to *this* product/brand, not a template.
 
+## 11. AI-look audit (second-generation tells)
+Full catalog and method in `ai-tells.md`. Passing sections 1–10 does **not** mean it looks designed by a person.
+- [ ] Five-word test: the description isn't "dark, clean, modern, minimal, sleek".
+- [ ] Logo-swap test: putting a competitor's name on it would look wrong.
+- [ ] One-prompt test: a generic "modern X dashboard" prompt would not produce this.
+- [ ] Tell count on the first screen ≤ 3 (bento cards, eyebrow labels, dot-before-label, letter avatars, one blue on near-black, Geist/Inter tight tracking, pill everything, launch-voice copy, mask-reveal on every heading, count-up numbers, ghost outlined text, cursor glow).
+- [ ] You can name the real-world material it borrows from.
+- [ ] Headings read aloud sound like the user talking, not a launch video.
+- [ ] Every load-time animation but one has a user action as its cause.
+- [ ] The brief's three departures (at least one structural) are visible in the first screenshot.
+
 ## Output of the review
-Write down the 3–5 most impactful problems you saw, fix them, re-screenshot, and confirm. Only stop when the remaining issues are minor.
+Write down the 3–5 most impactful problems you saw, fix them, re-screenshot, and confirm. Only stop when the remaining issues are minor **and** the AI-look audit passes. If the audit fails, the fix is structural — change layout, material or copy — not more polish on the same template.

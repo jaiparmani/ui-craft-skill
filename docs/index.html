@@ -230,6 +230,22 @@
   .bug code { font: 13px var(--mono); background: var(--paper-2); padding: 1px 5px; color: var(--ink); }
 
 
+
+  /* Mobile */
+  .mob { display: grid; grid-template-columns: 5fr 6fr; gap: 48px; border-top: 1px solid var(--rule); padding: 40px 0 64px; align-items: start; }
+  .phones { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .phones img { width: 100%; height: auto; display: block; }
+  .phones img:nth-child(2) { margin-top: 48px; }
+  .phones figcaption { grid-column: 1 / -1; color: var(--ink-3); font-size: 11px; }
+  .phones figcaption a { color: var(--signal-ink); }
+  .mrules { list-style: none; margin: 0; padding: 0; counter-reset: m; }
+  .mrules li { display: grid; grid-template-columns: 40px minmax(0, 1fr); padding: 16px 0; border-bottom: 1px solid var(--hair); counter-increment: m; }
+  .mrules li:first-child { padding-top: 0; }
+  .mrules li::before { content: counter(m, decimal-leading-zero); font: 500 12px/1.9 var(--mono); color: var(--signal-ink); grid-row: span 2; }
+  .mrules b { font-weight: 600; font-size: 18px; letter-spacing: -0.01em; }
+  .mrules span { color: var(--ink-2); font-size: 15px; margin-top: 4px; }
+  @media (max-width: 960px) { .mob { grid-template-columns: minmax(0, 1fr); } .phones { max-width: 520px; } }
+
   /* Tested */
   .cases { border-top: 1px solid var(--rule); }
   .case { display: grid; grid-template-columns: 4fr 8fr; gap: 32px; padding: 32px 0 40px; }
@@ -261,9 +277,10 @@
   /* Examples */
   .ex { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--rule); }
   .ex a { display: block; text-decoration: none; padding: 24px 24px 40px 0; }
-  .ex a:nth-child(even) { border-left: 1px solid var(--rule); padding-left: 24px; }
+  .ex a:nth-child(even) { border-left: 1px solid var(--rule); padding-left: 24px; padding-right: 0; }
   .ex a:nth-child(n+3) { border-top: 1px solid var(--rule); }
-  .ex .shot { aspect-ratio: 16 / 10; border: 1px solid var(--rule); overflow: hidden; background: var(--paper-2); }
+  .ex .shot { position: relative; aspect-ratio: 16 / 10; border: 1px solid var(--rule); overflow: hidden; background: var(--paper-2); }
+  .ex .shot img { position: absolute; inset: 0; }
   .ex img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; transition: transform 400ms cubic-bezier(.22,1,.36,1); }
   .ex a:hover img { transform: scale(1.03); }
   .ex h3 { display: flex; justify-content: space-between; align-items: center; font-size: 22px; letter-spacing: -0.02em; margin: 20px 0 8px; }
@@ -358,7 +375,7 @@
   <div class="wrap">
     <a class="logo" href="#"><i aria-hidden="true"></i>design-excellence</a>
     <nav aria-label="Sections"><ul>
-      <li><a href="#workflow">Workflow</a></li><li><a href="#modes">Modes</a></li><li><a href="#motion">Motion</a></li><li><a href="#rules">Rules</a></li><li><a href="#tested">Tested</a></li><li><a href="#examples">Examples</a></li><li><a href="#sources">Sources</a></li>
+      <li><a href="#workflow">Workflow</a></li><li><a href="#modes">Modes</a></li><li><a href="#motion">Motion</a></li><li><a href="#mobile">Mobile</a></li><li><a href="#rules">Rules</a></li><li><a href="#tested">Tested</a></li><li><a href="#examples">Examples</a></li><li><a href="#sources">Sources</a></li>
     </ul></nav>
     <a class="gh" href="https://github.com/jaiparmani/ui-craft-skill"><svg class="i" style="width:16px;height:16px"><use href="#i-gh"/></svg>GitHub</a>
   </div>
@@ -369,7 +386,7 @@
     <div class="hero-copy">
       <span class="tag mono"><b>Skill</b>for Claude Code</span>
       <h1>Claude Code, minus the <span>AI look.</span></h1>
-      <p class="lede">A skill that makes Claude design like the best product teams and studios — from Linear-grade product UI to scroll storytelling, kinetic type and 3D. It decides first, builds with intent, then renders the page and critiques what it actually made.</p>
+      <p class="lede">A skill that makes Claude design like the best product teams and studios — from Linear-grade product UI to scroll storytelling, kinetic type, 3D and native-feeling mobile apps. It decides first, builds with intent, then renders the page and critiques what it actually made.</p>
       <div class="install">
         <code id="cmd"><span class="p">$ </span>git clone https://github.com/jaiparmani/ui-craft-skill
 <span class="p">$ </span>cp -r ui-craft-skill/frontend-design-excellence ~/.claude/skills/</code>
@@ -446,9 +463,31 @@
     </div>
   </section>
 
+  <section class="block" id="mobile">
+    <div class="wrap">
+      <div class="head"><span class="n">04 / Mobile</span><div><h2>Phones get their own rules.</h2><p>The best apps feel physical: things follow your finger, settle with weight, answer with a haptic tick, and move between screens as the same object. The skill covers native iOS and Android, React Native, Flutter and the mobile layout of every website.</p></div></div>
+      <div class="mob">
+        <figure class="phones">
+          <img src="img/mobile-phone-light.png" alt="Tidewise example app in light mode: a tide curve you can scrub, nearby swim spots and a Log a swim button" loading="lazy">
+          <img src="img/mobile-phone-dark.png" alt="The same Tidewise screen in dark mode" loading="lazy">
+          <figcaption class="mono">Example · Tidewise, a tide app for cold-water swimmers · <a href="examples/mobile-app.html">open it and drag the curve</a></figcaption>
+        </figure>
+        <ol class="mrules">
+          <li><b>Native skeleton, branded skin</b><span>Platform navigation, sheets and back gesture stay native; the brand lives in type, color, material and one signature moment. Liquid Glass on iOS 26, Material 3 Expressive on Android.</span></li>
+          <li><b>Thumb first</b><span>Primary actions in the bottom third, 44pt / 48dp targets, safe areas respected, the keyboard never covers the button.</span></li>
+          <li><b>Springs that follow the finger</b><span>Drag tracks 1:1, release velocity hands off to a spring, every transition can be interrupted.</span></li>
+          <li><b>One object, not two screens</b><span>The tapped card becomes the detail view: SwiftUI zoom transitions, Compose shared elements, Reanimated, Flutter Hero.</span></li>
+          <li><b>Haptics with meaning</b><span>A tick when a value changes under your finger, a thud when something snaps, success or error on outcomes. Never on every tap.</span></li>
+          <li><b>Refuse the mobile template</b><span>No "Good morning 👋", gradient balance card, 2×2 shortcut tiles or five-icon pill bar with a centre plus.</span></li>
+          <li><b>Checked on the simulator</b><span>Screenshots from the iOS Simulator and Android Emulator: smallest phone, largest Dynamic Type, dark mode, mid-transition frames.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
   <section class="block" id="rules">
     <div class="wrap">
-      <div class="head"><span class="n">04 / Anti-slop</span><div><h2>Seventeen tells, and what to do instead.</h2><p>Each one signals “generated” the moment a person sees it. The skill names them so Claude can catch them in its own first draft.</p></div></div>
+      <div class="head"><span class="n">05 / Anti-slop</span><div><h2>Seventeen tells, and what to do instead.</h2><p>Each one signals “generated” the moment a person sees it. The skill names them so Claude can catch them in its own first draft.</p></div></div>
       <div class="slop">
         <div class="colh mono">The tell</div><div class="colh mono">Instead</div>
         <div class="bad">Purple-to-blue gradient hero</div><div class="good">Solid neutral background; color saved for the accent and the CTA</div>
@@ -474,7 +513,7 @@
 
   <section class="block" id="directions">
     <div class="wrap">
-      <div class="head"><span class="n">05 / Directions</span><div><h2>Pick one direction. Commit to it.</h2><p>Mixed styles look accidental. Nine directions — seven shown here, plus Immersive Studio and Kinetic Editorial for expressive work — each a full bundle of type, color, radius, density and motion.</p></div></div>
+      <div class="head"><span class="n">06 / Directions</span><div><h2>Pick one direction. Commit to it.</h2><p>Mixed styles look accidental. Nine directions — seven shown here, plus Immersive Studio and Kinetic Editorial for expressive work — each a full bundle of type, color, radius, density and motion.</p></div></div>
       <div class="dirs">
         <div class="dir"><div class="spec" style="background:oklch(0.15 0.01 260);color:#fff"><span class="aa" style="font-family:Inter;font-weight:600;letter-spacing:-0.04em">Aa</span><span class="sw"><i style="background:oklch(0.15 0.01 260);border-color:#444"></i><i style="background:oklch(0.45 0.018 260)"></i><i style="background:oklch(0.7 0.15 275)"></i></span></div><h3>Precise Product</h3><p>Hairline borders, restrained color, dense controls, first-class dark mode.</p><span class="for mono">Dev tools · SaaS · dashboards</span></div>
         <div class="dir"><div class="spec" style="background:oklch(0.98 0.01 85);color:oklch(0.22 0.015 60)"><span class="aa" style="font-family:'Instrument Serif'">Aa</span><span class="sw"><i style="background:oklch(0.98 0.01 85)"></i><i style="background:oklch(0.22 0.015 60)"></i><i style="background:oklch(0.42 0.12 25)"></i></span></div><h3>Editorial</h3><p>Serif display, warm paper, rules instead of cards, generous measure.</p><span class="for mono">Content · docs · portfolios</span></div>
@@ -490,7 +529,7 @@
 
   <section class="block">
     <div class="wrap">
-      <div class="head"><span class="n">06 / Tokens</span><div><h2>A closed set of values.</h2><p>When something “needs” 13px, pick 12 or 16. Consistency reads as quality. The skill ships ready-to-paste scales and a starter <code style="font:15px var(--mono)">tokens.css</code> with light and dark themes.</p></div></div>
+      <div class="head"><span class="n">07 / Tokens</span><div><h2>A closed set of values.</h2><p>When something “needs” 13px, pick 12 or 16. Consistency reads as quality. The skill ships ready-to-paste scales and a starter <code style="font:15px var(--mono)">tokens.css</code> with light and dark themes.</p></div></div>
       <div class="tok">
         <div>
           <h3>Spacing · 4px base</h3>
@@ -527,7 +566,7 @@
 
   <section class="block">
     <div class="wrap">
-      <div class="head"><span class="n">07 / Review loop</span><div><h2>Assume there are three problems. Find them.</h2><p>Claude runs the critique against a screenshot, not the code — from a five-second squint test down to tap targets on a phone.</p></div></div>
+      <div class="head"><span class="n">08 / Review loop</span><div><h2>Assume there are three problems. Find them.</h2><p>Claude runs the critique against a screenshot, not the code — from a five-second squint test down to tap targets on a phone.</p></div></div>
       <div class="review">
         <div>
           <ol class="checks">
@@ -557,7 +596,7 @@
 
   <section class="block" id="tested">
     <div class="wrap">
-      <div class="head"><span class="n">08 / Tested</span><div><h2>Same prompt, with and without the skill.</h2><p>Three expressive briefs, each run once by plain Claude and once with the skill, then graded on 31 objective checks. Both versions look strong at first glance — the difference shows up when something goes wrong. Open any page to scroll it yourself.</p></div></div>
+      <div class="head"><span class="n">09 / Tested</span><div><h2>Same prompt, with and without the skill.</h2><p>Three expressive briefs, each run once by plain Claude and once with the skill, then graded on 31 objective checks. Both versions look strong at first glance — the difference shows up when something goes wrong. Open any page to scroll it yourself.</p></div></div>
       <div class="cases">
         <article class="case">
           <div class="case-head">
@@ -607,8 +646,10 @@
 
   <section class="block" id="examples">
     <div class="wrap">
-      <div class="head"><span class="n">09 / Examples</span><div><h2>Four reference pages to calibrate against.</h2><p>Complete single-file pages across all three modes. Claude studies them before building something similar — and so can you.</p></div></div>
+      <div class="head"><span class="n">10 / Examples</span><div><h2>Six reference pages to calibrate against.</h2><p>Complete single-file pages across all three modes, plus a mobile app. Claude studies them before building something similar — and so can you.</p></div></div>
       <div class="ex">
+        <a href="examples/mobile-app.html"><div class="shot"><img src="img/mobile-app.png" alt="Tidewise mobile app prototype in a phone frame with a tide curve" loading="lazy"></div><h3>Mobile app <svg class="i"><use href="#i-arrow"/></svg></h3><p>A scrubbable tide curve that moves the sea behind the screen, a sheet that follows the finger and settles on a spring, a row that becomes its detail view.</p><p class="d mono">Mobile · springs, gestures, shared element</p></a>
+        <a href="examples/ledger.html"><div class="shot"><img src="img/ledger.png" alt="Spending page drawn as a ruled passbook ledger with stamps and a running total" loading="lazy"></div><h3>Ledger <svg class="i"><use href="#i-arrow"/></svg></h3><p>The anti-template pass applied to a spending dashboard: a passbook page with a running total in the margin instead of KPI cards.</p><p class="d mono">Product UI · anti-template</p></a>
         <a href="examples/motion-launch.html"><div class="shot"><img src="img/motion-launch.png" alt="Dark launch page for a fictional telescope with a large serif headline over a starfield" loading="lazy"></div><h3>Motion launch <svg class="i"><use href="#i-arrow"/></svg></h3><p>Line-mask headline, parallax stars, a pinned focus sequence, horizontal gallery, magnetic CTA, full reduced-motion fallback.</p><p class="d mono">Expressive · GSAP + Lenis</p></a>
         <a href="examples/dashboard.html"><div class="shot"><img src="img/dashboard.png" alt="Invoicing dashboard with sidebar, KPI row, revenue chart and invoice table" loading="lazy"></div><h3>Dashboard <svg class="i"><use href="#i-arrow"/></svg></h3><p>App shell, KPI row, a chart with a story, a table with right-aligned numbers and soft status badges.</p><p class="d mono">Precise Product · light &amp; dark</p></a>
         <a href="examples/landing.html"><div class="shot"><img src="img/landing.png" alt="Editorial landing page for a research notebook with serif headline and product visual" loading="lazy"></div><h3>Landing page <svg class="i"><use href="#i-arrow"/></svg></h3><p>Asymmetric hero with a real product visual, alternating feature rows, a testimonial, pricing.</p><p class="d mono">Editorial</p></a>
@@ -619,7 +660,7 @@
 
   <section class="block" id="sources">
     <div class="wrap">
-      <div class="head"><span class="n">10 / Sources</span><div><h2>Studied from the best work on the web.</h2><p>Every rule traces back to a source the skill cites, with a note on what to study in each — for principles, never to clone.</p></div></div>
+      <div class="head"><span class="n">11 / Sources</span><div><h2>Studied from the best work on the web.</h2><p>Every rule traces back to a source the skill cites, with a note on what to study in each — for principles, never to clone.</p></div></div>
       <div class="src">
         <div><h3>Award-winning studios</h3><ul>
           <li><a href="https://locomotive.ca/"><b>Locomotive</b><span>Storytelling, typography, transitions</span></a></li>
@@ -652,7 +693,7 @@
 
   <section class="block" id="install">
     <div class="wrap">
-      <div class="head"><span class="n">11 / Install</span><div><h2>Two commands. Then ask for a UI.</h2><p>Claude Code loads skills from <code style="font:15px var(--mono)">~/.claude/skills</code> for every project, or from <code style="font:15px var(--mono)">.claude/skills</code> inside a single repo.</p></div></div>
+      <div class="head"><span class="n">12 / Install</span><div><h2>Two commands. Then ask for a UI.</h2><p>Claude Code loads skills from <code style="font:15px var(--mono)">~/.claude/skills</code> for every project, or from <code style="font:15px var(--mono)">.claude/skills</code> inside a single repo.</p></div></div>
       <div class="inst">
         <div>
           <ol>
@@ -672,6 +713,8 @@
 │   ├── expressive.md       <em>award-level design</em>
 │   ├── motion.md           <em>six motion patterns</em>
 │   ├── tech-stack.md       <em>GSAP, Motion, Lenis, 3D</em>
+│   ├── mobile.md           <em>native apps and mobile web</em>
+│   ├── ai-tells.md         <em>the second-generation AI look</em>
 │   ├── review-checklist.md <em>the critique loop</em>
 │   └── sources.md          <em>where it all comes from</em>
 ├── examples/
@@ -679,6 +722,8 @@
 │   ├── landing.html
 │   ├── settings-form.html
 │   ├── motion-launch.html
+│   ├── mobile-app.html
+│   ├── ledger.html
 │   └── before-after.md
 ├── assets/tokens.css
 └── evals/                  <em>test prompts + checks</em></pre>

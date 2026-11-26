@@ -4,6 +4,10 @@ Pick exactly one direction per project (or follow the existing brand). Each is a
 
 Fonts listed are free (Google Fonts / Fontsource / Vercel) unless noted. Load at most 2 families and only the weights you use.
 
+> **Convergence warning.** Directions 1, 5 and 7 below are the most imitated looks on the web and the core of the second-generation AI look (near-black, one blue, Geist/Inter, rounded cards). They are still valid — but if you pick one, you must add a material and three departures from `ai-tells.md` §4, or the result will read as generated. When in doubt, start from a **material-led direction** (10–13) and borrow the precision of 1 only where it helps.
+>
+> **Typeface fatigue.** Inter, Geist, Space Grotesk, Satoshi, and Instrument Serif/Playfair italics used for one word are now default choices. Use them when the brand already does, or when you can say why; otherwise reach for type that belongs to the subject: IBM Plex Sans/Serif/Mono, Public Sans, Schibsted Grotesk, Hanken Grotesk, Bricolage Grotesque, Familjen Grotesk, Newsreader, Source Serif 4, Young Serif, Courier Prime, Martian Mono, Recursive.
+
 ---
 
 ## 1. Precise Product (Linear, Vercel, Raycast)
@@ -81,16 +85,47 @@ Fonts listed are free (Google Fonts / Fontsource / Vercel) unless noted. Load at
 
 ---
 
+## 10. Ledger / Print (passbooks, receipts, invoices, timetables, forms)
+**Use for:** money, bookings, logistics, anything people already understand as a printed record.
+- **Type:** a sober grotesk or serif for text (IBM Plex Sans/Serif, Public Sans, Source Serif 4) + a mono with honest figures for amounts and dates (IBM Plex Mono, Courier Prime, Martian Mono).
+- **Color:** paper (warm off-white or pale green/blue tint), ink black or ink blue, one stamp color (red, violet) for emphasis. Dark mode = carbon copy, not neon.
+- **Shape:** 0–4px radius; ruled lines, columns, perforations, margins — no cards.
+- **Density:** medium–high; rows like ledger lines; totals as closing lines.
+- **Details:** running balances in a margin column, rubber-stamp marks for categories/status, serial numbers, date stamps, a single signature interaction ("stamping" a new entry).
+
+## 11. Field Notebook / Annotated (journals, research, learning, health logs)
+**Use for:** personal tracking, notes, study tools, anything reflective.
+- **Type:** a humanist text face (Newsreader, Literata, Source Serif) + a handwriting-adjacent or mono accent used sparingly for annotations.
+- **Color:** paper, graphite, one highlighter color.
+- **Shape:** grid or dot paper, margin notes, arrows and brackets drawn in SVG.
+- **Details:** annotations pointing at the data ("biggest day"), underlines, circled numbers — commentary layered on content instead of extra cards.
+
+## 12. Signage / Wayfinding (transit, events, venues, ops)
+**Use for:** status boards, schedules, dashboards people glance at from a distance.
+- **Type:** a DIN-like or transport grotesk (Barlow, Overpass, Public Sans, Archivo) in heavy weights; big numerals.
+- **Color:** one strong field color per meaning (as transit lines do), black/white text, high contrast.
+- **Shape:** bands, arrows, pictograms, strict modules.
+- **Details:** information ordered by when you need it (now → next → later), not by data type.
+
+## 13. Vernacular / Local (regional markets, local commerce, community)
+**Use for:** products rooted in a place or culture.
+- **Type & color:** taken from the local visual world — shop signs, packaging, tickets, textiles, hand-painted lettering — not from Silicon Valley products. Research it; avoid stereotypes and costume.
+- **Details:** local number formatting and scripts done properly (₹1,23,456; bilingual labels where users read both), local metaphors (khata, passbook, receipt) for structure.
+
+---
+
 ## Choosing quickly
 
 | Building… | Default direction |
 |---|---|
-| SaaS dashboard / dev tool | Precise Product |
+| SaaS dashboard / dev tool | Precise Product + a material and three departures |
 | Internal admin / analytics | Data-Dense Pro |
 | Landing page for a dev tool | Precise Product (dark) or Swiss |
 | Landing page for a consumer app | Warm Friendly |
 | Blog / docs / personal site | Editorial |
-| Finance / banking | Soft Modern |
+| Finance / banking | Ledger / Print, Soft Modern (with departures), or Vernacular |
+| Personal tracking (money, habits, health) | Ledger / Print or Field Notebook |
+| Status / ops board, schedules | Signage / Wayfinding |
 | Product launch / premium hardware | Premium Dark |
 | Portfolio / creative studio | Kinetic Editorial, Swiss or Immersive Studio |
 | Campaign / award-submission / experiential site | Immersive Studio or Kinetic Editorial |

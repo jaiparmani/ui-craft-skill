@@ -14,6 +14,13 @@ Don't force one library onto every project. **Default toolkit: CSS + GSAP + Moti
 | 3D in React | **React Three Fiber** + **drei** | Declarative scenes, helpers for controls, text, loaders |
 | Designer-made vector animations (icons, illustrations) | **Lottie** (`lottie-web` or `@lottiefiles/dotlottie-web`) | After Effects → JSON, tiny, crisp |
 | Multi-page route transitions | **View Transitions API** | Native, progressive enhancement |
+| Native iOS motion | **SwiftUI** springs, `matchedGeometryEffect`, zoom navigation transition, `symbolEffect`, `sensoryFeedback` | Platform-native, interruptible, free Liquid Glass |
+| Native Android motion | **Compose** `animate*AsState`, `spring()`, `SharedTransitionLayout`, Material 3 Expressive components | Platform-native, shape morphing |
+| React Native gestures & motion | **Reanimated** + **Gesture Handler** (+ `expo-haptics`) | UI-thread animation that follows the finger |
+| Interactive characters / state-driven animation | **Rive** (web, iOS, Android, RN, Flutter) | State machines react to input; tiny files |
+| Custom drawing, shaders on mobile | **React Native Skia**, SwiftUI `Canvas`/Metal shaders, Flutter `CustomPainter`/fragment shaders | Living backgrounds, charts, effects |
+
+Mobile specifics (platform stance, haptics, recipes, simulator screenshots) are in `mobile.md`.
 
 Rules of thumb:
 - In a React app, use Motion for component/UI motion and GSAP for scroll storytelling; don't animate the same element with both.

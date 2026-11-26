@@ -1,0 +1,487 @@
+<!doctype html>
+<!--
+  frontend-design-excellence example: a native-feeling mobile app prototype ("Tidewise", fictional).
+  Shown inside a phone frame on desktop; fills the screen on a real phone.
+
+  Brief
+  - Who & job: cold-water swimmers checking, at 6am, whether the sea is worth getting up for.
+  - Primary action: "Log a swim", in the thumb zone.
+  - Template refused: "Good morning 👋", gradient card with water temp, 2x2 shortcut tiles,
+    recent-activity list with letter avatars, 5-tab floating pill bar with a centre "+".
+  - Material: printed tide tables and nautical charts — depth soundings, contour hairlines,
+    sounding-blue ink on cream chart paper, buoy red for the one thing you act on.
+  - Departures: (structure) the home screen IS the tide curve, full width, scrubbable — no cards;
+    (color/material) chart paper + sounding blue, not near-black + electric blue;
+    (interaction) the water behind the whole screen rises and falls with the hour you scrub to.
+  - Signature moment: scrub the curve; time, height and the swim window update under the finger,
+    with a tick (and a vibration where supported) at each hour.
+  - Motion budget: scrub (finger), sheet drag + spring settle (finger), spot row → detail shared
+    element (tap), tab change cross-fade (tap). Load-time motion: none.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3eee0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101a2b" media="(prefers-color-scheme: dark)">
+<title>Tidewise — mobile app example</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Barlow+Condensed:wght@400;500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: oklch(0.955 0.022 88);
+    --paper-2: oklch(0.925 0.028 85);
+    --ink: oklch(0.3 0.07 250);
+    --ink-2: oklch(0.45 0.05 250);
+    --ink-3: oklch(0.58 0.035 250);
+    --hair: oklch(0.3 0.07 250 / 0.16);
+    --water: oklch(0.82 0.055 225);
+    --water-deep: oklch(0.74 0.07 232);
+    --kelp: oklch(0.6 0.1 150);
+    --kelp-soft: oklch(0.6 0.1 150 / 0.16);
+    --buoy: oklch(0.6 0.19 33);
+    --buoy-ink: oklch(0.99 0.01 85);
+    --sheet: oklch(0.985 0.012 88);
+    --shadow: 0 -1px 0 var(--hair), 0 -18px 40px -18px oklch(0.3 0.07 250 / 0.35);
+    --serif: "Fraunces", Georgia, serif;
+    --cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --sans: "Barlow", system-ui, sans-serif;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: oklch(0.2 0.035 252);
+      --paper-2: oklch(0.24 0.04 252);
+      --ink: oklch(0.93 0.025 88);
+      --ink-2: oklch(0.8 0.025 88);
+      --ink-3: oklch(0.66 0.03 240);
+      --hair: oklch(0.93 0.025 88 / 0.14);
+      --water: oklch(0.3 0.06 235);
+      --water-deep: oklch(0.36 0.075 232);
+      --kelp: oklch(0.74 0.12 150);
+      --kelp-soft: oklch(0.74 0.12 150 / 0.18);
+      --buoy: oklch(0.7 0.17 38);
+      --buoy-ink: oklch(0.18 0.03 252);
+      --sheet: oklch(0.25 0.04 252);
+      --shadow: 0 -1px 0 var(--hair), 0 -18px 40px -18px oklch(0 0 0 / 0.6);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 16px/1.45 var(--sans); color: var(--ink); background: oklch(0.9 0.01 85); }
+  @media (prefers-color-scheme: dark) { body { background: oklch(0.13 0.02 252); } }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 2px solid var(--buoy); outline-offset: 2px; border-radius: 6px; }
+  .num { font-family: var(--cond); font-variant-numeric: tabular-nums; }
+
+  /* Stage: phone frame on desktop, full-bleed on phones */
+  .stage { min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 72px; max-width: 1120px; margin: 0 auto; padding: 48px 32px; }
+  .notes { max-width: 40ch; color: oklch(0.35 0.03 250); }
+  @media (prefers-color-scheme: dark) { .notes { color: oklch(0.8 0.02 88); } }
+  .notes h1 { font: 600 40px/1.05 var(--serif); margin: 0 0 16px; letter-spacing: -0.01em; }
+  .notes p { margin: 0 0 12px; }
+  .notes ul { padding-left: 18px; margin: 16px 0 0; }
+  .notes li { margin-bottom: 6px; }
+  .device { width: 393px; height: 852px; border-radius: 56px; padding: 12px; background: oklch(0.2 0.01 250); box-shadow: 0 0 0 2px oklch(0.35 0.01 250), 0 40px 80px -30px oklch(0.2 0.05 250 / 0.6); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: var(--paper); isolation: isolate; --safe-top: 54px; --safe-bottom: 26px; }
+  .island { position: absolute; top: 11px; left: 50%; translate: -50% 0; width: 124px; height: 36px; border-radius: 20px; background: #000; z-index: 50; }
+  .statusbar { position: absolute; inset: 0 0 auto; height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 6px 34px 0; font: 600 16px var(--sans); z-index: 40; pointer-events: none; }
+  @media (max-width: 520px) {
+    body { background: var(--paper); }
+    .stage { display: block; padding: 0; }
+    .notes, .island, .statusbar { display: none; }
+    .device { width: 100%; height: 100dvh; border-radius: 0; padding: 0; background: none; box-shadow: none; }
+    .screen { border-radius: 0; --safe-top: env(safe-area-inset-top, 20px); --safe-bottom: env(safe-area-inset-bottom, 12px); }
+  }
+
+  /* Living water behind everything */
+  .sea { position: absolute; inset: auto 0 0; height: var(--sea, 40%); background: linear-gradient(to bottom, var(--water), var(--water-deep)); z-index: -1; transition: height .5s cubic-bezier(.22,1,.36,1); }
+  .sea::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 12px; background: radial-gradient(14px 8px at 14px 10px, var(--water) 98%, transparent) 0 0 / 28px 12px repeat-x; opacity: .9; }
+  .soundings { position: absolute; inset: 0; overflow: hidden; pointer-events: none; font: 500 11px var(--cond); color: var(--ink-3); opacity: .22; }
+  .soundings span { position: absolute; }
+
+  /* Views */
+  .view { position: absolute; inset: 0; padding: var(--safe-top) 0 calc(84px + var(--safe-bottom)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .view[hidden] { display: none; }
+  .bar { display: flex; align-items: flex-end; justify-content: space-between; padding: 8px 20px 0; }
+  .bar .date { font: 500 13px var(--cond); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+  .bar h2 { margin: 2px 0 0; font: 600 34px/1.05 var(--serif); letter-spacing: -0.015em; font-variation-settings: "opsz" 96; }
+  .iconbtn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; margin-right: -8px; color: var(--ink-2); }
+  .iconbtn:active { background: var(--hair); }
+  svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Tide chart — the home screen's one dominant element */
+  .readout { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 6px 16px; padding: 20px 20px 4px; }
+  .readout .h { font: 600 76px/0.85 var(--cond); letter-spacing: -0.02em; }
+  .readout .h small { font: 500 22px var(--cond); color: var(--ink-2); margin-left: 2px; }
+  .readout .meta { font: 500 15px/1.3 var(--sans); color: var(--ink-2); padding-bottom: 4px; }
+  .readout .meta b { display: block; font: 600 20px var(--cond); color: var(--ink); letter-spacing: .01em; }
+  .window { margin: 10px 20px 0; display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--ink-2); }
+  .window i { width: 10px; height: 10px; border-radius: 2px; background: var(--kelp); flex: none; }
+  .window b { color: var(--ink); font-weight: 600; }
+  .chart { position: relative; margin-top: 8px; touch-action: none; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+  .chart svg { display: block; width: 100%; height: 220px; overflow: visible; }
+  .chart .axis text { font: 500 11px var(--cond); fill: var(--ink-3); letter-spacing: .04em; }
+  .chart .grid line { stroke: var(--hair); }
+  .chart .curve { fill: none; stroke: var(--ink); stroke-width: 2; }
+  .chart .fill { fill: var(--water); opacity: .55; }
+  .chart .good { fill: var(--kelp-soft); }
+  .chart .goodline { stroke: var(--kelp); stroke-width: 3; stroke-linecap: round; }
+  .chart .cursor { stroke: var(--buoy); stroke-width: 1.5; }
+  .chart .knob { fill: var(--paper); stroke: var(--buoy); stroke-width: 3; transition: r .15s; }
+  .chart.dragging .knob { r: 10; }
+  .chart .now text { font: 600 11px var(--cond); fill: var(--ink-2); letter-spacing: .06em; }
+  .hint { padding: 6px 20px 0; font: 500 12px var(--cond); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+
+  /* Spots — chart-legend rows, not cards */
+  .section-h { display: flex; justify-content: space-between; align-items: baseline; padding: 28px 20px 8px; }
+  .section-h h3 { margin: 0; font: 600 20px var(--serif); }
+  .section-h span { font: 500 13px var(--cond); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
+  .spots { list-style: none; margin: 0; padding: 0 20px; }
+  .spot { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; width: 100%; text-align: left; padding: 14px 0; border-top: 1px solid var(--hair); min-height: 64px; }
+  .spot:active { background: linear-gradient(90deg, transparent, var(--hair), transparent); }
+  .spot .name { font: 600 19px/1.15 var(--serif); }
+  .spot .sub { grid-column: 1; font-size: 14px; color: var(--ink-2); }
+  .spot .t { grid-row: 1 / span 2; grid-column: 2; text-align: right; font: 600 26px/1 var(--cond); }
+  .spot .t small { display: block; font: 500 12px var(--cond); color: var(--ink-3); letter-spacing: .05em; }
+  .flag { display: inline-block; width: 8px; height: 8px; border: 1.5px solid var(--kelp); border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .flag.on { background: var(--kelp); }
+
+  /* Detail (shared element target) */
+  .detail .back { display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 12px 0 8px; color: var(--buoy); font-weight: 500; }
+  .detail-hero { margin: 4px 20px 0; height: 210px; border-radius: 18px; position: relative; overflow: hidden; background: linear-gradient(to bottom, var(--paper-2) 0 46%, var(--water) 46% 100%); }
+  .detail-hero svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .detail-hero .title { position: absolute; left: 18px; bottom: 16px; right: 18px; display: flex; justify-content: space-between; align-items: end; }
+  .detail-hero h2 { margin: 0; font: 600 32px/1 var(--serif); }
+  .detail-hero .tbig { font: 600 44px/0.9 var(--cond); }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); margin: 20px 20px 0; border-top: 1px solid var(--hair); }
+  .facts div { padding: 14px 0; }
+  .facts div + div { border-left: 1px solid var(--hair); padding-left: 14px; }
+  .facts b { display: block; font: 600 24px var(--cond); }
+  .facts span { font-size: 13px; color: var(--ink-3); }
+  .note { margin: 16px 20px 0; padding: 14px 16px; border-left: 3px solid var(--buoy); background: var(--paper-2); font-size: 15px; color: var(--ink-2); border-radius: 0 10px 10px 0; }
+
+  /* Bottom sheet */
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 520px; background: var(--sheet); border-radius: 22px 22px 0 0; box-shadow: var(--shadow); z-index: 20; transform: translateY(var(--y, 424px)); touch-action: none; padding-bottom: calc(84px + var(--safe-bottom)); }
+  .grab { height: 34px; display: grid; place-items: center; cursor: grab; }
+  .grab i { width: 38px; height: 5px; border-radius: 3px; background: var(--hair); background: color-mix(in oklch, var(--ink) 25%, transparent); }
+  .sheet-top { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+  .sheet-top { gap: 12px; }
+  .sheet-top .lbl { white-space: nowrap; font: 500 13px var(--cond); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
+  .sheet-top .lbl b { display: block; font: 600 18px var(--serif); text-transform: none; letter-spacing: 0; color: var(--ink); }
+  .primary { white-space: nowrap; flex: none; height: 50px; padding: 0 22px; border-radius: 14px; background: var(--buoy); color: var(--buoy-ink); font-weight: 600; font-size: 17px; display: inline-flex; align-items: center; gap: 8px; transition: transform .12s; }
+  .primary:active { transform: scale(.96); }
+  .sheet-body { padding: 22px 20px 0; opacity: var(--reveal, 0); }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-top: 1px solid var(--hair); }
+  .row span { color: var(--ink-2); }
+  .stepper { display: inline-flex; align-items: center; gap: 4px; }
+  .stepper button { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--paper-2); font-size: 22px; }
+  .stepper output { min-width: 64px; text-align: center; font: 600 24px var(--cond); }
+  .feel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .feel button { height: 48px; border-radius: 12px; border: 1px solid var(--hair); font-weight: 500; }
+  .feel button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+
+  /* Tab bar: three labelled tabs, native placement */
+  .tabbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 12px var(--safe-bottom); background: color-mix(in oklch, var(--sheet) 88%, transparent); backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); border-top: 1px solid var(--hair); }
+  .tab { display: grid; justify-items: center; gap: 2px; padding: 6px 0 4px; font: 500 11px var(--sans); color: var(--ink-3); min-height: 50px; }
+  .tab[aria-selected="true"] { color: var(--ink); }
+  .tab[aria-selected="true"] svg { stroke-width: 2.1; }
+
+  .toast { position: absolute; left: 50%; top: calc(var(--safe-top) + 6px); translate: -50% -12px; opacity: 0; pointer-events: none; z-index: 60; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 14px; font-weight: 500; font-size: 15px; white-space: nowrap; transition: translate .45s cubic-bezier(.22,1.2,.36,1), opacity .2s; }
+  .toast.show { translate: -50% 0; opacity: 1; }
+
+  ::view-transition-group(*) { animation-duration: .42s; animation-timing-function: cubic-bezier(.22,1,.36,1); }
+  @media (prefers-reduced-motion: reduce) {
+    .sea, .toast, .primary, .chart .knob { transition: none; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  }
+  @media (max-width: 900px) and (min-width: 521px) { .stage { grid-template-columns: 1fr; justify-items: center; } .notes { order: 2; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 5 3"/><path d="M2 18c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 5 3"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+</svg>
+
+<div class="stage">
+  <div class="notes">
+    <h1>Tidewise</h1>
+    <p>A fictional tide app for cold-water swimmers, built as a single-file prototype to show the skill's mobile rules.</p>
+    <ul>
+      <li><b>Drag along the tide curve</b> — the time, height and the sea behind the whole screen follow your finger, with a tick on each hour.</li>
+      <li><b>Drag the sheet up</b> — it tracks 1:1 and settles on a spring using your release speed.</li>
+      <li><b>Tap a spot</b> — the row becomes the detail header as one object.</li>
+    </ul>
+    <p style="margin-top:16px">Turn on reduced motion in your OS and everything still works, without movement.</p>
+  </div>
+
+  <div class="device">
+    <div class="screen" id="screen">
+      <div class="island" aria-hidden="true"></div>
+      <div class="statusbar" aria-hidden="true"><span class="num" style="font-size:17px">6:12</span><span class="num">5G ▮▮▮</span></div>
+      <div class="sea" id="sea" aria-hidden="true"><div class="soundings" id="soundings"></div></div>
+
+      <!-- TODAY -->
+      <main class="view" id="v-today" aria-label="Today">
+        <div class="bar">
+          <div><div class="date">Thu 26 Nov · Kettle Cove</div><h2>Sea's in at seven</h2></div>
+          <button class="iconbtn" aria-label="Change spot"><svg class="i"><use href="#i-sliders"/></svg></button>
+        </div>
+
+        <div class="readout">
+          <div class="h num" id="h">0.0<small>m</small></div>
+          <div class="meta"><b class="num" id="time">06:12</b><span id="state">Flooding · 11.8° water</span></div>
+        </div>
+        <div class="window"><i></i><span>Good swim window <b class="num">06:40–08:10</b> — high water, before the wind</span></div>
+
+        <div class="chart" id="chart" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="24" aria-valuenow="6.2" aria-valuetext="06:12, 3.1 metres">
+          <svg id="tide" viewBox="0 0 393 220" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+        <div class="hint">Drag along the curve to see any hour</div>
+
+        <div class="section-h"><h3>Nearby water</h3><span>Sea temp · now</span></div>
+        <ul class="spots">
+          <li><button class="spot" data-spot="0"><span class="name"><span class="flag on"></span>Kettle Cove</span><span class="sub">Sheltered · 3 swimming now</span><span class="t num">11.8°<small>0.4 km</small></span></button></li>
+          <li><button class="spot" data-spot="1"><span class="name"><span class="flag"></span>The Gull Steps</span><span class="sub">Harbour wall ladder · swell 0.6 m</span><span class="t num">11.2°<small>1.9 km</small></span></button></li>
+          <li><button class="spot" data-spot="2"><span class="name"><span class="flag on"></span>Saltpan Beach</span><span class="sub">Long shelf · best two hours either side of high</span><span class="t num">12.1°<small>3.4 km</small></span></button></li>
+          <li><button class="spot" data-spot="3"><span class="name"><span class="flag"></span>Pilot's Ledge</span><span class="sub">Exposed · rip on the ebb, swim with a buddy</span><span class="t num">10.6°<small>5.1 km</small></span></button></li>
+        </ul>
+        <div style="height:120px"></div>
+      </main>
+
+      <!-- DETAIL -->
+      <section class="view detail" id="v-detail" hidden aria-label="Spot detail">
+        <button class="back" id="back"><svg class="i"><use href="#i-back"/></svg>Today</button>
+        <div class="detail-hero" id="d-hero">
+          <svg viewBox="0 0 353 210" preserveAspectRatio="none" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-opacity=".16"><path d="M0 120 C80 100 140 140 220 116 S320 96 353 108"/><path d="M0 150 C90 132 150 170 230 146 S320 128 353 138"/><path d="M0 180 C100 166 160 196 240 176 S320 160 353 170"/></g>
+          </svg>
+          <div class="title"><h2 id="d-name">Kettle Cove</h2><span class="tbig num" id="d-temp">11.8°</span></div>
+        </div>
+        <div class="facts">
+          <div><b class="num" id="d-high">07:24</b><span>High water</span></div>
+          <div><b class="num" id="d-swell">0.3 m</b><span>Swell</span></div>
+          <div><b class="num" id="d-wind">SW 9</b><span>Wind, km/h</span></div>
+        </div>
+        <p class="note" id="d-note">Calmest at the north steps. Weed line marks the drop-off at 2 m — stay inside it on the ebb.</p>
+      </section>
+
+      <!-- LOG -->
+      <section class="view" id="v-log" hidden aria-label="Your swims">
+        <div class="bar"><div><div class="date">November</div><h2>14 swims, 6.2 km</h2></div></div>
+        <ul class="spots" style="margin-top:16px">
+          <li><div class="spot"><span class="name">Kettle Cove</span><span class="sub">Tue · 22 min · "Glassy, seals off the point"</span><span class="t num">11.9°<small>900 m</small></span></div></li>
+          <li><div class="spot"><span class="name">Saltpan Beach</span><span class="sub">Sun · 30 min · "Bigger than forecast"</span><span class="t num">12.3°<small>1.2 km</small></span></div></li>
+          <li><div class="spot"><span class="name">Kettle Cove</span><span class="sub">Fri · 18 min</span><span class="t num">12.0°<small>650 m</small></span></div></li>
+        </ul>
+      </section>
+
+      <!-- SHEET -->
+      <div class="sheet" id="sheet" role="dialog" aria-label="Log a swim">
+        <div class="grab" id="grab" aria-hidden="true"><i></i></div>
+        <div class="sheet-top">
+          <div class="lbl">Next good window<b class="num">in 28 min</b></div>
+          <button class="primary" id="logbtn"><svg class="i" style="width:20px;height:20px"><use href="#i-plus"/></svg>Log a swim</button>
+        </div>
+        <div class="sheet-body" id="sheet-body">
+          <div class="row"><span>Where</span><b>Kettle Cove</b></div>
+          <div class="row"><span>Time in water</span>
+            <div class="stepper"><button aria-label="Less time" data-step="-1">−</button><output class="num" id="mins">20 min</output><button aria-label="More time" data-step="1">+</button></div>
+          </div>
+          <div class="row" style="border-bottom:1px solid var(--hair)"><span>How was it?</span></div>
+          <div class="feel" role="group" aria-label="How was it">
+            <button aria-pressed="false">Bracing</button><button aria-pressed="true">Glassy</button><button aria-pressed="false">Wild</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tabbar" role="tablist" aria-label="Sections">
+        <button class="tab" role="tab" aria-selected="true" data-view="v-today"><svg class="i"><use href="#i-wave"/></svg>Today</button>
+        <button class="tab" role="tab" aria-selected="false" data-view="v-today" data-scroll=".spots"><svg class="i"><use href="#i-pin"/></svg>Spots</button>
+        <button class="tab" role="tab" aria-selected="false" data-view="v-log"><svg class="i"><use href="#i-log"/></svg>Log</button>
+      </nav>
+
+      <div class="toast" id="toast" role="status">Swim logged · 20 min at Kettle Cove</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = s => document.querySelector(s);
+  const screen = $('#screen');
+
+  // ---------- Tide model (semi-diurnal, fictional harbour) ----------
+  const tide = t => 2.25 + 1.85 * Math.cos(2 * Math.PI * (t - 7.4) / 12.42); // metres, t in hours
+  const W = 393, H = 220, top = 18, bottom = 190;
+  const x = t => (t / 24) * W;
+  const y = h => bottom - (h / 4.4) * (bottom - top);
+  const fmt = t => { const m = Math.round(t * 60) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+
+  const svg = $('#tide'); const NS = 'http://www.w3.org/2000/svg';
+  const el = (n, a, p = svg) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  const grid = el('g', { class: 'grid' });
+  [0, 6, 12, 18, 24].forEach(h => el('line', { x1: x(h), x2: x(h), y1: top - 8, y2: bottom }, grid));
+  [1, 2, 3, 4].forEach(m => el('line', { x1: 0, x2: W, y1: y(m), y2: y(m) }, grid));
+  // good window band (06:40–08:10) and afternoon high (19:20–20:30, dark — not marked)
+  el('rect', { class: 'good', x: x(6.67), y: top - 8, width: x(8.17) - x(6.67), height: bottom - top + 8 });
+  let d = ''; for (let i = 0; i <= 96; i++) { const t = i / 4; d += (i ? 'L' : 'M') + x(t).toFixed(1) + ',' + y(tide(t)).toFixed(1); }
+  el('path', { class: 'fill', d: d + `L${W},${H}L0,${H}Z` });
+  el('path', { class: 'curve', d, 'vector-effect': 'non-scaling-stroke' });
+  let gd = ''; for (let t = 6.67; t <= 8.17; t += 0.05) gd += (gd ? 'L' : 'M') + x(t).toFixed(1) + ',' + y(tide(t)).toFixed(1);
+  el('path', { class: 'goodline', d: gd, 'vector-effect': 'non-scaling-stroke' });
+  const axis = el('g', { class: 'axis' });
+  [['00', 0], ['06', 6], ['12', 12], ['18', 18]].forEach(([l, h]) => { const tx = el('text', { x: x(h) + 4, y: H - 8 }, axis); tx.textContent = l; });
+  const nowG = el('g', { class: 'now' }); const nowT = el('text', { x: x(6.2) + 6, y: top - 10 }, nowG); nowT.textContent = 'NOW';
+  const cursor = el('line', { class: 'cursor', y1: top - 6, y2: bottom });
+  const knob = el('circle', { class: 'knob', r: 7 });
+
+  // soundings (chart depth figures) scattered once, deterministic
+  (() => { let s = 11; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280; const box = $('#soundings');
+    for (let i = 0; i < 26; i++) { const sp = document.createElement('span'); sp.textContent = (2 + Math.floor(r() * 38)) + (r() > .6 ? '₄' : '');
+      sp.style.left = (r() * 92) + '%'; sp.style.top = (8 + r() * 86) + '%'; box.appendChild(sp); } })();
+
+  // ---------- Scrub: the signature moment ----------
+  const chart = $('#chart'); const hEl = $('#h'), timeEl = $('#time'), stateEl = $('#state'), sea = $('#sea');
+  let current = 6.2, lastHour = Math.floor(current);
+  function render(t) {
+    current = Math.max(0, Math.min(24, t));
+    const h = tide(current), rising = tide(current + 0.05) > h;
+    cursor.setAttribute('x1', x(current)); cursor.setAttribute('x2', x(current));
+    knob.setAttribute('cx', x(current)); knob.setAttribute('cy', y(h));
+    hEl.firstChild.nodeValue = h.toFixed(1);
+    timeEl.textContent = fmt(current);
+    const good = current >= 6.67 && current <= 8.17;
+    stateEl.textContent = (rising ? 'Flooding' : 'Ebbing') + (good ? ' · in the window' : ' · 11.8° water');
+    sea.style.setProperty('--sea', (10 + (h / 4.4) * 26).toFixed(1) + '%');
+    chart.setAttribute('aria-valuenow', current.toFixed(1));
+    chart.setAttribute('aria-valuetext', `${fmt(current)}, ${h.toFixed(1)} metres, ${rising ? 'rising' : 'falling'}`);
+    const hr = Math.floor(current);
+    if (hr !== lastHour) { lastHour = hr; tick(); }
+  }
+  function tick() {
+    if (navigator.vibrate) navigator.vibrate(6);           // haptic where supported (Android Chrome)
+    if (reduce) return;
+    hEl.animate([{ transform: 'translateY(-2px)' }, { transform: 'none' }], { duration: 160, easing: 'cubic-bezier(.22,1,.36,1)' });
+  }
+  const toT = e => { const r = chart.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * 24; };
+  chart.addEventListener('pointerdown', e => { chart.setPointerCapture(e.pointerId); chart.classList.add('dragging'); render(toT(e)); });
+  chart.addEventListener('pointermove', e => { if (chart.hasPointerCapture(e.pointerId)) render(toT(e)); });
+  const end = () => chart.classList.remove('dragging');
+  chart.addEventListener('pointerup', end); chart.addEventListener('pointercancel', end);
+  chart.addEventListener('keydown', e => {
+    const step = e.shiftKey ? 1 : 0.25;
+    if (e.key === 'ArrowRight') { render(current + step); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { render(current - step); e.preventDefault(); }
+  });
+  render(current);
+
+  // ---------- Sheet: follows the finger, settles on a spring ----------
+  const sheet = $('#sheet'), body = $('#sheet-body');
+  const H_SHEET = 520, OPEN_Y = 96;
+  const tabH = () => document.querySelector('.tabbar').offsetHeight;
+  let CLOSED = H_SHEET - (tabH() + 84); // collapsed: grab + header visible above the tab bar
+  const snaps = () => [CLOSED, OPEN_Y];
+  let yPos = CLOSED, vel = 0, raf = 0, dragging = false, startY = 0, startPos = 0, lastY = 0, lastT = 0;
+  function apply() {
+    sheet.style.setProperty('--y', yPos + 'px');
+    body.style.setProperty('--reveal', Math.max(0, Math.min(1, (CLOSED - yPos) / (CLOSED - OPEN_Y) * 1.4 - 0.2)).toFixed(3));
+  }
+  function springTo(target, v0 = 0) {
+    cancelAnimationFrame(raf);
+    if (reduce) { yPos = target; vel = 0; apply(); return; }
+    const k = 260, c = 2 * Math.sqrt(k) * 0.86; vel = v0; let prev = performance.now();
+    const step = now => {
+      const dt = Math.min(0.032, (now - prev) / 1000); prev = now;
+      const a = -k * (yPos - target) - c * vel; vel += a * dt; yPos += vel * dt; apply();
+      if (Math.abs(vel) > 4 || Math.abs(yPos - target) > 0.4) raf = requestAnimationFrame(step); else { yPos = target; apply(); }
+    };
+    raf = requestAnimationFrame(step);
+  }
+  const grab = $('#grab');
+  [grab, $('.sheet-top')].forEach(h => h.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    dragging = true; cancelAnimationFrame(raf); h.setPointerCapture(e.pointerId);
+    startY = lastY = e.clientY; startPos = yPos; lastT = performance.now(); vel = 0;
+  }));
+  addEventListener('pointermove', e => {
+    if (!dragging) return;
+    let p = startPos + (e.clientY - startY);
+    if (p < OPEN_Y) p = OPEN_Y - (OPEN_Y - p) * 0.25;        // rubber-band past the top
+    if (p > CLOSED) p = CLOSED + (p - CLOSED) * 0.25;
+    const now = performance.now(); vel = (e.clientY - lastY) / Math.max(1, now - lastT) * 1000; lastY = e.clientY; lastT = now;
+    yPos = p; apply();
+  });
+  addEventListener('pointerup', () => {
+    if (!dragging) return; dragging = false;
+    const projected = yPos + vel * 0.18;                         // where the flick would carry it
+    const target = snaps().reduce((a, b) => Math.abs(b - projected) < Math.abs(a - projected) ? b : a);
+    springTo(target, vel);
+  });
+  grab.addEventListener('click', () => springTo(yPos > (CLOSED + OPEN_Y) / 2 ? OPEN_Y : CLOSED));
+  yPos = CLOSED; apply();
+  addEventListener('resize', () => { const was = yPos >= CLOSED - 1; CLOSED = H_SHEET - (tabH() + 84); if (was) { yPos = CLOSED; apply(); } });
+
+  document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+    const o = $('#mins'); const v = Math.max(5, Math.min(90, parseInt(o.textContent) + 5 * +b.dataset.step)); o.textContent = v + ' min';
+    if (navigator.vibrate) navigator.vibrate(4);
+  }));
+  document.querySelectorAll('.feel button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.feel button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+  $('#logbtn').addEventListener('click', () => {
+    if (yPos > (CLOSED + OPEN_Y) / 2) { springTo(OPEN_Y); return; }   // first tap opens the sheet
+    springTo(CLOSED); const t = $('#toast'); t.textContent = `Swim logged · ${$('#mins').textContent} at Kettle Cove`;
+    t.classList.add('show'); if (navigator.vibrate) navigator.vibrate([8, 40, 8]);
+    setTimeout(() => t.classList.remove('show'), 2200);
+  });
+
+  // ---------- Spot row → detail: one object (View Transitions) ----------
+  const spots = [
+    { name: 'Kettle Cove', temp: '11.8°', high: '07:24', swell: '0.3 m', wind: 'SW 9', note: 'Calmest at the north steps. Weed line marks the drop-off at 2 m — stay inside it on the ebb.' },
+    { name: 'The Gull Steps', temp: '11.2°', high: '07:31', swell: '0.6 m', wind: 'SW 14', note: 'Ladder on the seaward side. Wait for a lull between sets before climbing out.' },
+    { name: 'Saltpan Beach', temp: '12.1°', high: '07:20', swell: '0.4 m', wind: 'W 11', note: 'Shallow for 80 m at low water; best within two hours of high.' },
+    { name: "Pilot's Ledge", temp: '10.6°', high: '07:35', swell: '1.1 m', wind: 'W 19', note: 'Rip runs off the ledge on the ebb. Swim the flood only, and with a buddy.' },
+  ];
+  const vt = fn => (document.startViewTransition && !reduce) ? document.startViewTransition(fn) : fn();
+  const show = id => document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== id);
+  let openRow = null;
+  document.querySelectorAll('.spot[data-spot]').forEach(row => row.addEventListener('click', () => {
+    const s = spots[+row.dataset.spot]; openRow = row;
+    row.style.viewTransitionName = 'spot';
+    vt(() => {
+      row.style.viewTransitionName = '';
+      $('#d-hero').style.viewTransitionName = 'spot';
+      $('#d-name').textContent = s.name; $('#d-temp').textContent = s.temp; $('#d-high').textContent = s.high;
+      $('#d-swell').textContent = s.swell; $('#d-wind').textContent = s.wind; $('#d-note').textContent = s.note;
+      show('v-detail'); sheet.style.visibility = 'hidden';
+    });
+  }));
+  $('#back').addEventListener('click', () => {
+    vt(() => {
+      $('#d-hero').style.viewTransitionName = '';
+      if (openRow) openRow.style.viewTransitionName = 'spot';
+      show('v-today'); sheet.style.visibility = '';
+    }).finished?.then(() => { if (openRow) openRow.style.viewTransitionName = ''; });
+  });
+
+  // ---------- Tabs ----------
+  document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+    vt(() => {
+      show(tab.dataset.view); sheet.style.visibility = tab.dataset.view === 'v-today' ? '' : 'hidden';
+      if (tab.dataset.scroll) $('#v-today').scrollTo({ top: $(tab.dataset.scroll).offsetTop - 120, behavior: reduce ? 'auto' : 'smooth' });
+      else $('#' + tab.dataset.view).scrollTo({ top: 0 });
+    });
+  }));
+})();
+</script>
+</body>
+</html>

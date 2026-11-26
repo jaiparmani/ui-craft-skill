@@ -55,6 +55,17 @@ Study for *principles*. Never copy branding, copy, assets or layouts wholesale.
 | **Stripe** (stripe.com) | Typography, animated gradient mesh, layout clarity, diagrams that explain |
 | **Raycast** (raycast.com) | Premium dark presentation, dramatic light/blur backgrounds, micro-interactions, keyboard UI |
 
+> Groups A and B are the most imitated sites on the web; copying their surface (dark, glow, hairlines, one blue) is now the second-generation AI look. Take their *discipline* — precision, restraint, one idea per screen — and take your *look* from group D or from the subject's own world.
+
+### D. Outside software (where distinctive looks come from)
+| Source | Study for |
+|---|---|
+| **Data journalism** — The Pudding, NYT Graphics, FT Visual Journalism, Reuters Graphics | Charts that make an argument, annotation instead of legends, scrollytelling where order carries meaning |
+| **Print & editorial** — Bloomberg Businessweek covers, Monocle, old annual reports | Typographic voice, grids, scale contrast, confident color fields |
+| **Everyday printed records** — receipts, passbooks, tickets, timetables, forms, packaging | Structure people already trust; ruled columns, stamps, serials, margins |
+| **Signage & wayfinding** — transit maps, airport signs, museum labels | Information ordered by when you need it; color as meaning, not decoration |
+| **The subject itself** — photographs of the actual place, product, tool or material | Palette, texture and type that could belong to nothing else |
+
 ### C. Experimental & inspiration galleries
 | Site | Use for |
 |---|---|

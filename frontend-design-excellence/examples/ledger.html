@@ -1,0 +1,394 @@
+<!doctype html>
+<!--
+  frontend-design-excellence example: personal spending as a passbook ("Ledger / Print" direction).
+  The counter-example to dashboard.html. Same job (a money overview), built with the anti-template pass:
+
+  TEMPLATE REFUSED  Dark dashboard: sidebar, big-total card, line-chart card, category-bars card,
+                    recent-list card, one electric blue, Geist, eyebrow labels, motion on everything.
+  MATERIAL          A bank passbook / shop khata: ruled paper, a red margin rule, ink, rubber stamps,
+                    a running balance column, a "carried forward" closing line.
+  DEPARTURES        Structure: one ledger page, not a card grid; the total is the page's closing line;
+                    months are index tabs on the page edge. Type: IBM Plex Serif + IBM Plex Mono.
+                    Material: paper and stamp ink instead of near-black and glow.
+  ONLY-HERE IDEA    The running total in the margin: you can see the month accumulate line by line.
+  COPY              Ledger words: "Write a line", "Carried forward", "Heads of account".
+  MOTION BUDGET     1) a new line gets stamped (you added it)  2) the carried-forward total is struck
+                    through and rewritten (it changed)  3) choosing a head dims other lines (you filtered)
+                    4) switching month turns the page (you navigated). Nothing animates on load.
+  The ledger is rendered in the HTML, so it reads fine with JavaScript off.
+-->
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spending ledger — August 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --desk: #e7e0d1;
+    --paper: #fbf8f0;
+    --rule: #d6dde8;            /* faint blue ledger rule */
+    --margin: #d9776b;          /* red margin line */
+    --ink: #1f2a3d;             /* blue-black ink */
+    --ink-2: #55606f;
+    --ink-3: #6f7784;
+    --stamp-red: #b3362b;
+    --stamp-violet: #5b3f8f;
+    --stamp-green: #2f6b4a;
+    --stamp-blue: #24508f;
+    --hl: rgba(247, 214, 92, 0.45);
+    --row: 44px;
+    --serif: "IBM Plex Serif", Georgia, serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --fast: 140ms; --mid: 260ms; --slow: 520ms;
+    --settle: cubic-bezier(0.22, 0.8, 0.24, 1);
+    --thunk: cubic-bezier(0.3, 1.5, 0.5, 1);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {   /* carbon copy, not neon */
+      --desk: #0f1218; --paper: #171b23; --rule: #262d3a; --margin: #7a3a35;
+      --ink: #e9e4d6; --ink-2: #b3ad9f; --ink-3: #8e8a80;
+      --stamp-red: #e0776c; --stamp-violet: #b39ce0; --stamp-green: #7dbb93; --stamp-blue: #8db0e6;
+      --hl: rgba(247, 214, 92, 0.16);
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--desk); }
+  body { margin: 0; color: var(--ink); font-family: var(--serif); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid var(--stamp-blue); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .desk { padding: 48px 16px 80px; }
+  .book { position: relative; max-width: 1000px; margin: 0 auto; }
+
+  /* Month index tabs stick out of the page's right edge */
+  .tabs { position: absolute; top: 120px; right: -52px; display: flex; flex-direction: column; gap: 6px; z-index: 0; }
+  .tab { width: 60px; padding: 14px 0 14px 10px; border: 1px solid var(--rule); border-left: 0; border-radius: 0 6px 6px 0;
+         background: color-mix(in srgb, var(--paper) 82%, var(--desk)); color: var(--ink-2); font: 500 13px/1 var(--mono); text-align: left; cursor: pointer;
+         transition: transform var(--mid) var(--settle), background-color var(--fast); }
+  .tab:hover { transform: translateX(3px); }
+  .tab[aria-selected="true"] { background: var(--paper); color: var(--ink); transform: translateX(6px); }
+
+  .page { position: relative; z-index: 1; background: var(--paper); border-radius: 3px;
+          box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 12px 30px -12px rgba(60,45,20,.25);
+          padding: 40px 48px 48px 96px; overflow: hidden; }
+  .page::before { /* the red double margin rule */
+    content: ""; position: absolute; top: 0; bottom: 0; left: 72px; width: 4px;
+    border-left: 1px solid var(--margin); border-right: 1px solid var(--margin); opacity: .7; }
+
+  header.pagehead { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-bottom: 20px; border-bottom: 2px solid var(--ink); }
+  h1 { margin: 0; font-weight: 500; font-size: clamp(26px, 2.4vw, 34px); letter-spacing: -0.01em; line-height: 1.15; }
+  .meta { margin: 6px 0 0; font: 400 13px/1.4 var(--mono); color: var(--ink-2); }
+
+  /* Write a line: the input is a blank ledger line */
+  form.write { display: grid; grid-template-columns: 150px minmax(0, 1fr) 140px 130px auto; gap: 12px; align-items: end; padding: 18px 0 16px; border-bottom: 1px solid var(--rule); }
+  form.write label { display: flex; flex-direction: column; gap: 4px; font: 500 12px/1 var(--mono); color: var(--ink-2); }
+  form.write input, form.write select {
+    height: 40px; border: 0; border-bottom: 1.5px solid var(--ink-3); background: transparent; color: var(--ink);
+    font: 400 16px/1 var(--serif); padding: 0 2px; border-radius: 0; }
+  form.write input.num { font-family: var(--mono); text-align: right; }
+  form.write input:focus, form.write select:focus { outline: none; border-bottom-color: var(--stamp-blue); background: color-mix(in srgb, var(--stamp-blue) 6%, transparent); }
+  form.write [aria-invalid="true"] { border-bottom-color: var(--stamp-red); }
+  .enter { height: 40px; padding: 0 18px; border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); font: 600 14px/1 var(--mono); border-radius: 3px; cursor: pointer; transition: transform var(--fast) var(--settle); }
+  .enter:hover { background: color-mix(in srgb, var(--ink) 88%, var(--stamp-blue)); }
+  .enter:active { transform: translateY(1px); }
+  .err { grid-column: 1 / -1; margin: 0; min-height: 1.2em; font: 500 13px/1.3 var(--mono); color: var(--stamp-red); }
+
+  /* The ledger */
+  table { width: 100%; border-collapse: collapse; }
+  thead th { font: 500 12px/1 var(--mono); color: var(--ink-3); text-align: left; padding: 14px 8px 10px; border-bottom: 1px solid var(--ink-3); }
+  thead th.r { text-align: right; }
+  .line td { height: var(--row); padding: 0 8px; border-bottom: 1px solid var(--rule); vertical-align: middle; transition: opacity var(--mid) var(--settle); }
+  .line.newday td { border-top: 1px solid color-mix(in srgb, var(--ink-3) 45%, transparent); }
+  .date { width: 76px; white-space: nowrap; }
+  .date .d { font: 600 16px/1 var(--mono); }
+  .date .wd { margin-left: 6px; font: 400 12px/1 var(--mono); color: var(--ink-3); }
+  .part { font-size: 16px; }
+  .head { width: 120px; }
+  .amt { width: 120px; text-align: right; font-weight: 500; }
+  .run { width: 120px; text-align: right; color: var(--ink-3); font-size: 14px; border-left: 1px dashed var(--rule); }
+  .line.dim td { opacity: .26; }
+  .line.fresh td { background: linear-gradient(var(--hl), var(--hl)) no-repeat; background-size: 100% 100%; animation: fade-hl 2.4s var(--settle) .6s forwards; }
+  @keyframes fade-hl { to { background-size: 100% 0%; } }
+
+  .stamp { display: inline-block; padding: 3px 7px 2px; border: 1.5px solid currentColor; border-radius: 3px;
+           font: 600 11px/1.1 var(--mono); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-3deg); opacity: .88; }
+  .s-food { color: var(--stamp-red); } .s-bills { color: var(--stamp-violet); }
+  .s-travel { color: var(--stamp-green); } .s-shopping { color: var(--stamp-blue); }
+  .line:nth-child(3n) .stamp { transform: rotate(-1.5deg); } .line:nth-child(4n) .stamp { transform: rotate(-4deg); }
+  .line.fresh .stamp { animation: thunk var(--slow) var(--thunk) both; }
+  @keyframes thunk { from { transform: scale(1.9) rotate(-14deg); opacity: 0; } 60% { opacity: .95; } to { transform: scale(1) rotate(-3deg); opacity: .88; } }
+
+  /* Carried forward: the closing line of the page */
+  .close { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px; padding-top: 22px; }
+  .close .label { font: 500 14px/1.3 var(--mono); color: var(--ink-2); }
+  .close .label strong { display: block; margin-top: 4px; font: 500 18px/1.3 var(--serif); color: var(--ink); }
+  .cf { font: 600 22px/1 var(--mono); padding-bottom: 6px; border-bottom: 4px double var(--ink); }
+  .total { position: relative; display: inline-flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+  .total .tl { font-size: 12px; color: var(--ink-3); }
+  .total .v { font: 600 clamp(34px, 4vw, 48px)/1 var(--mono); letter-spacing: -0.02em; }
+  .total .old { position: absolute; right: calc(100% + 14px); top: 26px; font: 500 18px/1 var(--mono); color: var(--ink-3); }
+  .total .old::after { content: ""; position: absolute; left: -2px; right: -2px; top: 52%; height: 2px; background: var(--stamp-red); transform-origin: left; animation: strike var(--mid) var(--settle) both; }
+  @keyframes strike { from { transform: scaleX(0); } }
+  .total .v.rewrite { animation: write var(--slow) var(--settle) both .18s; }
+  @keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .note { transform: rotate(-1.5deg); transform-origin: right; font: 500 14px/1.2 var(--mono); color: var(--stamp-red); white-space: nowrap; }
+
+  /* Heads of account */
+  section.heads { margin-top: 48px; }
+  h2 { margin: 0 0 6px; font: 500 20px/1.2 var(--serif); }
+  .hint { margin: 0 0 14px; font: 400 13px/1.4 var(--mono); color: var(--ink-2); }
+  .heads ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink-3); }
+  .headbtn { width: 100%; display: grid; grid-template-columns: 120px 80px minmax(0, 1fr) 110px; align-items: center; gap: 16px; min-height: var(--row);
+             padding: 6px 8px; border: 0; border-bottom: 1px solid var(--rule); background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+  .headbtn:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+  .headbtn[aria-pressed="true"] { background: var(--hl); }
+  .cnt { color: var(--ink-3); font-size: 13px; }
+  .bar { height: 10px; width: calc(var(--w) * 100%); background: repeating-linear-gradient(-45deg, var(--ink) 0 1.5px, transparent 1.5px 5px); opacity: .7; }
+  .hv { text-align: right; font-weight: 500; }
+
+  .foot { margin-top: 28px; font: 400 12px/1.5 var(--mono); color: var(--ink-3); }
+
+  .page.turn tbody { animation: turn var(--slow) var(--settle) both; }
+  @keyframes turn { from { clip-path: inset(0 0 0 100%); opacity: .4; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+
+  @media (max-width: 1120px) { .tabs { position: static; flex-direction: row; justify-content: flex-end; margin: 0 0 -1px; }
+    .tab { width: auto; padding: 10px 16px; border: 1px solid var(--rule); border-bottom: 0; border-radius: 6px 6px 0 0; }
+    .tab:hover, .tab[aria-selected="true"] { transform: none; } }
+  @media (max-width: 760px) {
+    .desk { padding: 16px 8px 48px; }
+    .page { padding: 24px 16px 32px 36px; }
+    .page::before { left: 20px; }
+    header.pagehead { flex-direction: column; align-items: flex-start; gap: 8px; }
+    form.write { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    form.write .w-part { grid-column: 1 / -1; order: -1; }
+    form.write .w-amt { grid-column: 1 / -1; }
+    form.write .enter { grid-column: 1 / -1; height: 44px; }
+    thead { display: none; }
+    .line { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "date date" "part amt" "head run"; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+    .line td, .line.newday td { height: auto; border: 0; padding: 0; }
+    .line:not(.newday) .date { display: none; }
+    .line.newday { border-top: 1px solid color-mix(in srgb, var(--ink-3) 45%, transparent); padding-top: 12px; }
+    .date { grid-area: date; padding-bottom: 6px !important; } .part { grid-area: part; } .amt { grid-area: amt; width: auto; }
+    .head { grid-area: head; padding-top: 6px !important; } .run { grid-area: run; width: auto; border: 0; font-size: 12px; padding-top: 6px !important; }
+    .run::before { content: "to date "; }
+    .close { grid-template-columns: minmax(0, 1fr); }
+    .total { align-items: flex-start; margin-top: 8px; }
+    .note { transform: none; }
+    .total .old { position: static; order: 3; font-size: 14px; }
+    .close { align-items: start; }
+    .headbtn { grid-template-columns: 96px minmax(0, 1fr) auto; }
+    .headbtn .cnt { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="desk">
+  <div class="book">
+    <div class="tabs" role="tablist" aria-label="Month">
+      <button class="tab" role="tab" aria-selected="false" data-m="2026-07">Jul</button>
+      <button class="tab" role="tab" aria-selected="true" data-m="2026-08">Aug</button>
+    </div>
+    <main class="page" id="page">
+      <header class="pagehead">
+        <div>
+          <h1>Personal account, spending</h1>
+          <p class="meta" id="meta">August 2026 · <span id="count">26</span> lines · amounts in ₹</p>
+        </div>
+        <div class="total" aria-live="polite">
+          <span class="tl num">Spent this month · <span id="pageno">page 08</span></span>
+          <span class="v num" id="total">₹26,885</span>
+          <span class="note" id="note">₹7,775 more than July</span>
+        </div>
+      </header>
+
+      <form class="write" id="write" novalidate aria-label="Write a line">
+        <label>Date<input id="f-date" type="date" value="2026-08-31" min="2026-08-01" max="2026-08-31"></label>
+        <label class="w-part">Particulars<input id="f-part" placeholder="What was it for?" maxlength="60" autocomplete="off"></label>
+        <label>Head
+          <select id="f-head">
+            <option value="">Choose…</option>
+            <option value="food">Food</option><option value="travel">Travel</option>
+            <option value="bills">Bills</option><option value="shopping">Shopping</option>
+          </select>
+        </label>
+        <label class="w-amt">Amount (₹)<input id="f-amt" class="num" inputmode="decimal" placeholder="0" aria-describedby="err"></label>
+        <button class="enter" type="submit">Write a line</button>
+        <p class="err" id="err" role="alert"></p>
+      </form>
+
+      <table>
+        <caption class="sr">Every expense this month, with a running total</caption>
+        <thead><tr><th scope="col">Date</th><th scope="col">Particulars</th><th scope="col">Head</th><th scope="col" class="r">Amount</th><th scope="col" class="r">To date</th></tr></thead>
+        <tbody id="rows">
+<tr class="line newday" data-c="shopping"><td class="date"><span class="d">1</span><span class="wd">Sat</span></td><td class="part">Kurta, Fabindia</td><td class="head"><span class="stamp s-shopping">Shopping</span></td><td class="amt num">₹870</td><td class="run num">₹870</td></tr>
+<tr class="line" data-c="food"><td class="date"></td><td class="part">Zepto — milk, eggs</td><td class="head"><span class="stamp s-food">Food</span></td><td class="amt num">₹730</td><td class="run num">₹1,600</td></tr>
+<tr class="line" data-c="food"><td class="date"></td><td class="part">Lunch at Prakash</td><td class="head"><span class="stamp s-food">Food</span></td><td class="amt num">₹655</td><td class="run num">₹2,255</td></tr>
+<tr class="line newday" data-c="bills"><td class="date"><span class="d">2</span><span class="wd">Sun</span></td><td class="part">Electricity — Adani</td><td class="head"><span class="stamp s-bills">Bills</span></td><td class="amt num">₹2,840</td><td class="run num">₹5,095</td></tr>
+<tr class="line" data-c="food"><td class="date"></td><td class="part">Chai & vada pav</td><td class="head"><span class="stamp s-food">Food</span></td><td class="amt num">₹435</td><td class="run num">₹5,530</td></tr>
+<tr class="line newday" data-c="food"><td class="date"><span class="d">3</span><span class="wd">Mon</span></td><td class="part">Chai & vada pav</td><td class="head"><span class="stamp s-food">Food</span></td><td class="amt num">₹305</td><td class="run num">₹5,835</td></tr>
+<tr class="line newday" data-c="travel"><td class="date"><span class="d">4</span><span class="wd">Tue</span></td><td class="part">Uber to airport</td><td class="head"><span class="stamp s-travel">Travel</span></td><td class="amt num">₹1,050</td><td class="run num">₹6,885</td></tr>
+<tr class="line newday" data-c="bills"><td class="date"><span class="d">5</span><span class="wd">Wed</span></td><td class="part">Society maintenance</td><td class="head"><span class="stamp s-bills">Bills</span></td><td class="amt num">₹2,640</td><td class="run num">₹9,525</td></tr>
+<tr class="line" data-c="bills"><td class="date"></td><td class="part">Electricity — Adani</td><td class="head"><span class="stamp s-bills">Bills</span></td><td class="amt num">₹3,140</td><td class="run num">₹12,665</td></tr>
+<tr class="line newday" data-c="food"><td class="date"><span class="d">6</span><span class="wd">Thu</span></td><td class="part">Swiggy — dinner</td><td class="head"><span class="stamp s-food">Food</span></td><td class="amt num">₹540</td><td class="run num">₹13,205</td></tr>
+<tr class="line newday" data-c="food"><td class="date"><span class="d">7</span><span class="wd">Fri</span></td><td class="part">Zepto — milk, eggs</td><td class="head"><span class="stamp s-food">Food</span></td><td class="amt num">₹570</td><td class="run num">₹13,775</td></tr>
+<tr class="line newday" data-c="food"><td class="date"><span class="d">11</span><span class="wd">Tue</span></td><td class="part">Zepto — milk, eggs</td><td class="head"><span class="stamp s-food">Food</span></td><td class="amt num">₹875</td><td class="run num">₹14,650</td></tr>
+<tr class="line newday" data-c="food"><td class="date"><span class="d">12</span><span class="wd">Wed</span></td><td class="part">Fruit cart</td><td class="head"><span class="stamp s-food">Food</span></td><td class="amt num">₹60</td><td class="run num">₹14,710</td></tr>
+<tr class="line newday" data-c="food"><td class="date"><span class="d">13</span><span class="wd">Thu</span></td><td class="part">Bakery</td><td class="head"><span class="stamp s-food">Food</span></td><td class="amt num">₹160</td><td class="run num">₹14,870</td></tr>
+<tr class="line newday" data-c="travel"><td class="date"><span class="d">17</span><span class="wd">Mon</span></td><td class="part">BEST bus pass</td><td class="head"><span class="stamp s-travel">Travel</span></td><td class="amt num">₹1,025</td><td class="run num">₹15,895</td></tr>
+<tr class="line" data-c="food"><td class="date"></td><td class="part">Lunch at Prakash</td><td class="head"><span class="stamp s-food">Food</span></td><td class="amt num">₹385</td><td class="run num">₹16,280</td></tr>
+<tr class="line newday" data-c="food"><td class="date"><span class="d">19</span><span class="wd">Wed</span></td><td class="part">Zepto — milk, eggs</td><td class="head"><span class="stamp s-food">Food</span></td><td class="amt num">₹435</td><td class="run num">₹16,715</td></tr>
+<tr class="line newday" data-c="shopping"><td class="date"><span class="d">21</span><span class="wd">Fri</span></td><td class="part">Myntra — shoes</td><td class="head"><span class="stamp s-shopping">Shopping</span></td><td class="amt num">₹1,425</td><td class="run num">₹18,140</td></tr>
+<tr class="line newday" data-c="food"><td class="date"><span class="d">22</span><span class="wd">Sat</span></td><td class="part">Lunch at Prakash</td><td class="head"><span class="stamp s-food">Food</span></td><td class="amt num">₹150</td><td class="run num">₹18,290</td></tr>
+<tr class="line newday" data-c="bills"><td class="date"><span class="d">23</span><span class="wd">Sun</span></td><td class="part">Society maintenance</td><td class="head"><span class="stamp s-bills">Bills</span></td><td class="amt num">₹1,950</td><td class="run num">₹20,240</td></tr>
+<tr class="line newday" data-c="food"><td class="date"><span class="d">24</span><span class="wd">Mon</span></td><td class="part">Swiggy — dinner</td><td class="head"><span class="stamp s-food">Food</span></td><td class="amt num">₹440</td><td class="run num">₹20,680</td></tr>
+<tr class="line newday" data-c="travel"><td class="date"><span class="d">26</span><span class="wd">Wed</span></td><td class="part">Auto to Andheri</td><td class="head"><span class="stamp s-travel">Travel</span></td><td class="amt num">₹250</td><td class="run num">₹20,930</td></tr>
+<tr class="line newday" data-c="travel"><td class="date"><span class="d">27</span><span class="wd">Thu</span></td><td class="part">Metro card top-up</td><td class="head"><span class="stamp s-travel">Travel</span></td><td class="amt num">₹530</td><td class="run num">₹21,460</td></tr>
+<tr class="line newday" data-c="shopping"><td class="date"><span class="d">28</span><span class="wd">Fri</span></td><td class="part">Hardware store</td><td class="head"><span class="stamp s-shopping">Shopping</span></td><td class="amt num">₹2,775</td><td class="run num">₹24,235</td></tr>
+<tr class="line newday" data-c="food"><td class="date"><span class="d">30</span><span class="wd">Sun</span></td><td class="part">Zepto — milk, eggs</td><td class="head"><span class="stamp s-food">Food</span></td><td class="amt num">₹180</td><td class="run num">₹24,415</td></tr>
+<tr class="line newday" data-c="bills"><td class="date"><span class="d">31</span><span class="wd">Mon</span></td><td class="part">Society maintenance</td><td class="head"><span class="stamp s-bills">Bills</span></td><td class="amt num">₹2,470</td><td class="run num">₹26,885</td></tr>
+        </tbody>
+      </table>
+
+      <div class="close">
+        <p class="label">Carried forward<strong id="close-label">Total spent in August</strong></p>
+        <span class="cf num" id="cf">₹26,885</span>
+      </div>
+
+      <section class="heads" aria-labelledby="heads-h">
+        <h2 id="heads-h">Heads of account</h2>
+        <p class="hint">Choose a head to mark its lines in the ledger.</p>
+        <ul id="heads">
+<li><button type="button" class="headbtn" data-c="bills" aria-pressed="false"><span class="stamp s-bills">Bills</span><span class="cnt num">5 lines</span><span class="bar" style="--w:1.000"></span><span class="num hv">₹13,040</span></button></li>
+<li><button type="button" class="headbtn" data-c="food" aria-pressed="false"><span class="stamp s-food">Food</span><span class="cnt num">14 lines</span><span class="bar" style="--w:0.454"></span><span class="num hv">₹5,920</span></button></li>
+<li><button type="button" class="headbtn" data-c="shopping" aria-pressed="false"><span class="stamp s-shopping">Shopping</span><span class="cnt num">3 lines</span><span class="bar" style="--w:0.389"></span><span class="num hv">₹5,070</span></button></li>
+<li><button type="button" class="headbtn" data-c="travel" aria-pressed="false"><span class="stamp s-travel">Travel</span><span class="cnt num">4 lines</span><span class="bar" style="--w:0.219"></span><span class="num hv">₹2,855</span></button></li>
+        </ul>
+      </section>
+      <p class="foot">Sample data. Nothing leaves this page.</p>
+    </main>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DATA = {"2026-07": [{"d": "2026-07-03", "p": "Petrol", "c": "travel", "a": 225}, {"d": "2026-07-05", "p": "Petrol", "c": "travel", "a": 1325}, {"d": "2026-07-07", "p": "Airtel recharge", "c": "bills", "a": 1985}, {"d": "2026-07-08", "p": "Bakery", "c": "food", "a": 700}, {"d": "2026-07-08", "p": "DMart groceries", "c": "food", "a": 825}, {"d": "2026-07-09", "p": "DMart groceries", "c": "food", "a": 90}, {"d": "2026-07-10", "p": "Chai & vada pav", "c": "food", "a": 490}, {"d": "2026-07-12", "p": "Fruit cart", "c": "food", "a": 860}, {"d": "2026-07-14", "p": "Zepto — milk, eggs", "c": "food", "a": 460}, {"d": "2026-07-16", "p": "Broadband", "c": "bills", "a": 1960}, {"d": "2026-07-18", "p": "BEST bus pass", "c": "travel", "a": 1325}, {"d": "2026-07-19", "p": "Gas cylinder", "c": "bills", "a": 2855}, {"d": "2026-07-20", "p": "Bakery", "c": "food", "a": 140}, {"d": "2026-07-20", "p": "Airtel recharge", "c": "bills", "a": 875}, {"d": "2026-07-21", "p": "Zepto — milk, eggs", "c": "food", "a": 85}, {"d": "2026-07-22", "p": "Auto to Andheri", "c": "travel", "a": 390}, {"d": "2026-07-23", "p": "Bakery", "c": "food", "a": 130}, {"d": "2026-07-27", "p": "Electricity — Adani", "c": "bills", "a": 1395}, {"d": "2026-07-27", "p": "Zepto — milk, eggs", "c": "food", "a": 655}, {"d": "2026-07-28", "p": "Metro card top-up", "c": "travel", "a": 1235}, {"d": "2026-07-28", "p": "Petrol", "c": "travel", "a": 730}, {"d": "2026-07-31", "p": "Swiggy — dinner", "c": "food", "a": 375}], "2026-08": [{"d": "2026-08-01", "p": "Kurta, Fabindia", "c": "shopping", "a": 870}, {"d": "2026-08-01", "p": "Zepto — milk, eggs", "c": "food", "a": 730}, {"d": "2026-08-01", "p": "Lunch at Prakash", "c": "food", "a": 655}, {"d": "2026-08-02", "p": "Electricity — Adani", "c": "bills", "a": 2840}, {"d": "2026-08-02", "p": "Chai & vada pav", "c": "food", "a": 435}, {"d": "2026-08-03", "p": "Chai & vada pav", "c": "food", "a": 305}, {"d": "2026-08-04", "p": "Uber to airport", "c": "travel", "a": 1050}, {"d": "2026-08-05", "p": "Society maintenance", "c": "bills", "a": 2640}, {"d": "2026-08-05", "p": "Electricity — Adani", "c": "bills", "a": 3140}, {"d": "2026-08-06", "p": "Swiggy — dinner", "c": "food", "a": 540}, {"d": "2026-08-07", "p": "Zepto — milk, eggs", "c": "food", "a": 570}, {"d": "2026-08-11", "p": "Zepto — milk, eggs", "c": "food", "a": 875}, {"d": "2026-08-12", "p": "Fruit cart", "c": "food", "a": 60}, {"d": "2026-08-13", "p": "Bakery", "c": "food", "a": 160}, {"d": "2026-08-17", "p": "BEST bus pass", "c": "travel", "a": 1025}, {"d": "2026-08-17", "p": "Lunch at Prakash", "c": "food", "a": 385}, {"d": "2026-08-19", "p": "Zepto — milk, eggs", "c": "food", "a": 435}, {"d": "2026-08-21", "p": "Myntra — shoes", "c": "shopping", "a": 1425}, {"d": "2026-08-22", "p": "Lunch at Prakash", "c": "food", "a": 150}, {"d": "2026-08-23", "p": "Society maintenance", "c": "bills", "a": 1950}, {"d": "2026-08-24", "p": "Swiggy — dinner", "c": "food", "a": 440}, {"d": "2026-08-26", "p": "Auto to Andheri", "c": "travel", "a": 250}, {"d": "2026-08-27", "p": "Metro card top-up", "c": "travel", "a": 530}, {"d": "2026-08-28", "p": "Hardware store", "c": "shopping", "a": 2775}, {"d": "2026-08-30", "p": "Zepto — milk, eggs", "c": "food", "a": 180}, {"d": "2026-08-31", "p": "Society maintenance", "c": "bills", "a": 2470}]};
+  const HEADS = { food: 'Food', bills: 'Bills', travel: 'Travel', shopping: 'Shopping' };
+  const MONTHS = { '2026-07': ['July', '07'], '2026-08': ['August', '08'] };
+  const $ = (s) => document.querySelector(s);
+  const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+  const sum = (rows) => rows.reduce((t, r) => t + r.a, 0);
+  let month = '2026-08';
+  let filter = null;
+
+  function rowsHtml(rows, freshIndex) {
+    let run = 0, last = null;
+    return rows.map((r, i) => {
+      run += r.a;
+      const first = r.d !== last; last = r.d;
+      const dt = new Date(r.d + 'T00:00:00');
+      const date = first ? `<span class="d">${dt.getDate()}</span><span class="wd">${dt.toLocaleDateString('en-IN', { weekday: 'short' })}</span>` : '';
+      const esc = r.p.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      return `<tr class="line${first ? ' newday' : ''}${i === freshIndex ? ' fresh' : ''}" data-c="${r.c}"><td class="date">${date}</td><td class="part">${esc}</td><td class="head"><span class="stamp s-${r.c}">${HEADS[r.c]}</span></td><td class="amt num">${inr(r.a)}</td><td class="run num">${inr(run)}</td></tr>`;
+    }).join('');
+  }
+
+  function headsHtml(rows) {
+    const h = {};
+    rows.forEach((r) => { h[r.c] = h[r.c] || [0, 0]; h[r.c][0]++; h[r.c][1] += r.a; });
+    const order = Object.entries(h).sort((a, b) => b[1][1] - a[1][1]);
+    const max = order[0] ? order[0][1][1] : 1;
+    return order.map(([c, [n, v]]) => `<li><button type="button" class="headbtn" data-c="${c}" aria-pressed="${filter === c}"><span class="stamp s-${c}">${HEADS[c]}</span><span class="cnt num">${n} lines</span><span class="bar" style="--w:${(v / max).toFixed(3)}"></span><span class="num hv">${inr(v)}</span></button></li>`).join('');
+  }
+
+  function setTotal(newTotal, animate) {
+    const box = $('.total');
+    box.querySelector('.old')?.remove();
+    const v = $('#total');
+    if (animate) {
+      const old = document.createElement('span');
+      old.className = 'old num'; old.textContent = v.textContent; old.setAttribute('aria-hidden', 'true');
+      box.appendChild(old);
+      v.classList.remove('rewrite'); void v.offsetWidth; v.classList.add('rewrite');
+    }
+    v.textContent = inr(newTotal);
+  }
+
+  function noteFor(m) {
+    const prevKey = Object.keys(DATA).sort().filter((k) => k < m).pop();
+    if (!prevKey) return 'First month in this book';
+    const d = sum(DATA[m]) - sum(DATA[prevKey]);
+    return `${inr(Math.abs(d))} ${d > 0 ? 'more' : 'less'} than ${MONTHS[prevKey][0]}`;
+  }
+
+  function applyFilter() {
+    document.querySelectorAll('#rows .line').forEach((tr) => tr.classList.toggle('dim', !!filter && tr.dataset.c !== filter));
+    document.querySelectorAll('.headbtn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.c === filter)));
+  }
+
+  function render({ freshIndex = -1, turn = false, totalAnim = false } = {}) {
+    const rows = DATA[month];
+    $('#rows').innerHTML = rowsHtml(rows, freshIndex);
+    $('#heads').innerHTML = headsHtml(rows);
+    $('#count').textContent = rows.length;
+    $('#meta').firstChild.textContent = `${MONTHS[month][0]} 2026 · `;
+    $('#pageno').textContent = `page ${MONTHS[month][1]}`;
+    $('#cf').textContent = inr(sum(rows));
+    $('#close-label').textContent = `Total spent in ${MONTHS[month][0]}`;
+    $('#note').textContent = noteFor(month);
+    setTotal(sum(rows), totalAnim);
+    applyFilter();
+    if (turn) { const p = $('#page'); p.classList.remove('turn'); void p.offsetWidth; p.classList.add('turn'); }
+    const f = $('#f-date'); f.min = `${month}-01`; f.max = `${month}-31`; if (!f.value.startsWith(month)) f.value = `${month}-01`;
+  }
+
+  // Navigating: turn the page.
+  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
+    if (t.dataset.m === month) return;
+    document.querySelectorAll('.tab').forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+    month = t.dataset.m; filter = null;
+    render({ turn: true });
+  }));
+
+  // Filtering: mark one head's lines.
+  $('#heads').addEventListener('click', (e) => {
+    const b = e.target.closest('.headbtn'); if (!b) return;
+    filter = filter === b.dataset.c ? null : b.dataset.c;
+    applyFilter();
+  });
+
+  // Adding: validate, stamp the new line, rewrite the total.
+  $('#write').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const part = $('#f-part'), head = $('#f-head'), amt = $('#f-amt'), date = $('#f-date');
+    const a = Number(amt.value.replace(/[^\d.]/g, ''));
+    const problems = [];
+    [part, head, amt].forEach((el) => el.removeAttribute('aria-invalid'));
+    if (!part.value.trim()) { problems.push('write what it was for'); part.setAttribute('aria-invalid', 'true'); }
+    if (!head.value) { problems.push('choose a head'); head.setAttribute('aria-invalid', 'true'); }
+    if (!(a > 0)) { problems.push('enter an amount above ₹0'); amt.setAttribute('aria-invalid', 'true'); }
+    if (!date.value.startsWith(month)) problems.push(`pick a date in ${MONTHS[month][0]}`);
+    $('#err').textContent = problems.length ? `To write this line, ${problems.join(', ')}.` : '';
+    if (problems.length) { (part.getAttribute('aria-invalid') ? part : head.getAttribute('aria-invalid') ? head : amt).focus(); return; }
+    const entry = { d: date.value, p: part.value.trim(), c: head.value, a };
+    const rows = DATA[month];
+    rows.push(entry);
+    rows.sort((x, y) => (x.d < y.d ? -1 : x.d > y.d ? 1 : 0));
+    render({ freshIndex: rows.lastIndexOf(entry), totalAnim: true });
+    document.querySelector('#rows .fresh')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    part.value = ''; amt.value = ''; head.value = ''; part.focus();
+  });
+
+  ['#f-part', '#f-head', '#f-amt'].forEach((s) => $(s).addEventListener('input', (e) => e.target.removeAttribute('aria-invalid')));
+})();
+</script>
+</body>
+</html>
