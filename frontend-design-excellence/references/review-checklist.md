@@ -90,6 +90,7 @@ Use it, don't just look at it: drag, scrub and press keys with the browser tools
 - [ ] One named signature interaction on the main path, with a threshold, momentum and a lasting result.
 - [ ] Press feedback on pointerdown; drags rubber-band at limits; flying objects can be grabbed mid-flight.
 - [ ] ⌘Z undoes; Esc cancels a drag; every gesture has a visible button and a keyboard path.
+- [ ] Text audit: first screen ≤ ~60 words (≤ 40 for a hero); no instructions paragraph; ≤ 1 visible sentence per section; longer explanations sit behind a click with a visible affordance; price, primary action and errors are never hidden.
 - [ ] No "interactive" template: cursor follower, tilt on every card, magnetic everything, confetti on every click.
 
 ## Output of the review

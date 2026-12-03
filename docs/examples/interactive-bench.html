@@ -27,6 +27,8 @@
     dough wobble damping falls as hydration rises (wetter dough is wobblier).
   - Feedback: visual on the object; aria-live sentence; optional click sound (off by default) and
     vibration at 50 g detents; one toast with Undo per committed change.
+  - Less text (interaction.md §14): no instructions paragraph — a "How it works" popover; ingredient
+    notes open on click; two-word hints that vanish after first use.
   - Motion budget: nothing moves on load. Everything that moves was moved by the user.
 -->
 <html lang="en">
@@ -121,7 +123,21 @@
   .step-btn { display: inline-grid; place-items: center; min-width: 56px; min-height: 44px; padding: 0 var(--s3); border: 1px solid var(--rule); border-radius: 999px; font: 500 14px var(--mono); background: var(--paper); transition: transform 120ms var(--ease-out), background 120ms; }
   .step-btn:hover { background: var(--paper-2); }
   .step-btn:active { transform: scale(.94); }
-  .caption { font-size: 14px; color: var(--ink-2); text-align: center; max-width: 34ch; margin: 0; }
+  .caption { font-size: 14px; color: var(--ink-3); text-align: center; margin: 0; transition: opacity 300ms; }
+  .caption.used { opacity: 0; }
+  .howto { font-size: 14px; color: var(--ink-2); border-bottom: 1px dotted currentColor; min-height: 32px; }
+  .howto::after { content: " +"; }
+  .pop { margin: 0; border: 1px solid var(--rule); border-radius: var(--r); padding: var(--s3) var(--s4); background: var(--paper); color: var(--ink); max-width: min(34ch, calc(100vw - 32px)); box-shadow: 0 12px 40px oklch(0 0 0 / .18); font-size: 14px; position: fixed; inset: auto; }
+  .pop p { margin: 0 0 6px; } .pop p:last-child { margin: 0; }
+  :root { interpolate-size: allow-keywords; }
+  .more summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; border-radius: 4px; }
+  .more summary::-webkit-details-marker { display: none; }
+  .more summary::after { content: "+"; font: 500 13px var(--mono); color: var(--ink-3); transition: transform 200ms var(--ease-out); }
+  .more[open] summary::after { transform: rotate(45deg); }
+  .more summary:hover::after { color: var(--crust-deep); }
+  .more p { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); max-width: 28ch; }
+  .more::details-content { block-size: 0; opacity: 0; overflow: clip; transition: block-size 220ms var(--ease-out), opacity 220ms, content-visibility 220ms allow-discrete; }
+  .more[open]::details-content { block-size: auto; opacity: 1; }
 
   /* Formula */
   h2 { font: 650 20px/1.2 var(--serif); margin: 0 0 var(--s3); }
@@ -183,7 +199,8 @@
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   @media (prefers-reduced-motion: reduce) {
-    .toast, .tool, .step-btn, .needle { transition: none; }
+    .toast, .tool, .step-btn, .needle, .caption, .more summary::after { transition: none; }
+    .more::details-content { transition: none; }
   }
 </style>
 </head>
@@ -208,7 +225,13 @@
     <span class="scrub" data-k="temp" aria-label="Kitchen temperature"></span>, out of the oven
     <span class="scrub" data-k="ready" aria-label="Ready time"></span>.
   </p>
-  <p class="hint">Drag any underlined number sideways (Shift for big steps), or focus it and use the arrow keys. Spin the scale. Poke the dough.</p>
+  <p class="hint"><button class="howto" popovertarget="howto" aria-expanded="false">How it works</button></p>
+  <div id="howto" popover class="pop">
+    <p><b>Underlined numbers:</b> drag sideways, or arrow keys. Shift = big steps.</p>
+    <p><b>Scale:</b> spin it, flick it.</p>
+    <p><b>Dough:</b> poke it. Wetter dough wobbles more.</p>
+    <p><b>Schedule:</b> drag it until nothing lands at night.</p>
+  </div>
 
   <div class="bench">
     <section class="scale" aria-labelledby="scaleH">
@@ -232,7 +255,7 @@
         <button class="step-btn" data-step="10" aria-label="Plus 10 grams">+10</button>
         <button class="step-btn" data-step="50" aria-label="Plus 50 grams">+50</button>
       </div>
-      <p class="caption">Grab the face and turn it clockwise for more dough. Give it a flick and it keeps going.</p>
+      <p class="caption" id="spinHint">Spin it</p>
     </section>
 
     <section aria-labelledby="formulaH">
@@ -240,10 +263,10 @@
       <table class="formula">
         <thead><tr><th>Ingredient</th><th class="num">Baker's %</th><th class="barcell"><span class="sr">Proportion</span></th><th class="num">Grams</th></tr></thead>
         <tbody>
-          <tr><td>Bread flour</td><td class="num"><span class="fixed">100%</span></td><td class="barcell"><div class="bar" id="bar-flour"></div></td><td class="num"><span class="g" id="g-flour"></span><span class="unit">g</span></td></tr>
-          <tr><td>Water</td><td class="num"><span class="scrub" data-k="hyd" aria-label="Hydration"></span></td><td class="barcell"><div class="bar" id="bar-water"></div></td><td class="num"><span class="g" id="g-water"></span><span class="unit">g</span></td></tr>
-          <tr><td>Levain</td><td class="num"><span class="scrub" data-k="lev" aria-label="Levain"></span></td><td class="barcell"><div class="bar" id="bar-lev"></div></td><td class="num"><span class="g" id="g-lev"></span><span class="unit">g</span></td></tr>
-          <tr><td>Salt</td><td class="num"><span class="scrub" data-k="salt" aria-label="Salt"></span></td><td class="barcell"><div class="bar" id="bar-salt"></div></td><td class="num"><span class="g" id="g-salt"></span><span class="unit">g</span></td></tr>
+          <tr><td><details class="more" name="ing"><summary>Bread flour</summary><p>Everything else is a % of this. 12–13% protein holds the gas.</p></details></td><td class="num"><span class="fixed">100%</span></td><td class="barcell"><div class="bar" id="bar-flour"></div></td><td class="num"><span class="g" id="g-flour"></span><span class="unit">g</span></td></tr>
+          <tr><td><details class="more" name="ing"><summary>Water</summary><p>Hydration. 70% is easy to handle; 80% is slack and open.</p></details></td><td class="num"><span class="scrub" data-k="hyd" aria-label="Hydration"></span></td><td class="barcell"><div class="bar" id="bar-water"></div></td><td class="num"><span class="g" id="g-water"></span><span class="unit">g</span></td></tr>
+          <tr><td><details class="more" name="ing"><summary>Levain</summary><p>Ripe starter. More levain = faster bulk ferment.</p></details></td><td class="num"><span class="scrub" data-k="lev" aria-label="Levain"></span></td><td class="barcell"><div class="bar" id="bar-lev"></div></td><td class="num"><span class="g" id="g-lev"></span><span class="unit">g</span></td></tr>
+          <tr><td><details class="more" name="ing"><summary>Salt</summary><p>Seasons and tightens gluten. Above 2.5% slows fermentation.</p></details></td><td class="num"><span class="scrub" data-k="salt" aria-label="Salt"></span></td><td class="barcell"><div class="bar" id="bar-salt"></div></td><td class="num"><span class="g" id="g-salt"></span><span class="unit">g</span></td></tr>
           <tr class="total"><td>Dough</td><td></td><td></td><td class="num"><span class="g" id="g-total"></span><span class="unit">g</span></td></tr>
         </tbody>
       </table>
@@ -258,7 +281,7 @@
             <path id="blob" fill="url(#dg)" stroke="oklch(0.5 0.05 70 / .35)" stroke-width="1"/>
           </svg>
         </button>
-        <div class="dough-note"><span id="doughFeel"></span><span>Press and hold to poke</span></div>
+        <div class="dough-note"><span id="doughFeel"></span><span>Poke it</span></div>
       </div>
     </section>
   </div>
@@ -270,7 +293,7 @@
       <div class="group" id="group"></div>
       <div class="pin" id="pin" role="slider" tabindex="0" aria-label="Ready time"></div>
     </div>
-    <div class="legend"><span><i style="background:var(--crust)"></i>Hands on</span><span><i style="background:var(--enamel)"></i>Waiting</span><span><i style="background:var(--night)"></i>Night, 10 pm–7 am</span><span>Drag the schedule to move when bread is ready</span></div>
+    <div class="legend"><span><i style="background:var(--crust)"></i>Hands on</span><span><i style="background:var(--enamel)"></i>Waiting</span><span><i style="background:var(--night)"></i>Night, 10 pm–7 am</span><span>Drag to move</span></div>
   </section>
 </div>
 
@@ -424,7 +447,7 @@
   let momentumRaf = 0, dragging = null;
   dial.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
-    capture(dial, e); dialSpring.stop(); cancelAnimationFrame(momentumRaf);
+    capture(dial, e); $('#spinHint').classList.add('used'); dialSpring.stop(); cancelAnimationFrame(momentumRaf);
     const rect = dial.getBoundingClientRect();
     let lastA = angleOf(e, rect), raw = dialV; const samples = [];
     dragging = { cancel: () => { dialV = committed.weight; setWeight(dialV); } };
@@ -590,10 +613,7 @@
     poke = true; dent(r.left + r.width / 2, r.top + (172 - 2 * ry) * r.width / 400, 22);
     setTimeout(release, 220);
   }
-  const feel = h => h < 66 ? 'stiff — easy to shape, tight even crumb'
-    : h < 72 ? 'supple — the classic open country crumb'
-    : h < 79 ? 'slack — needs coil folds and a confident hand'
-    : 'soupy — ciabatta territory; bake it in a tin';
+  const feel = h => h < 66 ? 'stiff, tight crumb' : h < 72 ? 'supple, open crumb' : h < 79 ? 'slack, needs folds' : 'soupy, use a tin';
 
   // ---------- schedule ----------
   const track = $('#track'), group = $('#group'), pin = $('#pin');
@@ -627,8 +647,8 @@
       t += hrs;
     }
     group.innerHTML = html;
-    const w = warnings.length ? ` <span class="warn">Heads up: you'd be up to ${warnings.join(' and ')}.</span>` : ' Every hands-on step lands in waking hours.';
-    $('#schedText').innerHTML = `Start mixing <b>${fmt(start)}</b>, bread out of the oven <b>${fmt(S.ready)}</b> — ${tot.toFixed(1)} hours end to end.${w}`;
+    const w = warnings.length ? ` <span class="warn">You'd be up to ${warnings.join(' and ')}.</span>` : ' No night shifts.';
+    $('#schedText').innerHTML = `Start mixing <b>${fmt(start)}</b>, bread out of the oven <b>${fmt(S.ready)}</b> · ${tot.toFixed(1)} h.${w}`;
   }
   track.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
@@ -707,6 +727,12 @@
     else if (k === 'm') setSound(!sound);
   });
   $('#keysBtn').onclick = () => $('#keys').showModal();
+
+  $('#howto').addEventListener('beforetoggle', e => { // anchor under its button
+    if (e.newState !== 'open') return; const r = $('.howto').getBoundingClientRect();
+    Object.assign($('#howto').style, { top: `${r.bottom + 8}px`, left: `${Math.max(16, r.left)}px` });
+  });
+  $('#howto').addEventListener('toggle', e => $('.howto').setAttribute('aria-expanded', e.newState === 'open'));
 
   // ---------- go ----------
   drawDial(); layoutTrack(); render();

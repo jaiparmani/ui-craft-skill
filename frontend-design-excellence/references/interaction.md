@@ -18,6 +18,7 @@ Read this whenever the user asks for UI that is "interactive", "very interactive
 11. Performance: under 16ms or it's not direct
 12. The "interactive" template (AI tells)
 13. Interaction audit (Step 5)
+14. Less text: details on demand
 
 ---
 
@@ -309,3 +310,58 @@ Run this in a real browser, using the pointer, a touch emulation and the keyboar
 - [ ] **Reduced motion:** everything still works, only instantly.
 - [ ] **Template check:** count tells from §12. More than one → rework.
 - [ ] **Console:** no errors during interaction (a thrown error in a pointermove handler kills the whole feel).
+
+## 14. Less text: details on demand
+
+Very interactive pages are **short and quiet**. Instead of explaining everything up front, show the thing and let people click for the detail. A wall of explanatory text is a tell: it means the interface couldn't explain itself.
+
+**Word budget (first screen and each section)**
+- Headline ≤ 8 words. Supporting line ≤ 20 words, or none.
+- Each section shows **one sentence at most**; everything else is one click away.
+- No instructions paragraph ("Drag any underlined number…"). The control's look says how to use it (dotted underline + `ew-resize` cursor, a grab handle, a dial with ticks). At most a 2–4 word hint next to the control ("Spin it"), and it disappears after the first use.
+- Labels are nouns, buttons are verbs, both ≤ 3 words. Cut adjectives first, then whole sentences.
+- If a paragraph explains a number, delete the paragraph and make the number clickable.
+
+**What to put behind a click**
+
+| Instead of showing | Show | Reveal on click / hover / focus |
+|---|---|---|
+| A paragraph explaining a metric | The number | A popover: what it means, how it's computed, one example |
+| A feature list with descriptions | Feature names | The row expands (`<details>`) with one sentence and a picture |
+| A long FAQ | Questions only | Answer expands in place; one open at a time |
+| Specs table | 3 key specs | "All specs" disclosure or a sheet |
+| Terms the user may not know | The term, dotted underline | Inline definition popover |
+| Steps of a process | The step names on a line | Click a step → its detail replaces the panel (tabs/segmented) |
+| Item cards with long copy | Title + one key fact | Card expands into its detail (shared element, `layoutId`, View Transitions) |
+| Help text under every field | Nothing, or a short placeholder-free hint | `(?)` popover, or show help when the field is focused or invalid |
+| Onboarding copy | The interface | A single coach mark on the signature control, once |
+
+**Never hide** what people need to decide or act: price, the primary action, errors and warnings, legal or safety info, or the one sentence that says what the page is. Details on demand trims *explanation*, not *information needed to choose*.
+
+**Make hidden details discoverable**: a chevron, a `+`, a dotted underline, "Details", or a visible count ("4 notes"). Clickable things look clickable; hidden-without-affordance is worse than wordy.
+
+**Feel**: the detail grows out of what was clicked (height + opacity, 180–240ms, or a popover anchored to the trigger), the rest of the page stays put, and a second click, Esc or clicking outside closes it. Remember the last open item per visitor if useful.
+
+**Recipes**
+```html
+<!-- Native disclosure: accessible, works without JS, animatable -->
+<details class="more"><summary>Why 2% salt?</summary><p>Enough to tighten gluten and season; above 2.5% slows fermentation.</p></details>
+<style>
+  :root { interpolate-size: allow-keywords; }
+  .more::details-content { block-size: 0; overflow: clip; transition: block-size 200ms, content-visibility 200ms allow-discrete; }
+  .more[open]::details-content { block-size: auto; }
+  .more summary { cursor: pointer; list-style: none; } .more summary::after { content: " +"; }
+  .more[open] summary::after { content: " −"; }
+</style>
+<!-- Exclusive accordion: give each <details> the same name="faq" -->
+
+<!-- Popover API: no JS, light-dismiss and Esc built in -->
+<button popovertarget="def-hyd" class="term">hydration</button>
+<div id="def-hyd" popover>Water as a % of flour weight. 70% is easy; 80% is slack.</div>
+<style> .term { border-bottom: 1px dotted; } [popover] { max-width: 32ch; } </style>
+```
+React: Radix `Popover`/`Collapsible`/`Accordion`, or Motion `AnimatePresence` with `layout` for card → detail. Native: SwiftUI `DisclosureGroup`, `.popover`, sheets with detents; Compose `AnimatedVisibility`, `ModalBottomSheet`.
+
+**Accessibility**: use `<details>`, `<button aria-expanded>` + `aria-controls`, or the Popover API; never hover-only (hover may preview, click/tap/focus must open); content stays in the DOM for search and screen readers; focus moves into a sheet or dialog and returns to the trigger on close.
+
+**Text audit (add to Step 5)**: count the words visible on the first screen (aim ≤ 60 for a tool, ≤ 40 for a hero); find every paragraph longer than two lines and ask "could this be a click?"; check that every hidden detail has a visible affordance; read only the visible text aloud — someone should still understand what the page is for and what to do.
