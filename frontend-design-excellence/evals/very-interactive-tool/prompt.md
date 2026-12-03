@@ -1,0 +1,1 @@
+Build me a room paint calculator as one HTML file: I enter my room's size, windows and doors, pick how many coats, and it tells me how many litres and tins of paint to buy and roughly what it will cost. Make the UI very, very interactive and iconic — something people actually enjoy playing with, not a boring form.

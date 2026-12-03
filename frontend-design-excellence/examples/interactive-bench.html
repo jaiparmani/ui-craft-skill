@@ -1,0 +1,717 @@
+<!doctype html>
+<!--
+  frontend-design-excellence example: a very interactive, iconic product UI ("Proof", fictional).
+  Read with references/interaction.md.
+
+  Brief
+  - Who & job: a home baker scaling tonight's sourdough and working out when to start so the bread
+    is out of the oven when they want it (and they're not shaping at 3 am).
+  - Primary action: set how much bread, how wet, and when it's ready — then read the grams and the start time.
+  - Template refused: a "recipe calculator" form — inputs in a card, a Calculate button, a results card,
+    a dark theme with one blue, sliders with tooltips, confetti when you save.
+  - Material: a baker's bench — a spring kitchen scale with a rotating dial, a ruled notebook formula,
+    a lump of dough on a floured board, a kitchen timer strip on the wall.
+  - Departures: (structure) the page is the bench — scale, formula, dough, schedule — no form, no
+    Calculate button, everything is live; (material) flour paper, crust browns and scale-enamel green
+    instead of near-black + blue; (interaction) every number is grabbable and the dough is pokeable.
+
+  Interaction brief (interaction.md §2)
+  - Subject: tonight's dough. Core verb: weigh (spin the scale). Signature: "spin the scale" — grab
+    the dial face and turn it; it ticks every 50 g, keeps spinning when flicked, slows with friction,
+    rubber-bands at the ends and settles on a whole 10 g.
+  - Live link while dragging anything: grams in the formula, the ingredient bars, the dough's size and
+    slackness, the bulk-ferment time, the start time and the night warning.
+  - Input map: dial → drag / arrows / −50 +50 buttons; every percentage → horizontal scrub / arrows;
+    dough → press anywhere / Enter; ready time → drag the schedule / arrows; ⌘Z / ⇧⌘Z; ? for keys.
+  - Feel: "heavy, damped, honest" — dial momentum friction 0.93/frame, schedule spring 260/32;
+    dough wobble damping falls as hydration rises (wetter dough is wobblier).
+  - Feedback: visual on the object; aria-live sentence; optional click sound (off by default) and
+    vibration at 50 g detents; one toast with Undo per committed change.
+  - Motion budget: nothing moves on load. Everything that moves was moved by the user.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof — interactive formula bench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=JetBrains+Mono:wght@400;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: oklch(0.965 0.018 85);
+    --paper-2: oklch(0.93 0.026 82);
+    --board: oklch(0.88 0.04 75);
+    --rule: oklch(0.3 0.03 50 / 0.14);
+    --ink: oklch(0.26 0.03 50);
+    --ink-2: oklch(0.44 0.03 55);
+    --ink-3: oklch(0.56 0.03 60);
+    --crust: oklch(0.56 0.12 55);
+    --crust-deep: oklch(0.44 0.1 48);
+    --dough: oklch(0.94 0.035 85);
+    --dough-shade: oklch(0.84 0.05 78);
+    --enamel: oklch(0.5 0.075 170);
+    --enamel-deep: oklch(0.38 0.06 172);
+    --needle: oklch(0.55 0.19 28);
+    --night: oklch(0.42 0.05 265 / 0.12);
+    --focus: oklch(0.5 0.13 250);
+    --serif: "Fraunces", Georgia, serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+    --sans: "Work Sans", system-ui, sans-serif;
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+    --r: 10px;
+    --ease-out: cubic-bezier(.2,.8,.2,1);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: oklch(0.22 0.015 60); --paper-2: oklch(0.26 0.018 60); --board: oklch(0.3 0.025 60);
+      --rule: oklch(0.9 0.02 80 / 0.12); --ink: oklch(0.93 0.02 85); --ink-2: oklch(0.78 0.025 80);
+      --ink-3: oklch(0.66 0.025 75); --crust: oklch(0.7 0.12 60); --crust-deep: oklch(0.78 0.1 65);
+      --dough: oklch(0.88 0.035 85); --dough-shade: oklch(0.74 0.05 78);
+      --enamel: oklch(0.42 0.06 170); --enamel-deep: oklch(0.32 0.05 172);
+      --night: oklch(0.6 0.06 265 / 0.14); --focus: oklch(0.72 0.12 250);
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font: 16px/1.5 var(--sans); color: var(--ink); background: var(--paper);
+    background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px); }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: var(--s5) var(--s4) var(--s8); }
+  @media (min-width: 720px) { .wrap { padding-inline: var(--s6); } }
+
+  header { display: flex; align-items: baseline; gap: var(--s4); flex-wrap: wrap; padding-bottom: var(--s4); border-bottom: 2px solid var(--ink); }
+  .mark { font: 650 28px/1 var(--serif); letter-spacing: -0.01em; }
+  .formula-no { color: var(--ink-2); font-size: 15px; }
+  .tools { margin-left: auto; display: flex; gap: var(--s1); }
+  @media (max-width: 600px) { .tools .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .tool { min-width: 44px; justify-content: center; padding: 0; } }
+  .tool { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 var(--s3); border-radius: 999px; color: var(--ink-2); font-size: 14px; white-space: nowrap; transition: background 120ms, transform 120ms var(--ease-out); }
+  .tool:hover { background: var(--paper-2); color: var(--ink); }
+  .tool:active { transform: scale(.96); }
+  .tool svg { width: 18px; height: 18px; }
+
+  /* Sentence: the summary is the controls */
+  .sentence { font: 500 clamp(22px, 3.2vw, 34px)/1.35 var(--serif); letter-spacing: -0.01em; margin: var(--s6) 0 var(--s2); max-width: 30ch; text-wrap: balance; }
+  .hint { color: var(--ink-3); font-size: 14px; margin: 0 0 var(--s6); }
+  .scrub { font-family: var(--mono); font-weight: 600; font-size: .86em; font-variant-numeric: tabular-nums; color: var(--crust-deep);
+    cursor: ew-resize; touch-action: none; user-select: none; -webkit-user-select: none; white-space: nowrap;
+    border-bottom: 2px dotted currentColor; padding: 0 2px; border-radius: 4px; transition: background 120ms, color 120ms; }
+  .scrub { position: relative; }
+  .scrub::after { content: ""; position: absolute; inset: -12px -4px; }
+  .scrub:hover, .scrub.scrubbing { background: oklch(0.56 0.12 55 / 0.12); }
+  .scrub.scrubbing { border-bottom-style: solid; }
+
+  .bench { display: grid; gap: var(--s7); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .bench { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s8); } }
+
+  /* The scale */
+  .scale { display: grid; justify-items: center; align-content: start; gap: var(--s4); }
+  .dial { position: relative; width: min(100%, 360px); aspect-ratio: 1; border-radius: 50%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .dial:active { cursor: grabbing; }
+  .dial svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .readout { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
+  .readout b { font: 600 clamp(40px, 9vw, 56px)/1 var(--mono); font-variant-numeric: tabular-nums; color: oklch(0.97 0.015 85); letter-spacing: -0.03em; }
+  .readout span { font-size: 13px; color: oklch(0.95 0.02 85 / .8); margin-top: 6px; }
+  .dial.tick .needle { transform: rotate(-3deg); }
+  .needle { transform-origin: 160px 160px; transition: transform 60ms; }
+  .dial-row { display: flex; gap: var(--s2); align-items: center; }
+  .step-btn { display: inline-grid; place-items: center; min-width: 56px; min-height: 44px; padding: 0 var(--s3); border: 1px solid var(--rule); border-radius: 999px; font: 500 14px var(--mono); background: var(--paper); transition: transform 120ms var(--ease-out), background 120ms; }
+  .step-btn:hover { background: var(--paper-2); }
+  .step-btn:active { transform: scale(.94); }
+  .caption { font-size: 14px; color: var(--ink-2); text-align: center; max-width: 34ch; margin: 0; }
+
+  /* Formula */
+  h2 { font: 650 20px/1.2 var(--serif); margin: 0 0 var(--s3); }
+  .formula { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .formula th { text-align: left; font: 500 13px var(--sans); color: var(--ink-3); padding: 0 0 var(--s2); border-bottom: 1px solid var(--ink); }
+  .formula th.num, .formula td.num { text-align: right; }
+  .formula td { padding: var(--s3) 0; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  .formula td:first-child { width: 34%; }
+  .formula .g { font: 600 18px var(--mono); }
+  .formula .unit { color: var(--ink-3); font: 400 13px var(--mono); margin-left: 2px; }
+  .formula tr.total td { border-bottom: 0; border-top: 2px solid var(--ink); font-weight: 600; }
+  .barcell { width: 38%; padding-inline: var(--s3) !important; }
+  .bar { height: 8px; border-radius: 4px; background: var(--crust); transform-origin: left; width: 100%; transform: scaleX(var(--w, 0)); opacity: .8; }
+  .fixed { font: 600 .86em var(--mono); color: var(--ink-3); padding: 0 2px; }
+
+  /* Dough */
+  .board { margin-top: var(--s6); background: var(--board); border-radius: var(--r); padding: var(--s4) var(--s4) var(--s3); position: relative;
+    background-image: radial-gradient(circle at 20% 30%, oklch(1 0 0 / .35) 0 1px, transparent 1.5px), radial-gradient(circle at 70% 60%, oklch(1 0 0 / .3) 0 1px, transparent 1.5px);
+    background-size: 23px 19px, 31px 27px; }
+  .dough-btn { display: block; width: 100%; cursor: pointer; touch-action: none; border-radius: var(--r); }
+  .dough-btn svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .dough-note { display: flex; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; font-size: 14px; color: var(--ink-2); margin-top: var(--s2); }
+  .dough-note b { color: var(--ink); font-weight: 600; }
+
+  /* Schedule */
+  .schedule { margin-top: var(--s8); }
+  .sched-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); flex-wrap: wrap; }
+  .sched-text { margin: 0 0 var(--s4); color: var(--ink-2); }
+  .sched-text b { color: var(--ink); }
+  .warn { color: var(--needle); font-weight: 600; }
+  .track { position: relative; height: 112px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; overflow: hidden; }
+  .track:active { cursor: grabbing; }
+  .track .night { position: absolute; top: 0; bottom: 0; background: var(--night); }
+  .track .day { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--rule); font: 500 12px var(--mono); color: var(--ink-3); padding: 6px 6px; white-space: nowrap; }
+  .track .now { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed var(--ink-3); }
+  .track .now::after { content: "now"; position: absolute; bottom: 4px; left: 4px; font: 500 11px var(--mono); color: var(--ink-3); }
+  .group { position: absolute; top: 34px; height: 44px; left: 0; width: 0; will-change: transform; }
+  .blk { position: absolute; top: 0; height: 44px; border-radius: 6px; font: 500 12px var(--sans); color: var(--paper); padding: 4px 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border: 1px solid oklch(0 0 0 / .08); }
+  .blk[data-hands="1"] { background: var(--crust); }
+  .blk[data-hands="0"] { background: var(--enamel); }
+  .blk.at-night { background-image: repeating-linear-gradient(135deg, transparent 0 5px, oklch(0 0 0 / .18) 5px 7px); outline: 2px solid var(--needle); outline-offset: -2px; }
+  .pin { position: absolute; top: 24px; bottom: 6px; width: 44px; margin-left: -22px; display: grid; justify-items: center; cursor: ew-resize; }
+  .pin::before { content: ""; width: 3px; height: 100%; background: var(--needle); border-radius: 2px; }
+  .pin:focus-visible { outline-offset: -2px; }
+  .legend { display: flex; gap: var(--s4); flex-wrap: wrap; font-size: 13px; color: var(--ink-3); margin-top: var(--s2); }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+
+  /* Toast + shortcuts */
+  .toast { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translate(-50%, 140%); display: flex; align-items: center; gap: var(--s3);
+    background: var(--ink); color: var(--paper); border-radius: 999px; padding: 6px 6px 6px 18px; font-size: 14px; max-width: calc(100vw - 32px); transition: transform 280ms var(--ease-out); z-index: 5; }
+  .toast.show { transform: translate(-50%, 0); }
+  .toast span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .toast button { min-height: 36px; padding: 0 14px; border-radius: 999px; background: oklch(1 0 0 / .14); font-weight: 600; white-space: nowrap; }
+  .toast button:hover { background: oklch(1 0 0 / .24); }
+  dialog { border: 0; border-radius: 14px; padding: var(--s5); background: var(--paper); color: var(--ink); max-width: min(440px, calc(100vw - 32px)); box-shadow: 0 20px 60px oklch(0 0 0 / .25); }
+  dialog::backdrop { background: oklch(0.2 0.02 50 / .35); }
+  dialog dl { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s4); margin: var(--s4) 0; font-size: 14px; }
+  kbd { font: 500 12px var(--mono); border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: var(--paper-2); white-space: nowrap; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast, .tool, .step-btn, .needle { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="mark">Proof</span>
+    <span class="formula-no">Formula 14 · Country loaf, 20% levain</span>
+    <div class="tools">
+      <button class="tool" id="undoBtn" aria-label="Undo (Command Z)" title="Undo  ⌘Z">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg><span class="lbl">Undo</span></button>
+      <button class="tool" id="soundBtn" aria-pressed="false" title="Sound  M">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><g id="soundOn" hidden><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></g><g id="soundOff"><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></g></svg><span class="lbl" id="soundLabel">Sound off</span></button>
+      <button class="tool" id="keysBtn" title="Shortcuts  ?">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h.01M12 12h.01M14 8h.01M16 12h.01M18 8h.01M6 8h.01M7 16h10M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/></svg><span class="lbl">Keyboard shortcuts</span></button>
+    </div>
+  </header>
+
+  <p class="sentence" id="sentence">
+    Make <span class="scrub" data-k="loaves" aria-label="Loaves"></span> of
+    <span class="scrub" data-k="weight" aria-label="Weight per loaf"></span> each, in a kitchen at
+    <span class="scrub" data-k="temp" aria-label="Kitchen temperature"></span>, out of the oven
+    <span class="scrub" data-k="ready" aria-label="Ready time"></span>.
+  </p>
+  <p class="hint">Drag any underlined number sideways (Shift for big steps), or focus it and use the arrow keys. Spin the scale. Poke the dough.</p>
+
+  <div class="bench">
+    <section class="scale" aria-labelledby="scaleH">
+      <h2 id="scaleH" class="sr">Weight per loaf</h2>
+      <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Dough weight per loaf" aria-valuemin="400" aria-valuemax="2000">
+        <svg viewBox="0 0 320 320" aria-hidden="true">
+          <defs>
+            <radialGradient id="bez" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="var(--enamel)"/><stop offset="1" stop-color="var(--enamel-deep)"/></radialGradient>
+          </defs>
+          <circle cx="160" cy="160" r="158" fill="url(#bez)"/>
+          <circle cx="160" cy="160" r="134" fill="var(--paper)"/>
+          <g class="face" id="face"></g>
+          <circle cx="160" cy="160" r="74" fill="var(--enamel-deep)"/>
+          <g class="needle"><path d="M160 14 L166 44 L154 44 Z" fill="var(--needle)"/></g>
+        </svg>
+        <div class="readout"><b id="wRead">900</b><span>grams per loaf</span></div>
+      </div>
+      <div class="dial-row">
+        <button class="step-btn" data-step="-50" aria-label="Minus 50 grams">−50</button>
+        <button class="step-btn" data-step="-10" aria-label="Minus 10 grams">−10</button>
+        <button class="step-btn" data-step="10" aria-label="Plus 10 grams">+10</button>
+        <button class="step-btn" data-step="50" aria-label="Plus 50 grams">+50</button>
+      </div>
+      <p class="caption">Grab the face and turn it clockwise for more dough. Give it a flick and it keeps going.</p>
+    </section>
+
+    <section aria-labelledby="formulaH">
+      <h2 id="formulaH">The formula</h2>
+      <table class="formula">
+        <thead><tr><th>Ingredient</th><th class="num">Baker's %</th><th class="barcell"><span class="sr">Proportion</span></th><th class="num">Grams</th></tr></thead>
+        <tbody>
+          <tr><td>Bread flour</td><td class="num"><span class="fixed">100%</span></td><td class="barcell"><div class="bar" id="bar-flour"></div></td><td class="num"><span class="g" id="g-flour"></span><span class="unit">g</span></td></tr>
+          <tr><td>Water</td><td class="num"><span class="scrub" data-k="hyd" aria-label="Hydration"></span></td><td class="barcell"><div class="bar" id="bar-water"></div></td><td class="num"><span class="g" id="g-water"></span><span class="unit">g</span></td></tr>
+          <tr><td>Levain</td><td class="num"><span class="scrub" data-k="lev" aria-label="Levain"></span></td><td class="barcell"><div class="bar" id="bar-lev"></div></td><td class="num"><span class="g" id="g-lev"></span><span class="unit">g</span></td></tr>
+          <tr><td>Salt</td><td class="num"><span class="scrub" data-k="salt" aria-label="Salt"></span></td><td class="barcell"><div class="bar" id="bar-salt"></div></td><td class="num"><span class="g" id="g-salt"></span><span class="unit">g</span></td></tr>
+          <tr class="total"><td>Dough</td><td></td><td></td><td class="num"><span class="g" id="g-total"></span><span class="unit">g</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="board">
+        <button class="dough-btn" id="dough" aria-describedby="doughFeel" aria-label="Poke the dough">
+          <svg viewBox="0 0 400 190" aria-hidden="true">
+            <defs>
+              <radialGradient id="dg" cx="45%" cy="30%" r="75%"><stop offset="0" stop-color="var(--dough)"/><stop offset="1" stop-color="var(--dough-shade)"/></radialGradient>
+            </defs>
+            <ellipse id="shadow" cx="200" cy="176" rx="120" ry="9" fill="oklch(0.3 0.04 50 / .18)"/>
+            <path id="blob" fill="url(#dg)" stroke="oklch(0.5 0.05 70 / .35)" stroke-width="1"/>
+          </svg>
+        </button>
+        <div class="dough-note"><span id="doughFeel"></span><span>Press and hold to poke</span></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="schedule" aria-labelledby="schedH">
+    <div class="sched-head"><h2 id="schedH">When to start</h2></div>
+    <p class="sched-text" id="schedText"></p>
+    <div class="track" id="track">
+      <div class="group" id="group"></div>
+      <div class="pin" id="pin" role="slider" tabindex="0" aria-label="Ready time"></div>
+    </div>
+    <div class="legend"><span><i style="background:var(--crust)"></i>Hands on</span><span><i style="background:var(--enamel)"></i>Waiting</span><span><i style="background:var(--night)"></i>Night, 10 pm–7 am</span><span>Drag the schedule to move when bread is ready</span></div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button id="toastUndo">Undo</button></div>
+<p class="sr" aria-live="polite" id="live"></p>
+
+<dialog id="keys" aria-labelledby="keysH">
+  <h2 id="keysH">Keyboard</h2>
+  <dl>
+    <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Change the focused number (hold <kbd>Shift</kbd> for ×10)</dd>
+    <dt><kbd>W</kbd></dt><dd>Focus the scale</dd>
+    <dt><kbd>H</kbd></dt><dd>Focus hydration</dd>
+    <dt><kbd>R</kbd></dt><dd>Focus ready time</dd>
+    <dt><kbd>P</kbd></dt><dd>Poke the dough</dd>
+    <dt><kbd>M</kbd></dt><dd>Sound on / off</dd>
+    <dt><kbd>⌘Z</kbd> <kbd>⇧⌘Z</kbd></dt><dd>Undo / redo</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Cancel a drag, close this</dd>
+  </dl>
+  <form method="dialog"><button class="step-btn">Close</button></form>
+</dialog>
+
+<script>
+(() => {
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  const $ = s => document.querySelector(s);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const rubber = (over, dim) => (over * dim) / (dim + over * 0.55);
+  const capture = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch {} };
+
+  // ---------- time ----------
+  const H = 3600e3;
+  const now = new Date(); now.setSeconds(0, 0);
+  const day0 = new Date(now); day0.setHours(0, 0, 0, 0);
+  const stripStart = +day0, stripEnd = +day0 + 72 * H;
+  const fmt = t => {
+    const d = new Date(t), wd = d.toLocaleDateString('en-US', { weekday: 'short' });
+    let h = d.getHours(), m = d.getMinutes(), ap = h < 12 ? 'am' : 'pm'; h = h % 12 || 12;
+    return `${wd} ${h}:${String(m).padStart(2, '0')} ${ap}`;
+  };
+  const q15 = t => Math.round(t / (15 * 60e3)) * 15 * 60e3;
+
+  // ---------- state ----------
+  const defaultReady = +day0 + 56 * H; // day after tomorrow, 8:00 am
+  let S = { loaves: 2, weight: 900, temp: 24, hyd: 74, lev: 20, salt: 2.0, ready: defaultReady };
+
+  const LIM = {
+    loaves: { min: 1, max: 8, step: 1, fmt: v => `${v} loa${v === 1 ? 'f' : 'ves'}` },
+    weight: { min: 400, max: 2000, step: 10, fmt: v => `${v} g` },
+    temp:   { min: 16, max: 30, step: 0.5, fmt: v => `${v.toFixed(1)} °C` },
+    hyd:    { min: 58, max: 90, step: 1, fmt: v => `${v}%` },
+    lev:    { min: 5, max: 35, step: 1, fmt: v => `${v}%` },
+    salt:   { min: 1.2, max: 3, step: 0.1, fmt: v => `${v.toFixed(1)}%` },
+    ready:  { min: 0, max: stripEnd, step: 15 * 60e3, fmt: v => fmt(v) },
+  };
+
+  // bake steps: [label, hours, handsOn]
+  const steps = s => {
+    const bulk = clamp(5 * Math.pow(2, (24 - s.temp) / 7) * Math.pow(20 / s.lev, 0.35), 2.5, 16);
+    return [['Mix & rest', 1, 1], [`Bulk ferment ${bulk.toFixed(1)} h`, bulk, 0], ['Shape', 0.5, 1], ['Cold proof', 12, 0], ['Bake', 1, 1]];
+  };
+  const totalH = s => steps(s).reduce((a, x) => a + x[1], 0);
+  const minReady = s => Math.ceil((+now + totalH(s) * H) / (15 * 60e3)) * 15 * 60e3;
+  LIM.ready.min = minReady(S);
+
+  // ---------- undo ----------
+  const past = [], future = []; let committed = { ...S };
+  const NAMES = { loaves: 'Loaves', weight: 'Weight', temp: 'Kitchen', hyd: 'Hydration', lev: 'Levain', salt: 'Salt', ready: 'Ready' };
+  function commit() {
+    const changed = Object.keys(S).filter(k => S[k] !== committed[k]);
+    if (!changed.length) return;
+    past.push(committed); future.length = 0;
+    const k = changed[0];
+    toast(`${NAMES[k]} ${LIM[k].fmt(committed[k])} → ${LIM[k].fmt(S[k])}`, true);
+    committed = { ...S };
+  }
+  function undo() { if (!past.length) return toast('Nothing to undo', false); future.push({ ...S }); S = past.pop(); committed = { ...S }; afterJump('Undone'); }
+  function redo() { if (!future.length) return; past.push({ ...S }); S = future.pop(); committed = { ...S }; afterJump('Redone'); }
+  function afterJump(msg) { dialSpring.stop(); dialV = S.weight; groupX.set(readyX()); jiggle(6); render(); toast(msg, false); }
+  let toastT;
+  function toast(text, canUndo) {
+    $('#toastText').textContent = text; $('#toastUndo').hidden = !canUndo;
+    $('#toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('show'), 3200);
+  }
+  $('#toastUndo').onclick = undo; $('#undoBtn').onclick = undo;
+
+  // ---------- feedback: sound + haptic ----------
+  let sound = false, ac;
+  function click(freq = 2200, dur = 0.01, gain = 0.05) {
+    if (sound) {
+      ac ??= new AudioContext();
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(gain, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+      o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
+    }
+    navigator.vibrate?.(6);
+  }
+  function setSound(on) {
+    sound = on; $('#soundBtn').setAttribute('aria-pressed', on); $('#soundLabel').textContent = on ? 'Sound on' : 'Sound off';
+    $('#soundOn').hidden = !on; $('#soundOff').hidden = on; if (on) click(1600, 0.02);
+  }
+  $('#soundBtn').onclick = () => setSound(!sound);
+
+  // ---------- spring ----------
+  function spring({ stiffness = 260, damping = 32, onUpdate }) {
+    let x = 0, v = 0, target = 0, raf = 0, last = 0;
+    const step = t => {
+      const dt = Math.min(0.032, (t - last) / 1000 || 1 / 60); last = t;
+      const f = -stiffness * (x - target) - damping * v; v += f * dt; x += v * dt; onUpdate(x);
+      if (Math.abs(v) > 0.02 || Math.abs(x - target) > 0.02) raf = requestAnimationFrame(step);
+      else { x = target; v = 0; onUpdate(x); raf = 0; }
+    };
+    return {
+      set(val) { cancelAnimationFrame(raf); raf = 0; x = target = val; v = 0; onUpdate(x); },
+      to(t, vel = v) { target = t; v = vel; if (RM.matches) return this.set(t); if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } },
+      stop() { cancelAnimationFrame(raf); raf = 0; v = 0; },
+      get value() { return x; }
+    };
+  }
+
+  // ---------- the scale dial (signature) ----------
+  const face = $('#face'), dial = $('#dial');
+  const G_PER_REV = 1000;
+  (function buildFace() {
+    let out = '';
+    for (let g = 0; g < 1000; g += 10) {
+      const a = -(g / G_PER_REV) * 2 * Math.PI - Math.PI / 2; // counter-clockwise from top
+      const long = g % 100 === 0, mid = g % 50 === 0;
+      const r1 = 132, r2 = long ? 112 : mid ? 118 : 124;
+      const c = Math.cos(a), s = Math.sin(a);
+      out += `<line x1="${160 + c * r1}" y1="${160 + s * r1}" x2="${160 + c * r2}" y2="${160 + s * r2}" stroke="var(--ink)" stroke-width="${long ? 2.2 : 1}" stroke-linecap="round" opacity="${long ? 1 : .55}"/>`;
+      if (long) out += `<text x="${160 + c * 96}" y="${160 + s * 96}" text-anchor="middle" dominant-baseline="central" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="var(--ink-2)" transform="rotate(${(a + Math.PI / 2) * 180 / Math.PI} ${160 + c * 96} ${160 + s * 96})">${g === 0 ? '0' : g}</text>`;
+    }
+    face.innerHTML = out;
+  })();
+
+  let dialV = S.weight; // displayed (may overshoot during rubber band)
+  let lastDetent = Math.floor(dialV / 50);
+  function drawDial() {
+    face.setAttribute('transform', `rotate(${(dialV / G_PER_REV) * 360} 160 160)`);
+    const d = Math.floor(dialV / 50);
+    if (d !== lastDetent) { lastDetent = d; click(); dial.classList.add('tick'); setTimeout(() => dial.classList.remove('tick'), 50); }
+  }
+  const dialSpring = spring({ stiffness: 220, damping: 26, onUpdate: x => { dialV = x; setWeight(x, true); } });
+  function setWeight(v, fromDial) {
+    const shown = Math.round(clamp(v, LIM.weight.min, LIM.weight.max) / 10) * 10;
+    if (!fromDial) dialV = v;
+    if (shown !== S.weight) { S.weight = shown; }
+    drawDial(); render();
+  }
+  const angleOf = (e, r) => Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2));
+  let momentumRaf = 0, dragging = null;
+  dial.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    capture(dial, e); dialSpring.stop(); cancelAnimationFrame(momentumRaf);
+    const rect = dial.getBoundingClientRect();
+    let lastA = angleOf(e, rect), raw = dialV; const samples = [];
+    dragging = { cancel: () => { dialV = committed.weight; setWeight(dialV); } };
+    const move = ev => {
+      let a = angleOf(ev, rect), d = a - lastA;
+      if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+      lastA = a; raw += (d / (2 * Math.PI)) * G_PER_REV;
+      samples.push([raw, ev.timeStamp]); while (samples.length > 6) samples.shift();
+      let shown = raw;
+      if (raw < LIM.weight.min) shown = LIM.weight.min - rubber(LIM.weight.min - raw, 300);
+      if (raw > LIM.weight.max) shown = LIM.weight.max + rubber(raw - LIM.weight.max, 300);
+      dialV = shown; setWeight(shown, true);
+    };
+    const up = () => {
+      dial.removeEventListener('pointermove', move); dragging = null;
+      const a = samples[0], b = samples.at(-1);
+      let vel = a && b && b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) * 1000 : 0; // g/s
+      if (RM.matches) vel = 0;
+      momentum(vel);
+    };
+    dial.addEventListener('pointermove', move);
+    dial.addEventListener('pointerup', up, { once: true });
+    dial.addEventListener('pointercancel', up, { once: true });
+  });
+  function momentum(vel) {
+    let last = performance.now();
+    const step = t => {
+      const dt = Math.min(0.032, (t - last) / 1000); last = t;
+      dialV += vel * dt; vel *= Math.pow(0.93, dt * 60);
+      const out = dialV < LIM.weight.min || dialV > LIM.weight.max;
+      if (out || Math.abs(vel) < 40) {
+        const target = Math.round(clamp(dialV, LIM.weight.min, LIM.weight.max) / 10) * 10;
+        dialSpring.set(dialV); dialSpring.to(target, out ? vel * 0.3 : vel);
+        setTimeout(commit, RM.matches ? 0 : 500); return;
+      }
+      setWeight(dialV, true); momentumRaf = requestAnimationFrame(step);
+    };
+    momentumRaf = requestAnimationFrame(step);
+  }
+  dial.addEventListener('keydown', e => {
+    const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    if (d) { e.preventDefault(); nudgeWeight(d * (e.shiftKey ? 100 : 10)); }
+    if (e.key === 'Home') { e.preventDefault(); nudgeWeight(LIM.weight.min - S.weight); }
+    if (e.key === 'End') { e.preventDefault(); nudgeWeight(LIM.weight.max - S.weight); }
+  });
+  function nudgeWeight(delta) {
+    const t = clamp(S.weight + delta, LIM.weight.min, LIM.weight.max);
+    dialSpring.set(dialV); dialSpring.to(t); S.weight = t; render(); clearTimeout(nudgeWeight.t); nudgeWeight.t = setTimeout(commit, 600);
+  }
+  document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => nudgeWeight(+b.dataset.step));
+
+  // ---------- scrubbable numbers ----------
+  document.querySelectorAll('.scrub').forEach(el => {
+    const k = el.dataset.k, L = LIM[k];
+    el.tabIndex = 0; el.setAttribute('role', 'slider');
+    const set = v => {
+      const before = S[k];
+      S[k] = k === 'ready' ? v : +clamp(Math.round(v / L.step) * L.step, L.min, L.max).toFixed(2);
+      if (k === 'ready') S.ready = clamp(q15(v), minReady(S), stripEnd);
+      if (k === 'weight') { dialSpring.stop(); dialV = S.weight; drawDial(); }
+      if (k === 'ready') groupX.set(readyX());
+      if (k === 'hyd' && S.hyd !== before) jiggle((S.hyd - before) * 2.2);
+      if (S[k] !== before && (k === 'hyd' || k === 'loaves')) click(1800, 0.008, 0.03);
+      if (k === 'temp' || k === 'lev') { LIM.ready.min = minReady(S); if (S.ready < LIM.ready.min) { S.ready = LIM.ready.min; groupX.set(readyX()); } }
+      render();
+    };
+    el.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      capture(el, e); el.classList.add('scrubbing');
+      const x0 = e.clientX, v0 = S[k];
+      dragging = { cancel: () => { set(v0); } };
+      const px = k === 'ready' ? 3 : k === 'weight' ? 2 : 6;
+      const move = ev => set(v0 + Math.round((ev.clientX - x0) / px) * L.step * (ev.shiftKey ? 10 : 1));
+      const end = () => { el.removeEventListener('pointermove', move); el.classList.remove('scrubbing'); dragging = null; commit(); };
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', end, { once: true });
+      el.addEventListener('pointercancel', end, { once: true });
+    });
+    el.addEventListener('keydown', e => {
+      const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+      if (!d) return; e.preventDefault();
+      set(S[k] + d * L.step * (e.shiftKey ? (k === 'ready' ? 4 : 10) : 1));
+      clearTimeout(el.t); el.t = setTimeout(commit, 600);
+    });
+  });
+
+  // ---------- the dough ----------
+  const N = 44, pts = Array.from({ length: N }, () => ({ d: 0, v: 0, t: 0 }));
+  const blob = $('#blob'), shadow = $('#shadow'), doughBtn = $('#dough');
+  let blobRaf = 0, poke = null;
+  const shape = () => {
+    const total = S.loaves * S.weight, spread = clamp((S.hyd - 58) / 32, 0, 1);
+    const R = 52 + Math.sqrt(total / 4000) * 62;
+    return { rx: R * (1 + spread * 0.55), ry: R * (0.78 - spread * 0.32), spread };
+  };
+  function drawBlob() {
+    const { rx, ry } = shape(), cx = 200, cy = 172 - ry;
+    const P = pts.map((p, i) => {
+      const a = (i / N) * Math.PI * 2;
+      let x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
+      if (y > 172) y = 172; // sits on the board
+      const nx = Math.cos(a), ny = Math.sin(a);
+      return [x + nx * p.d, Math.min(172, y + ny * p.d)];
+    });
+    let d = `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+    for (let i = 0; i < N; i++) {
+      const p0 = P[(i - 1 + N) % N], p1 = P[i], p2 = P[(i + 1) % N], p3 = P[(i + 2) % N];
+      d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    }
+    blob.setAttribute('d', d + 'Z');
+    shadow.setAttribute('rx', (rx * 1.02).toFixed(1));
+  }
+  function animateBlob() {
+    if (blobRaf) return;
+    let last = performance.now();
+    const step = t => {
+      const dt = Math.min(0.032, (t - last) / 1000); last = t;
+      const { spread } = shape(), k = 170, c = 16 - spread * 11; // wetter = wobblier
+      let moving = false;
+      for (const p of pts) {
+        p.v += (-k * (p.d - p.t) - c * p.v) * dt; p.d += p.v * dt;
+        if (Math.abs(p.v) > 0.05 || Math.abs(p.d - p.t) > 0.05) moving = true;
+      }
+      drawBlob();
+      blobRaf = moving || poke ? requestAnimationFrame(step) : 0;
+    };
+    blobRaf = requestAnimationFrame(step);
+  }
+  function dent(clientX, clientY, depth) {
+    const svg = doughBtn.querySelector('svg'), r = svg.getBoundingClientRect(), sx = 400 / r.width;
+    const x = (clientX - r.left) * sx, y = (clientY - r.top) * sx;
+    const { rx, ry } = shape(), cy = 172 - ry;
+    pts.forEach((p, i) => {
+      const a = (i / N) * Math.PI * 2, px = 200 + Math.cos(a) * rx, py = cy + Math.sin(a) * ry;
+      const dist = Math.hypot(px - x, py - y);
+      p.t = -depth * Math.exp(-(dist * dist) / (2 * 34 * 34));
+    });
+    if (RM.matches) { pts.forEach(p => { p.d = p.t; p.v = 0; }); drawBlob(); } else animateBlob();
+  }
+  function release() {
+    pts.forEach(p => p.t = 0); poke = null;
+    if (RM.matches) { pts.forEach(p => p.d = 0); drawBlob(); } else animateBlob();
+  }
+  function jiggle(amount) {
+    if (RM.matches) return;
+    pts.forEach((p, i) => p.v += amount * (0.6 + 0.4 * Math.sin(i * 1.7)));
+    animateBlob();
+  }
+  doughBtn.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    capture(doughBtn, e); poke = true; dent(e.clientX, e.clientY, 22); click(900, 0.02, 0.03);
+    const move = ev => dent(ev.clientX, ev.clientY, 22);
+    doughBtn.addEventListener('pointermove', move);
+    const up = () => { doughBtn.removeEventListener('pointermove', move); release(); };
+    doughBtn.addEventListener('pointerup', up, { once: true });
+    doughBtn.addEventListener('pointercancel', up, { once: true });
+  });
+  doughBtn.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); pokeCenter(); }
+  });
+  function pokeCenter() {
+    const r = doughBtn.querySelector('svg').getBoundingClientRect(), { ry } = shape();
+    poke = true; dent(r.left + r.width / 2, r.top + (172 - 2 * ry) * r.width / 400, 22);
+    setTimeout(release, 220);
+  }
+  const feel = h => h < 66 ? 'stiff — easy to shape, tight even crumb'
+    : h < 72 ? 'supple — the classic open country crumb'
+    : h < 79 ? 'slack — needs coil folds and a confident hand'
+    : 'soupy — ciabatta territory; bake it in a tin';
+
+  // ---------- schedule ----------
+  const track = $('#track'), group = $('#group'), pin = $('#pin');
+  let pxPerH = 1;
+  function layoutTrack() {
+    const w = track.clientWidth; pxPerH = w / 72;
+    let html = '';
+    for (let d = 0; d < 3; d++) {
+      const nightA = d * 24 - 2, nightB = d * 24 + 7; // 22:00 prev day → 07:00
+      html += `<div class="night" style="left:${Math.max(0, nightA) * pxPerH}px;width:${(nightB - Math.max(0, nightA)) * pxPerH}px"></div>`;
+      html += `<div class="night" style="left:${(d * 24 + 22) * pxPerH}px;width:${2 * pxPerH}px"></div>`;
+      html += `<div class="day" style="left:${d * 24 * pxPerH}px">${new Date(stripStart + d * 24 * H).toLocaleDateString('en-US', { weekday: 'long' })}</div>`;
+    }
+    html += `<div class="now" style="left:${((+now - stripStart) / H) * pxPerH}px"></div>`;
+    track.querySelectorAll('.night,.day,.now').forEach(n => n.remove());
+    track.insertAdjacentHTML('afterbegin', html);
+    groupX.set(readyX());
+  }
+  const readyX = () => ((S.ready - stripStart) / H) * pxPerH;
+  const groupX = spring({ stiffness: 260, damping: 32, onUpdate: x => { group.style.transform = `translateX(${x}px)`; pin.style.left = `${x}px`; } });
+  function drawBlocks() {
+    const st = steps(S), tot = totalH(S);
+    let t = -tot, html = '';
+    const start = S.ready - tot * H;
+    const night = ms => { const h = new Date(ms).getHours() + new Date(ms).getMinutes() / 60; return h >= 22 || h < 7; };
+    const warnings = [];
+    for (const [label, hrs, hands] of st) {
+      const at = start + (t + tot) * H, atNight = hands && night(at);
+      if (atNight) warnings.push(`${label.split(' ')[0].toLowerCase()} at ${fmt(at).split(' ').slice(1).join(' ')}`);
+      html += `<div class="blk${atNight ? ' at-night' : ''}" data-hands="${hands}" style="left:${t * pxPerH}px;width:${Math.max(2, hrs * pxPerH - 2)}px" title="${label} · ${fmt(at)}">${label}</div>`;
+      t += hrs;
+    }
+    group.innerHTML = html;
+    const w = warnings.length ? ` <span class="warn">Heads up: you'd be up to ${warnings.join(' and ')}.</span>` : ' Every hands-on step lands in waking hours.';
+    $('#schedText').innerHTML = `Start mixing <b>${fmt(start)}</b>, bread out of the oven <b>${fmt(S.ready)}</b> — ${tot.toFixed(1)} hours end to end.${w}`;
+  }
+  track.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    capture(track, e); groupX.stop();
+    const x0 = e.clientX, r0 = S.ready, samples = [];
+    dragging = { cancel: () => { S.ready = r0; groupX.to(readyX()); render(); } };
+    const lo = readyXFor(minReady(S)), hi = readyXFor(stripEnd);
+    const move = ev => {
+      let x = readyXFor(r0) + (ev.clientX - x0);
+      samples.push([x, ev.timeStamp]); while (samples.length > 5) samples.shift();
+      if (x < lo) x = lo - rubber(lo - x, 200); if (x > hi) x = hi + rubber(x - hi, 200);
+      groupX.set(x);
+      S.ready = clamp(q15(stripStart + (x / pxPerH) * H), minReady(S), stripEnd); render();
+    };
+    const up = () => {
+      track.removeEventListener('pointermove', move); dragging = null;
+      const a = samples[0], b = samples.at(-1);
+      const v = a && b && b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) * 1000 : 0;
+      const proj = clamp(groupX.value + v * 0.15, lo, hi);
+      S.ready = clamp(q15(stripStart + (proj / pxPerH) * H), minReady(S), stripEnd);
+      groupX.to(readyX(), v); render(); commit();
+    };
+    track.addEventListener('pointermove', move);
+    track.addEventListener('pointerup', up, { once: true });
+    track.addEventListener('pointercancel', up, { once: true });
+  });
+  const readyXFor = t => ((t - stripStart) / H) * pxPerH;
+  pin.addEventListener('keydown', e => {
+    const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    if (!d) return; e.preventDefault();
+    S.ready = clamp(S.ready + d * (e.shiftKey ? 60 : 15) * 60e3, minReady(S), stripEnd);
+    groupX.to(readyX()); render(); clearTimeout(pin.t); pin.t = setTimeout(commit, 600);
+  });
+
+  // ---------- render ----------
+  let liveT;
+  function render() {
+    LIM.ready.min = minReady(S);
+    document.querySelectorAll('.scrub').forEach(el => {
+      const k = el.dataset.k, L = LIM[k], txt = L.fmt(S[k]);
+      if (el.textContent !== txt) el.textContent = txt;
+      el.setAttribute('aria-valuenow', k === 'ready' ? Math.round((S.ready - stripStart) / 60e3) : S[k]);
+      el.setAttribute('aria-valuetext', txt);
+      el.setAttribute('aria-valuemin', k === 'ready' ? 0 : L.min); el.setAttribute('aria-valuemax', k === 'ready' ? 72 * 60 : L.max);
+    });
+    $('#wRead').textContent = S.weight;
+    dial.setAttribute('aria-valuenow', S.weight); dial.setAttribute('aria-valuetext', `${S.weight} grams per loaf`);
+    pin.setAttribute('aria-valuetext', fmt(S.ready)); pin.setAttribute('aria-valuenow', Math.round((S.ready - stripStart) / 60e3));
+    pin.setAttribute('aria-valuemin', 0); pin.setAttribute('aria-valuemax', 72 * 60);
+
+    const total = S.loaves * S.weight, sum = 1 + S.hyd / 100 + S.lev / 100 + S.salt / 100;
+    const flour = total / sum, g = { flour, water: flour * S.hyd / 100, lev: flour * S.lev / 100, salt: flour * S.salt / 100 };
+    $('#g-flour').textContent = Math.round(g.flour); $('#g-water').textContent = Math.round(g.water);
+    $('#g-lev').textContent = Math.round(g.lev); $('#g-salt').textContent = g.salt.toFixed(1); $('#g-total').textContent = Math.round(total);
+    for (const k of ['flour', 'water', 'lev', 'salt']) $('#bar-' + k).style.setProperty('--w', Math.max(0.01, g[k] / g.flour).toFixed(3));
+
+    $('#doughFeel').innerHTML = `<b>${S.hyd}% hydration</b> · ${feel(S.hyd)}`;
+    if (!blobRaf) drawBlob();
+    drawBlocks();
+    clearTimeout(liveT);
+    liveT = setTimeout(() => { $('#live').textContent = `${S.loaves} × ${S.weight} g. Flour ${Math.round(g.flour)} g, water ${Math.round(g.water)} g. Start ${fmt(S.ready - totalH(S) * H)}.`; }, 400);
+  }
+
+  // ---------- keyboard ----------
+  addEventListener('keydown', e => {
+    const typing = e.target.closest?.('input, textarea, [contenteditable]');
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return e.shiftKey ? redo() : undo(); }
+    if (e.key === 'Escape' && dragging) { dragging.cancel(); dragging = null; return; }
+    if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (e.key === '?') { $('#keys').showModal(); }
+    else if (k === 'w') dial.focus();
+    else if (k === 'h') $('.scrub[data-k=hyd]').focus();
+    else if (k === 'r') pin.focus();
+    else if (k === 'p') pokeCenter();
+    else if (k === 'm') setSound(!sound);
+  });
+  $('#keysBtn').onclick = () => $('#keys').showModal();
+
+  // ---------- go ----------
+  drawDial(); layoutTrack(); render();
+  new ResizeObserver(() => layoutTrack()).observe(track);
+})();
+</script>
+</body>
+</html>

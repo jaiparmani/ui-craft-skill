@@ -83,5 +83,14 @@ Full catalog and method in `ai-tells.md`. Passing sections 1–10 does **not** m
 - [ ] Every load-time animation but one has a user action as its cause.
 - [ ] The brief's three departures (at least one structural) are visible in the first screenshot.
 
+## 12. Interaction (if the UI should be interactive, and for every Premium/Expressive page)
+Use it, don't just look at it: drag, scrub and press keys with the browser tools and screenshot mid-gesture. Full audit in `interaction.md` §13.
+- [ ] Poke test: the five things the eye lands on first respond meaningfully; the main subject *is* a control.
+- [ ] While dragging or scrubbing, at least three dependents update every frame; nothing waits for "Apply".
+- [ ] One named signature interaction on the main path, with a threshold, momentum and a lasting result.
+- [ ] Press feedback on pointerdown; drags rubber-band at limits; flying objects can be grabbed mid-flight.
+- [ ] ⌘Z undoes; Esc cancels a drag; every gesture has a visible button and a keyboard path.
+- [ ] No "interactive" template: cursor follower, tilt on every card, magnetic everything, confetti on every click.
+
 ## Output of the review
 Write down the 3–5 most impactful problems you saw, fix them, re-screenshot, and confirm. Only stop when the remaining issues are minor **and** the AI-look audit passes. If the audit fails, the fix is structural — change layout, material or copy — not more polish on the same template.

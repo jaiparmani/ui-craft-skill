@@ -80,7 +80,7 @@ document.querySelectorAll('[data-magnetic]').forEach(btn => {
   btn.addEventListener('pointerleave', () => { x(0); y(0); });
 });
 ```
-Only on `(hover: hover) and (pointer: fine)`. In React prefer Motion: `<motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} />`.
+For direct manipulation (drag, scrub, dials, flick with velocity, reorder, undo) and designing an iconic signature interaction, see `interaction.md`; micro-interactions decorate, direct manipulation is the product. Magnetic effects only on `(hover: hover) and (pointer: fine)`, and only on the one primary CTA. In React prefer Motion: `<motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} />`.
 
 ### 2.5 Parallax (creative agency portfolios)
 Foreground and background move at different speeds for depth. Keep differences subtle (10–30%).
