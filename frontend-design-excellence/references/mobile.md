@@ -18,6 +18,8 @@ The target is not "looks fine on a phone". It is the feeling of the best apps: A
 11. Mobile web and PWAs
 12. How to review mobile work
 
+For expressive, "crazy" phone UI (tilt, tear, fling, shaders, haptic choreography), continue with `mobile-expressive.md` once this file's basics are right.
+
 ---
 
 ## 1. Pick the platform stance
@@ -79,7 +81,7 @@ Mobile motion has rules web motion doesn't:
 
 ## 7. Signature moments for mobile, and apps to study
 
-Pick **one** per app; make it impeccable.
+Pick **one** per app; make it impeccable. For the full catalog of expressive moments (foil, tear, liquid, flick deck, shader ripples, gravity particles, charge-and-release) with input → physics → haptic for each, and recipes, see `mobile-expressive.md` §4 and §9.
 
 | Moment | What it is | Build with |
 |---|---|---|

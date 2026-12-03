@@ -9,6 +9,7 @@ A [Claude Code](https://claude.com/claude-code) skill that makes Claude build fr
 | Page | What it shows |
 |---|---|
 | [Tidewise mobile app](https://jaiparmani.github.io/ui-craft-skill/examples/mobile-app.html) | Native-feeling app prototype: scrub the tide curve, drag the sheet, tap a spot |
+| [Encore expressive app](https://jaiparmani.github.io/ui-craft-skill/examples/mobile-expressive.html) | "Crazy" but native mobile: tilt the foil ticket, pull the stub until it rips into your pile, flick the deck |
 | [Meridian One launch](https://jaiparmani.github.io/ui-craft-skill/examples/motion-launch.html) | Expressive scroll storytelling with GSAP and Lenis |
 | [Ledger](https://jaiparmani.github.io/ui-craft-skill/examples/ledger.html) | A spending dashboard as a passbook page, not KPI cards |
 | [Fieldnote landing](https://jaiparmani.github.io/ui-craft-skill/examples/landing.html) | Editorial marketing page |
@@ -17,7 +18,7 @@ A [Claude Code](https://claude.com/claude-code) skill that makes Claude build fr
 
 ## What it does
 
-First the skill picks a **mode**: Product UI (apps, dashboards, forms), Premium marketing (product and launch pages), or Expressive (portfolios, studio and campaign sites). Platform is a second axis: for phones it also applies mobile rules (native skeleton with a branded skin, thumb-first layout, springs that follow the finger, shared-element transitions, meaningful haptics, simulator screenshots). Then it follows six steps:
+First the skill picks a **mode**: Product UI (apps, dashboards, forms), Premium marketing (product and launch pages), or Expressive (portfolios, studio and campaign sites). Platform is a second axis: for phones it also applies mobile rules (native skeleton with a branded skin, thumb-first layout, springs that follow the finger, shared-element transitions, meaningful haptics, simulator screenshots); for expressive phone UI it goes further — a signature gesture driven by the finger, tilt or the user's data, physics with weight, haptic choreography and GPU shaders, inside calm native structure. Then it follows six steps:
 
 1. **Brief.** Audience, the one primary action, density, a single named visual style, and an anti-template pass: name the generic version, borrow a real-world material, commit to three departures (one structural), write the copy first. Expressive work adds a concept and one signature moment.
 2. **Tokens.** A closed set of spacing, type, color, radius, shadow and motion values.
@@ -28,7 +29,7 @@ First the skill picks a **mode**: Product UI (apps, dashboards, forms), Premium 
 
 Step 5 is the one that matters: models can't judge a UI from its source code.
 
-It also includes a catalog of "AI look" tells, including the newer, tasteful-looking ones (dark bento cards, one electric blue, Geist/Inter, eyebrow labels, launch-voice copy, motion on every element), an anti-template pass that runs before any code, an AI-look audit that runs on screenshots, nine visual directions, a reference library of award-winning and premium sites (Locomotive, Active Theory, Resn, Bruno Simon, Apple, Linear, Stripe, Raycast, Godly, Awwwards, Codrops, Minimal Gallery) with what to study in each, recipes for six motion patterns, a tech-stack guide, design tokens, component patterns, a mobile guide with SwiftUI, Jetpack Compose, React Native/Expo and Flutter recipes, a review checklist, and six complete example pages (including a native-feeling mobile app prototype).
+It also includes a catalog of "AI look" tells, including the newer, tasteful-looking ones (dark bento cards, one electric blue, Geist/Inter, eyebrow labels, launch-voice copy, motion on every element), an anti-template pass that runs before any code, an AI-look audit that runs on screenshots, nine visual directions, a reference library of award-winning and premium sites (Locomotive, Active Theory, Resn, Bruno Simon, Apple, Linear, Stripe, Raycast, Godly, Awwwards, Codrops, Minimal Gallery) with what to study in each, recipes for six motion patterns, a tech-stack guide, design tokens, component patterns, a mobile guide with SwiftUI, Jetpack Compose, React Native/Expo and Flutter recipes, an expressive-mobile guide (14 native-only signature moments, matched spring values across frameworks, Metal/AGSL/Skia/Flutter shaders, Core Haptics and vibration choreography, 120Hz performance, the "crazy" mobile template), a review checklist, and seven complete example pages (including a native-feeling mobile app prototype and an expressive "crazy but native" one).
 
 ## Install
 

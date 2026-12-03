@@ -1,0 +1,1 @@
+Make me a prototype of the home screen of a vinyl record collection app for iPhone, as one HTML file I can open on my phone. I want the UI to be absolutely crazy — the kind of thing people screen-record and post — but it still has to feel like a real native app, not a website. Collectors browse their records, see what they played last, and add a new one.

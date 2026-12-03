@@ -1,0 +1,459 @@
+<!doctype html>
+<!--
+  frontend-design-excellence example: expressive, "crazy but native" mobile UI ("Encore", fictional).
+  Read with references/mobile-expressive.md. Phone frame on desktop; full screen on a real phone.
+
+  Brief
+  - Who & job: someone at the door of a gig, phone in hand, showing their ticket — and afterwards
+    keeping the night as a souvenir.
+  - Primary action: get in (show the ticket, tear the stub at the door).
+  - Template refused ("crazy" edition): neon gradient blobs behind glass cards, a QR code in a rounded
+    card, confetti on every tap, every card tilting the same way, a haptic on every touch.
+  - Material: printed gig tickets — thermal paper, a holographic foil security strip, perforations,
+    barcodes, a rubber "ADMITTED" stamp — against a velvet venue curtain.
+  - Physics personality: paper with some weight — playful springs (stiffness ~180, damping ~16),
+    rubber-band resistance before a rip, a pile of stubs that cards get tucked back under.
+  - Departures: (structure) the screen is the ticket and the pile of stubs, no list or cards grid;
+    (material) paper + foil + velvet instead of near-black + glass; (interaction) the foil reacts to
+    tilt or drag, the stub physically tears and flies into your pile.
+  - Signature gesture: tear the stub. Pull down: it resists and peels from the right, ticks as the
+    perforation gives, then rips and flies into the pile below, where it becomes tonight's souvenir.
+    The ticket gets stamped.
+  - Expression budget: one hero surface (the foil ticket), one transition (stub → pile), one earned
+    moment (the stamp). Everything else is calm. Load-time motion: none.
+  - Fallbacks: no gyro → drag the ticket; reduced motion → no tilt, no flight, cross-fades; every
+    gesture has a button (Tear stub, Next stub).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0f17">
+<title>Encore — expressive mobile example</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --velvet: oklch(0.25 0.075 15);
+    --velvet-deep: oklch(0.17 0.05 15);
+    --velvet-fold: oklch(0.3 0.085 15);
+    --cream: oklch(0.95 0.028 88);
+    --cream-2: oklch(0.91 0.035 85);
+    --ink: oklch(0.24 0.03 30);
+    --ink-2: oklch(0.42 0.03 30);
+    --ink-3: oklch(0.55 0.025 40);
+    --stamp: oklch(0.55 0.19 25);
+    --gold: oklch(0.84 0.09 85);
+    --on-velvet: oklch(0.93 0.025 80);
+    --on-velvet-2: oklch(0.78 0.04 40);
+    --hair: oklch(0.24 0.03 30 / 0.18);
+    --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+    --mono: "DM Mono", ui-monospace, monospace;
+    --sans: "Instrument Sans", system-ui, sans-serif;
+    --fx: 0; --fy: 0;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 16px/1.45 var(--sans); color: var(--on-velvet); background: oklch(0.14 0.02 20); }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+
+  /* Stage */
+  .stage { min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 72px; max-width: 1120px; margin: 0 auto; padding: 48px 32px; }
+  .notes { max-width: 42ch; color: oklch(0.82 0.02 60); }
+  .notes h1 { font: 800 56px/0.9 var(--display); text-transform: uppercase; margin: 0 0 18px; color: var(--on-velvet); letter-spacing: .01em; }
+  .notes p { margin: 0 0 12px; }
+  .notes ol { padding-left: 20px; margin: 18px 0 0; }
+  .notes li { margin-bottom: 8px; }
+  .notes b { color: var(--on-velvet); font-weight: 600; }
+  .device { width: 393px; height: 852px; border-radius: 56px; padding: 12px; background: oklch(0.1 0.01 20); box-shadow: 0 0 0 2px oklch(0.28 0.02 20), 0 40px 90px -30px oklch(0 0 0 / 0.8); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; isolation: isolate; --safe-top: 54px; --safe-bottom: 24px;
+    background:
+      radial-gradient(120% 55% at 50% -8%, oklch(0.48 0.1 40 / .55), transparent 60%),
+      repeating-linear-gradient(90deg, transparent 0 22px, oklch(0 0 0 / .16) 30px, transparent 40px, oklch(1 0 0 / .025) 48px, transparent 56px),
+      linear-gradient(var(--velvet), var(--velvet-deep));
+  }
+  .island { position: absolute; top: 11px; left: 50%; translate: -50% 0; width: 124px; height: 36px; border-radius: 20px; background: #000; z-index: 60; }
+  .statusbar { position: absolute; inset: 0 0 auto; height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 6px 34px 0; font: 600 16px var(--sans); z-index: 50; pointer-events: none; }
+  @media (max-width: 520px) {
+    body { background: var(--velvet-deep); }
+    .stage { display: block; padding: 0; }
+    .notes, .island, .statusbar { display: none; }
+    .device { width: 100%; height: 100dvh; border-radius: 0; padding: 0; background: none; box-shadow: none; }
+    .screen { border-radius: 0; --safe-top: max(env(safe-area-inset-top), 16px); --safe-bottom: max(env(safe-area-inset-bottom), 12px); }
+  }
+  @media (max-width: 900px) and (min-width: 521px) { .stage { grid-template-columns: 1fr; justify-items: center; } .notes { order: 2; } }
+
+  .view { position: absolute; inset: 0; padding: var(--safe-top) 20px var(--safe-bottom); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .view::-webkit-scrollbar { display: none; }
+
+  /* Header */
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 48px; }
+  .brand { font: 800 26px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; color: var(--gold); }
+  .bar .right { display: flex; align-items: center; gap: 4px; font: 500 13px var(--mono); color: var(--on-velvet-2); }
+  .iconbtn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; margin-right: -10px; color: var(--on-velvet); }
+  .iconbtn[aria-pressed="true"] { color: var(--gold); }
+  .iconbtn:active { background: oklch(1 0 0 / .08); }
+  .iconbtn[hidden] { display: none; }
+  svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .tonight { margin: 6px 0 14px; font: 500 15px var(--sans); color: var(--on-velvet-2); }
+  .tonight b { color: var(--on-velvet); font-weight: 600; }
+
+  /* The ticket */
+  .ticket { position: relative; transform-style: preserve-3d; will-change: transform; filter: drop-shadow(0 18px 22px oklch(0 0 0 / .45)); }
+  .t-main, .stub { position: relative; background: var(--cream); color: var(--ink); overflow: hidden;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .t-main { border-radius: 14px 14px 4px 4px; padding: 0 0 18px; touch-action: none; cursor: grab;
+    -webkit-mask: radial-gradient(circle 11px at 0 100%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 100%, #0000 98%, #000) right / 51% 100% no-repeat;
+            mask: radial-gradient(circle 11px at 0 100%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 100%, #0000 98%, #000) right / 51% 100% no-repeat; }
+  .t-main.grabbing { cursor: grabbing; }
+  /* Holographic foil strip: moves with tilt / drag */
+  .foil { position: relative; height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: oklch(0.3 0.03 280);
+    background: linear-gradient(100deg, oklch(0.86 0.02 260), oklch(0.93 0.01 90) 45%, oklch(0.82 0.03 300)); overflow: hidden; }
+  .foil::before { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: hard-light; opacity: .8;
+    background: repeating-linear-gradient(115deg, oklch(0.82 0.14 20) 0 5%, oklch(0.88 0.14 95) 10%, oklch(0.84 0.13 160) 15%, oklch(0.8 0.13 240) 20%, oklch(0.83 0.14 320) 25%, oklch(0.82 0.14 20) 30%);
+    background-size: 340% 340%;
+    background-position: calc(50% + var(--fx) * 60%) calc(50% + var(--fy) * 60%); }
+  .foil::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, oklch(1 0 0 / .22) 0 1px, transparent 1px 3px),
+                linear-gradient(115deg, transparent calc(35% + var(--fx) * 40%), oklch(1 0 0 / .8) calc(45% + var(--fx) * 40%), transparent calc(55% + var(--fx) * 40%)); mix-blend-mode: soft-light; }
+  .foil span { position: relative; z-index: 1; }
+  .sheen { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; z-index: 2;
+    background: radial-gradient(70% 60% at calc(50% + var(--fx) * 70%) calc(30% + var(--fy) * 70%), oklch(1 0 0 / .55), transparent 70%); }
+  .act { padding: 18px 18px 0; }
+  .act h2 { margin: 0; font: 800 58px/0.86 var(--display); text-transform: uppercase; letter-spacing: .005em; }
+  .act p { margin: 8px 0 0; font: 500 15px var(--sans); color: var(--ink-2); }
+  .facts { display: grid; grid-template-columns: 1.5fr .8fr 1fr; gap: 12px 14px; margin: 14px 18px 0; padding-top: 12px; border-top: 1px solid var(--hair); }
+  .facts dt { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .facts dd { margin: 2px 0 0; font: 600 16px/1.25 var(--sans); }
+  .facts dd.num { font: 800 24px/1 var(--display); letter-spacing: .02em; }
+  .code { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin: 14px 18px 0; }
+  .code svg { height: 36px; width: 210px; display: block; }
+  .code span { font: 500 11px var(--mono); color: var(--ink-3); text-align: right; line-height: 1.4; }
+
+  .stamp { position: absolute; right: 14px; top: 112px; z-index: 3; padding: 6px 12px 5px; border: 3px solid var(--stamp); border-radius: 8px; color: var(--stamp); font: 800 26px/0.95 var(--display); text-transform: uppercase; letter-spacing: .04em; text-align: center; rotate: -11deg; mix-blend-mode: multiply; opacity: .88;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.55' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 2.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.55' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 2.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .stamp small { display: block; font: 500 12px var(--mono); letter-spacing: .06em; }
+  .stamp[hidden] { display: none; }
+  .stamp.in { animation: stamp .42s cubic-bezier(.2, 1.4, .4, 1) both; }
+  @keyframes stamp { 0% { scale: 1.9; opacity: 0; } 55% { scale: .94; opacity: .95; } 100% { scale: 1; opacity: .88; } }
+
+  /* Perforated stub */
+  .slot { position: relative; height: 104px; margin-top: 0; }
+  .slot::before { content: ""; position: absolute; left: 14px; right: 14px; top: 0; border-top: 2px dashed oklch(0.95 0.028 88 / .0); z-index: 0; }
+  .stub { position: absolute; inset: 0; border-radius: 4px 4px 14px 14px; transform-origin: 0 0; touch-action: none; cursor: grab; will-change: transform; display: grid; grid-template-columns: 12px 1fr auto; align-items: stretch;
+    -webkit-mask: radial-gradient(circle 11px at 0 0, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 0, #0000 98%, #000) right / 51% 100% no-repeat;
+            mask: radial-gradient(circle 11px at 0 0, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 0, #0000 98%, #000) right / 51% 100% no-repeat; }
+  .stub .perf { position: absolute; left: 14px; right: 14px; top: 0; border-top: 2px dashed oklch(0.24 0.03 30 / .35); }
+  .stub .edge { background: repeating-linear-gradient(180deg, oklch(0.82 0.14 20), oklch(0.88 0.14 95) 20%, oklch(0.84 0.13 160) 40%, oklch(0.8 0.13 240) 60%, oklch(0.83 0.14 320) 80%, oklch(0.82 0.14 20) 100%); background-size: 100% 300%; background-position: 0 calc(50% + var(--fx) * 80%); opacity: .8; }
+  .stub .body { padding: 14px 12px 12px 14px; min-width: 0; }
+  .stub .k { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .stub .who { font: 800 26px/1 var(--display); text-transform: uppercase; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stub .where { font: 400 12px var(--mono); color: var(--ink-2); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stub .when { padding: 14px 16px 12px 8px; text-align: right; display: flex; flex-direction: column; justify-content: space-between; }
+  .stub .when b { font: 800 30px/0.9 var(--display); text-transform: uppercase; display: block; }
+  .stub .when small { font: 400 11px var(--mono); color: var(--ink-3); }
+  .tearbtn { position: absolute; right: 8px; bottom: 6px; min-height: 44px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; font: 600 13px var(--sans); color: var(--stamp); border-radius: 10px; }
+  .tearbtn svg { width: 16px; height: 16px; }
+  .tearbtn:active { background: oklch(0.55 0.19 25 / .1); }
+  .slot .stub .when { padding-bottom: 46px; }
+  .ghost { position: absolute; inset: 6px 0 0; border: 1.5px dashed oklch(0.93 0.025 80 / .35); border-radius: 4px 4px 14px 14px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 16px; font: 500 14px var(--sans); color: var(--on-velvet-2); opacity: 0; pointer-events: none; transition: opacity .3s .15s; }
+  .ghost button { min-height: 44px; padding: 0 10px; font-weight: 600; color: var(--gold); border-radius: 10px; }
+  .torn .ghost { opacity: 1; pointer-events: auto; }
+  .torn .stub { visibility: hidden; }
+  .stub.back { animation: back .45s cubic-bezier(.2, 1.3, .4, 1) both; }
+  @keyframes back { from { opacity: 0; transform: translateY(40px) rotate(6deg); } }
+
+  /* The pile of stubs */
+  .pile-h { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 6px; }
+  .pile-h h3 { margin: 0; font: 600 17px var(--sans); }
+  .pile-h h3 span { font: 400 13px var(--mono); color: var(--on-velvet-2); margin-left: 6px; }
+  .pile { position: relative; height: 134px; touch-action: pan-y; }
+  .pile .pos { position: absolute; inset: 0 0 auto; height: 104px; transform-origin: 50% 0; transition: transform .5s cubic-bezier(.3, 1.35, .5, 1), opacity .3s;
+    transform: translateY(calc(var(--i) * 10px)) scale(calc(1 - var(--i) * .045)) rotate(var(--r, 0deg)); }
+  .pile .pos[data-i="0"] { --r: 0deg; } .pile .pos[data-i="1"] { --r: -1.8deg; } .pile .pos[data-i="2"] { --r: 1.4deg; } .pile .pos[data-i="3"] { --r: -.9deg; }
+  .pile .pos.far { opacity: 0; }
+  .pile .pos.pending { visibility: hidden; }
+  .pile .stub { position: absolute; inset: 0; cursor: default; box-shadow: 0 10px 18px -8px oklch(0 0 0 / .55); transform-origin: 50% 160%; }
+  .pile .pos[data-i="0"] .stub { cursor: grab; }
+  .pile .stub .perf { display: none; }
+  .pile .stub::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: radial-gradient(circle 1.6px at 4px 0, var(--velvet-deep) 98%, transparent) 0 0 / 8px 3px repeat-x; opacity: .5; }
+  .pink { --paper: oklch(0.88 0.06 10); } .mint { --paper: oklch(0.9 0.055 165); } .butter { --paper: oklch(0.93 0.07 95); } .sky { --paper: oklch(0.88 0.05 235); } .lilac { --paper: oklch(0.87 0.05 305); }
+  .pile .stub[class*=" "] { background-color: var(--paper, var(--cream)); }
+  .flyer { position: absolute; z-index: 40; height: 104px; pointer-events: none; transform-origin: 0 0; filter: drop-shadow(0 16px 18px oklch(0 0 0 / .5)); }
+  .flyer .stub { position: absolute; inset: 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pile .pos { transition: opacity .2s; }
+    .stamp.in, .stub.back { animation: fade .2s both; }
+    @keyframes fade { from { opacity: 0; } }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-tilt" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5" transform="rotate(-14 12 12)"/><path d="M3 9a9 9 0 0 1 2.6-4.4M21 15a9 9 0 0 1-2.6 4.4"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<main class="stage">
+  <section class="notes">
+    <h1>Encore</h1>
+    <p>An expressive mobile prototype from <b>references/mobile-expressive.md</b>. The crazy parts are caused by your hands, have weight, and can be caught mid-flight.</p>
+    <ol>
+      <li><b>Drag the ticket</b> (or tap the tilt button on a phone): the foil strip and sheen catch the light and the paper turns in 3D, then springs back.</li>
+      <li><b>Pull the stub down.</b> It stays hinged on the left, peels from the right, ticks at the perforation, then rips and flies into your pile. The ticket gets stamped.</li>
+      <li><b>Flick the top stub</b> sideways. It leaves at the speed you threw it and gets tucked back under the pile.</li>
+    </ol>
+    <p>With reduced motion on, tilt and flight are off and changes cross-fade. Every gesture also has a button.</p>
+  </section>
+
+  <div class="device">
+    <div class="screen" id="screen">
+      <div class="island" aria-hidden="true"></div>
+      <div class="statusbar" aria-hidden="true"><span>18:46</span><span>●●● 82%</span></div>
+
+      <div class="view" id="view">
+        <header class="bar">
+          <div class="brand">Encore</div>
+          <div class="right"><span>Thu 3 Dec</span>
+            <button class="iconbtn" id="tiltBtn" aria-pressed="false" aria-label="Tilt to catch the foil" hidden><svg class="i"><use href="#i-tilt"/></svg></button>
+          </div>
+        </header>
+        <p class="tonight">Tonight · doors open <b>in 14 minutes</b></p>
+
+        <article class="ticket" id="ticket" aria-label="Ticket: Marrow &amp; Kite, The Lantern Hall, Leeds, Thursday 3 December, doors 19:00">
+          <div class="t-main" id="tmain">
+            <div class="foil"><span>Admit one</span><span>Standing · No. 0418</span></div>
+            <div class="sheen"></div>
+            <div class="act">
+              <h2>Marrow<br>&amp; Kite</h2>
+              <p>with Fen Lights · The Long Weather tour</p>
+            </div>
+            <dl class="facts">
+              <div><dt>Venue</dt><dd>The Lantern Hall, Leeds</dd></div>
+              <div><dt>Doors</dt><dd class="num">19:00</dd></div>
+              <div><dt>Entry</dt><dd>Gate B</dd></div>
+            </dl>
+            <div class="code"><svg id="barcode" viewBox="0 0 210 40" preserveAspectRatio="none" aria-hidden="true"></svg><span>0418·LH<br>26·12·03</span></div>
+            <div class="stamp" id="stamp" hidden>Admitted<small id="stampTime">19:00</small></div>
+          </div>
+          <div class="slot" id="slot">
+            <div class="ghost" id="ghost"><span>Stub kept in your pile</span><button id="undo">Undo</button></div>
+            <div class="stub" id="stub">
+              <i class="perf"></i><i class="edge"></i>
+              <div class="body"><div class="k">Stub · keep it</div><div class="who">Marrow &amp; Kite</div><div class="where">The Lantern Hall, Leeds</div></div>
+              <div class="when"><b>03 Dec</b><small>2026</small></div>
+              <button class="tearbtn" id="tearBtn"><svg class="i"><use href="#i-down"/></svg>Pull to tear</button>
+            </div>
+          </div>
+        </article>
+
+        <div class="pile-h">
+          <h3>Your stubs <span id="count"></span></h3>
+          <button class="iconbtn" id="nextBtn" aria-label="Next stub"><svg class="i"><use href="#i-next"/></svg></button>
+        </div>
+        <div class="pile" id="pile" aria-roledescription="pile of ticket stubs"></div>
+        <p class="sr" aria-live="polite" id="live"></p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const screen = $('#screen'), ticket = $('#ticket'), tmain = $('#tmain'), stub = $('#stub'), slot = $('#slot');
+  const pileEl = $('#pile'), live = $('#live');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const capture = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch (_) {} };
+
+  /* ---------- haptics: meaningful, rate-limited, Android only on the web ---------- */
+  let lastBuzz = 0;
+  const buzz = p => { const t = performance.now(); if (t - lastBuzz < 60) return; lastBuzz = t; try { if (navigator.vibrate && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(p); } catch (e) {} };
+
+  /* ---------- tiny spring engine (one rAF loop, runs only while something moves) ---------- */
+  const S = (k = 180, c = 16, x = 0) => ({ x, v: 0, t: x, k, c });
+  const step = (s, dt) => { const n = 4, h = dt / n; for (let i = 0; i < n; i++) { s.v += (-s.k * (s.x - s.t) - s.c * s.v) * h; s.x += s.v * h; } };
+  const rest = (s, eps = 0.002) => Math.abs(s.x - s.t) < eps && Math.abs(s.v) < eps * 10;
+  const jobs = new Set(); let raf = 0, last = 0;
+  const tick = now => { const dt = Math.min(0.034, (now - last) / 1000); last = now;
+    for (const j of [...jobs]) if (j(dt) === false) jobs.delete(j);
+    raf = jobs.size ? requestAnimationFrame(tick) : 0; };
+  const run = j => { jobs.add(j); if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+
+  /* velocity from the last ~90ms of pointer samples */
+  const tracker = () => { let pts = [];
+    return { add(e) { const t = performance.now(); pts.push({ x: e.clientX, y: e.clientY, t }); pts = pts.filter(p => t - p.t < 90); },
+             vel() { if (pts.length < 2) return { x: 0, y: 0 }; const a = pts[0], b = pts[pts.length - 1], dt = Math.max(16, b.t - a.t) / 1000; return { x: (b.x - a.x) / dt, y: (b.y - a.y) / dt }; },
+             reset() { pts = []; } }; };
+
+  /* ---------- barcode ---------- */
+  (() => { let x = 0, seed = 418, out = ''; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    while (x < 206) { const w = 1 + Math.floor(rnd() * 3.2); if (rnd() > 0.38) out += `<rect x="${x}" y="0" width="${w}" height="40"/>`; x += w + 1; }
+    $('#barcode').innerHTML = `<g fill="currentColor">${out}</g>`; })();
+
+  /* ---------- 1. foil ticket: tilt or drag ---------- */
+  const TX = S(170, 15), TY = S(170, 15);
+  let sensor = null, base = null;
+  const paintTilt = () => {
+    screen.style.setProperty('--fx', TX.x.toFixed(3)); screen.style.setProperty('--fy', TY.x.toFixed(3));
+    ticket.style.transform = `perspective(900px) rotateY(${(TX.x * 9).toFixed(2)}deg) rotateX(${(-TY.x * 9).toFixed(2)}deg)`;
+  };
+  let tiltJob = false;
+  const settleTilt = () => { if (tiltJob) return; tiltJob = true;
+    run(dt => { step(TX, dt); step(TY, dt); paintTilt(); if (rest(TX) && rest(TY) && !sensor) { tiltJob = false; return false; } }); };
+
+  let tdrag = null; const tv = tracker();
+  tmain.addEventListener('pointerdown', e => {
+    if (reduce.matches || e.button > 0) return;
+    capture(tmain, e); tmain.classList.add('grabbing'); tv.reset(); tv.add(e);
+    tdrag = { x: e.clientX, y: e.clientY, bx: TX.x, by: TY.x };
+  });
+  tmain.addEventListener('pointermove', e => { if (!tdrag) return; tv.add(e);
+    TX.x = TX.t = clamp(tdrag.bx + (e.clientX - tdrag.x) / 140, -1.2, 1.2); TY.x = TY.t = clamp(tdrag.by + (e.clientY - tdrag.y) / 140, -1.2, 1.2);
+    TX.v = TY.v = 0; paintTilt(); });
+  const endTilt = () => { if (!tdrag) return; const v = tv.vel(); tdrag = null; tmain.classList.remove('grabbing');
+    TX.t = sensor ? sensor.x : 0; TY.t = sensor ? sensor.y : 0; TX.v = v.x / 140; TY.v = v.y / 140; settleTilt(); };
+  tmain.addEventListener('pointerup', endTilt); tmain.addEventListener('pointercancel', endTilt);
+
+  // Device tilt: only on touch devices with a gyro, only after a tap (iOS asks permission), never on load.
+  const tiltBtn = $('#tiltBtn');
+  if ('DeviceOrientationEvent' in window && matchMedia('(pointer: coarse)').matches && !reduce.matches) tiltBtn.hidden = false;
+  const onOrient = e => { if (e.gamma == null) return;
+    if (!base) base = { g: e.gamma, b: e.beta };
+    sensor.x += (clamp((e.gamma - base.g) / 22, -1, 1) - sensor.x) * 0.25;
+    sensor.y += (clamp((e.beta - base.b) / 22, -1, 1) - sensor.y) * 0.25;
+    if (!tdrag) { TX.t = sensor.x; TY.t = sensor.y; } settleTilt(); };
+  tiltBtn.addEventListener('click', async () => {
+    if (sensor) { removeEventListener('deviceorientation', onOrient); sensor = null; base = null; TX.t = TY.t = 0; settleTilt(); tiltBtn.setAttribute('aria-pressed', 'false'); return; }
+    try { if (typeof DeviceOrientationEvent.requestPermission === 'function' && await DeviceOrientationEvent.requestPermission() !== 'granted') return; } catch (e) { return; }
+    sensor = { x: 0, y: 0 }; addEventListener('deviceorientation', onOrient); tiltBtn.setAttribute('aria-pressed', 'true'); buzz(8);
+  });
+
+  /* ---------- 3. the pile of stubs ---------- */
+  const stubs = [
+    { id: 'a', who: 'Fen Lights', where: 'Glasshouse Rooms, Bristol', d: '14 Nov', y: '2026', no: '0211', c: 'pink' },
+    { id: 'b', who: 'Halcyon Static', where: 'Old Mill Ballroom, Glasgow', d: '02 Aug', y: '2026', no: '1187', c: 'mint' },
+    { id: 'c', who: 'Sundown Brass', where: 'St Agnes Crypt, York', d: '21 Jun', y: '2026', no: '0064', c: 'butter' },
+    { id: 'd', who: 'The Quiet Arcade', where: 'Harbour Shed No. 4, Hull', d: '08 Mar', y: '2026', no: '0930', c: 'sky' },
+    { id: 'e', who: 'Marrow & Kite', where: 'The Lantern Hall, Leeds', d: '30 Nov', y: '2025', no: '0377', c: 'lilac' },
+  ];
+  const tonight = { id: 'tonight', who: 'Marrow & Kite', where: 'The Lantern Hall, Leeds', d: '03 Dec', y: '2026', no: '0418', c: '' };
+  const esc = s => s.replace(/&/g, '&amp;');
+  const stubHTML = s => `<div class="stub ${s.c}"><i class="perf"></i><i class="edge"></i><div class="body"><div class="k">Stub · No. ${s.no}</div><div class="who">${esc(s.who)}</div><div class="where">${esc(s.where)}</div></div><div class="when"><b>${s.d}</b><small>${s.y}</small></div></div>`;
+  const nodes = new Map();
+  const renderPile = () => {
+    stubs.forEach((s, i) => {
+      let n = nodes.get(s.id);
+      if (!n) { n = document.createElement('div'); n.className = 'pos'; n.innerHTML = stubHTML(s); pileEl.appendChild(n); nodes.set(s.id, n); n.dx = S(170, 19); }
+      n.dataset.i = Math.min(i, 3); n.style.setProperty('--i', Math.min(i, 3)); n.style.zIndex = 100 - i;
+      n.classList.toggle('far', i > 3); n.classList.toggle('pending', !!s.pending);
+      n.setAttribute('aria-hidden', i ? 'true' : 'false');
+    });
+    for (const [id, n] of nodes) if (!stubs.find(s => s.id === id)) { n.remove(); nodes.delete(id); }
+    const top = stubs[0];
+    $('#count').textContent = `${stubs.length} kept`;
+    live.textContent = top && !top.pending ? `Top stub: ${top.who}, ${top.where}, ${top.d} ${top.y}` : '';
+  };
+  renderPile();
+
+  const paintCard = n => { const x = n.dx.x; n.firstChild.style.transform = x ? `translateX(${x.toFixed(1)}px) rotate(${(x * 0.06).toFixed(2)}deg)` : ''; };
+  let pdrag = null; const pv = tracker();
+  pileEl.addEventListener('pointerdown', e => {
+    const n = nodes.get(stubs[0]?.id); if (!n || !n.contains(e.target) || stubs[0].pending || e.button > 0) return;
+    pdrag = { n, x0: e.clientX - n.dx.x, id: e.pointerId }; pv.reset(); pv.add(e); n.dx.v = 0; jobs.delete(n.job);
+    capture(pileEl, e); buzz(5);
+  });
+  pileEl.addEventListener('pointermove', e => { if (!pdrag) return; pv.add(e); pdrag.n.dx.x = pdrag.n.dx.t = e.clientX - pdrag.x0; paintCard(pdrag.n); });
+  const endPile = () => { if (!pdrag) return; const { n } = pdrag; pdrag = null; const v = pv.vel().x, w = pileEl.clientWidth;
+    if (Math.abs(v) > 700 || Math.abs(n.dx.x) > w * 0.38) toss(n, Math.sign(v || n.dx.x), v);
+    else { n.dx.t = 0; n.dx.v = v; settleCard(n); } };
+  pileEl.addEventListener('pointerup', endPile); pileEl.addEventListener('pointercancel', endPile);
+
+  const settleCard = n => { jobs.delete(n.job); n.job = dt => { step(n.dx, dt); paintCard(n); if (rest(n.dx, 0.3)) { n.dx.x = 0; paintCard(n); return false; } }; run(n.job); };
+  const toss = (n, dir, v) => {
+    const w = pileEl.clientWidth;
+    const done = () => { stubs.push(stubs.shift()); renderPile(); buzz(8); };
+    if (reduce.matches) { n.style.opacity = 0; setTimeout(() => { done(); n.style.opacity = ''; }, 160); return; }
+    let speed = dir * Math.max(1800, Math.abs(v));
+    jobs.delete(n.job);
+    n.job = dt => { n.dx.x += speed * dt; paintCard(n);
+      if (Math.abs(n.dx.x) > w * 1.15) { done(); n.dx.t = 0; n.dx.v = speed * 0.25; settleCard(n); return false; } };
+    run(n.job);
+  };
+  $('#nextBtn').addEventListener('click', () => { const n = nodes.get(stubs[0]?.id); if (n && !stubs[0].pending) toss(n, 1, 2200); });
+
+  /* ---------- 2. signature: tear the stub ---------- */
+  const LIMIT = 130;                                   // raw pull distance that rips the perforation
+  const rubber = d => (d * 0.55 * 260) / (260 + d * 0.55);
+  let tear = null, torn = false; const sv = tracker();
+  const paintStub = shown => { stub.style.transform = shown ? `translateY(${(shown * 0.1).toFixed(1)}px) rotate(${(shown * 0.21).toFixed(2)}deg)` : ''; };
+  stub.addEventListener('pointerdown', e => {
+    if (torn || e.button > 0 || e.target.closest('.tearbtn')) return;
+    e.stopPropagation(); capture(stub, e); sv.reset(); sv.add(e);
+    tear = { y0: e.clientY, shown: 0, ticks: 0 }; TX.t = TY.t = 0; settleTilt(); buzz(5);
+  });
+  stub.addEventListener('pointermove', e => { if (!tear) return; sv.add(e);
+    const d = Math.max(0, e.clientY - tear.y0); tear.shown = rubber(d); paintStub(tear.shown);
+    const t = Math.floor((d / LIMIT) * 5); if (t > tear.ticks) { tear.ticks = t; buzz(4); }
+    if (d >= LIMIT) { const v = sv.vel(); const s = tear.shown; tear = null; rip(s, v); } });
+  const endTear = () => { if (!tear) return; const s = S(320, 15, tear.shown); s.t = 0; tear = null;
+    if (reduce.matches) { paintStub(0); return; }
+    run(dt => { step(s, dt); paintStub(Math.max(-4, s.x)); if (rest(s, 0.2)) { paintStub(0); return false; } }); };
+  stub.addEventListener('pointerup', endTear); stub.addEventListener('pointercancel', endTear);
+
+  function rip(shown, v) {
+    torn = true;
+    const sr = screen.getBoundingClientRect(), from = slot.getBoundingClientRect();
+    stubs.unshift({ ...tonight, pending: true }); renderPile();          // the pile makes room for it
+    const fly = document.createElement('div'); fly.className = 'flyer'; fly.innerHTML = stubHTML(tonight);
+    fly.style.left = (from.left - sr.left) + 'px'; fly.style.top = (from.top - sr.top) + 'px'; fly.style.width = from.width + 'px';
+    fly.style.transform = `translate(0px, ${(shown * 0.1).toFixed(1)}px) rotate(${(shown * 0.21).toFixed(2)}deg)`;
+    slot.classList.add('torn'); paintStub(0);
+    stampIt(); buzz([12, 30, 18]);
+    const land = () => { fly.remove(); delete stubs[0].pending; renderPile(); buzz(10); };
+    if (reduce.matches) { land(); return; }
+    screen.appendChild(fly);
+    requestAnimationFrame(() => {
+      const to = pileEl.getBoundingClientRect();
+      const X = S(150, 17, 0), Y = S(150, 17, shown * 0.1), R = S(150, 15, shown * 0.21);
+      X.t = to.left - from.left; Y.t = to.top - from.top; R.t = 0;
+      X.v = v.x * 0.8; Y.v = Math.min(v.y, 2600) * 0.8; R.v = v.x * 0.08 + 60;
+      let tt = 0;
+      run(dt => { tt += dt; step(X, dt); step(Y, dt); step(R, dt);
+        fly.style.transform = `translate(${X.x.toFixed(1)}px, ${Y.x.toFixed(1)}px) rotate(${R.x.toFixed(2)}deg)`;
+        if ((rest(X, 0.6) && rest(Y, 0.6)) || tt > 1.4) { land(); return false; } });
+    });
+  }
+  function stampIt() {
+    const st = $('#stamp'), now = new Date();
+    $('#stampTime').textContent = now.toTimeString().slice(0, 5);
+    st.hidden = false; st.classList.remove('in'); void st.offsetWidth; st.classList.add('in');
+    ticket.setAttribute('aria-label', ticket.getAttribute('aria-label').replace(/, admitted.*$/, '') + ', admitted');
+  }
+  // Button path for the same gesture (keyboard, screen readers, anyone who doesn't discover the pull)
+  $('#tearBtn').addEventListener('click', () => {
+    if (torn) return;
+    if (reduce.matches) { rip(0, { x: 0, y: 0 }); return; }
+    let t = 0; run(dt => { t += dt; const p = Math.min(1, t / 0.28); const s = rubber(LIMIT * p * p); paintStub(s);
+      if (p >= 1) { rip(s, { x: 260, y: 1400 }); return false; } });
+  });
+  $('#undo').addEventListener('click', () => {
+    if (!torn) return; torn = false;
+    const i = stubs.findIndex(s => s.id === 'tonight'); if (i >= 0) stubs.splice(i, 1); renderPile();
+    slot.classList.remove('torn'); $('#stamp').hidden = true;
+    stub.classList.remove('back'); void stub.offsetWidth; stub.classList.add('back'); buzz(6);
+    ticket.setAttribute('aria-label', ticket.getAttribute('aria-label').replace(/, admitted$/, ''));
+    $('#tearBtn').focus();
+  });
+})();
+</script>
+</body>
+</html>
