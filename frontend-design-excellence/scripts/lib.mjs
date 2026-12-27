@@ -93,9 +93,9 @@ export const sizeList = (arg, fallback = 'quick') => (SIZES[arg || fallback] || 
 
 // GPU flags matter: without them headless Chromium renders WebGL in software and timings mean nothing.
 export async function launch(pw, name = 'chromium', { webgl = true } = {}) {
-  const args = name !== 'chromium' ? [] : webgl
+  const args = name !== 'chromium' ? [] : ['--mute-audio', ...(webgl
     ? [...(process.platform === 'darwin' ? ['--use-angle=metal'] : []), '--enable-gpu', '--ignore-gpu-blocklist']
-    : ['--disable-gpu', '--disable-3d-apis'];
+    : ['--disable-gpu', '--disable-3d-apis'])];   // muted: tests must never play through someone's speakers
   return pw[name].launch({ args });
 }
 
