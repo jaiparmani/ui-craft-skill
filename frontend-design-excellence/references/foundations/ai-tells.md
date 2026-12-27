@@ -10,7 +10,8 @@ Read this before designing (Step 1) and again during critique (Step 5).
 3. Why it happens
 4. The anti-template pass (do this before any code)
 5. Case study: a finance dashboard that passed every checklist and still looked generated
-6. The AI-look audit (run on screenshots)
+6. The originality review (run on screenshots)
+7. Fixing a generic result
 
 ---
 
@@ -28,6 +29,10 @@ If a screenshot can be described as "dark, clean, modern, minimal, sleek", it is
 
 Every item is individually defensible. Together they are the template. Users and designers now read it as "generated" in under a second.
 
+**The third generation is the escape route everyone takes.** Told to avoid the dark look, models flip to its mirror: cream or "paper" background, a high-contrast or old-style serif with one italic word, a terracotta, rust or forest accent, hairline rules, mono captions, numbered sections (01, 02), grain. It is as recognisable as the first two. Warm paper is right when the subject *is* paper. The same goes for "brutalist" (thick black borders, hard offset shadow, acid yellow) and "retro terminal" (green mono on black) when nothing in the subject asks for them.
+
+A tell is about **habit, not the ingredient**. Dark, glass, bento, purple, serif italics and centred heroes are all fine when you can say why this product needs them and they are done well. If the user asks for one by name, build the best version of it.
+
 ## 2. The tell catalog
 
 Count how many you are about to use. More than three in one screen = you are shipping the template.
@@ -40,6 +45,11 @@ Count how many you are about to use. More than three in one screen = you are shi
 | Sidebar rail + pill-highlighted nav + big pill CTA at the top | Top bar, tabs, a command field, or nav that is part of the content (e.g. the month names *are* the navigation) |
 | Every section the same width with the same padding | Vary measure and density: a full-bleed band, a narrow column, a dense table, a breathing pause |
 | Symmetric two-column splits | Asymmetric grids (8/4, 7/5), content hanging off a strong left edge, margin notes |
+| Centred hero: badge pill, two-line headline, grey subtitle, two buttons, screenshot below | Put the product, or the thing it changes, in the first viewport and let people use it |
+| The same section repeated: label, heading, paragraph, three columns | Let each section take the shape of its content: a table, one image, a sentence, a working control |
+| Bento because it looks modern | Bento only when the items really are unequal and unrelated; the largest cell must deserve it |
+| Whitespace as a substitute for content: 200px gaps around small text | Space in proportion to importance; a full, well-set screen often looks richer |
+| A phone layout that is the desktop stacked in one column | Reorder for the thumb and the task; cut, merge, change the control |
 
 ### Typography
 | Tell | Instead |
@@ -57,7 +67,9 @@ Count how many you are about to use. More than three in one screen = you are shi
 | #0a0a0a-ish background + one #0A84FF/#7C5CFF accent | Derive the palette from the subject's physical world (paper, ink, stamps, fabric, signage, a specific photograph). A warm or mid-value background is fine; dark mode is not automatically premium |
 | Subtle radial "spotlight" glow following the cursor; gradient borders | Texture with meaning (paper grain, print registration, ruled lines) or nothing |
 | Category colors as small dots before every label | Color the thing itself (the bar, the row, the stamp), or use position and text instead of color |
-| Translucent glass panels with blur | Opaque surfaces; layering through position, rules and weight |
+| Translucent white panels with blur, everywhere | Opaque surfaces by default. When glass is the idea, make it real: something worth refracting behind it, an edge, thickness, a light direction (`references/materials/glass.md`) |
+| Blurred colour blobs behind the content | A light source with a position, a real image, or nothing |
+| Cream paper + serif + terracotta when the product is not print | Take the palette from the subject's own objects; sample a real one |
 
 ### Components
 | Tell | Instead |
@@ -66,6 +78,10 @@ Count how many you are about to use. More than three in one screen = you are shi
 | Horizontal progress bars with "39% · 10 items" under each | A single stacked bar, a ranked table with inline bars in the number column, or a sentence |
 | Calendar heatmap of blue squares | Only if the calendar is the interaction; otherwise a strip, a timeline, or annotations on the main chart |
 | Floating action button + bottom tab bar + pill sheet on mobile | Fine for real native-feeling apps, but question each one; a single inline input can beat a FAB + sheet |
+| Pills and badges on everything ("New", "Beta", "AI-powered") | At most one, when it changes what the reader does |
+| Controls that do nothing: dead nav links, a search box without search, a filter that does not filter | Wire it or remove it |
+| Invented testimonials, ratings, client logos, "10,000+ teams" | Leave the space out, or mark it clearly as sample content |
+| Rows of icon + two-word title + grey sentence | Show the feature working once, properly |
 | Empty states with an illustration-free centered headline and button | Show what the screen will look like with one entry; let the user act in place |
 
 ### Copy (the strongest tell of all)
@@ -119,15 +135,37 @@ A redesign of a personal finance app's dashboard, built with this skill's earlie
 
 What the anti-template pass would have produced instead (one possible direction): a **passbook**. Warm paper background, ink-blue and stamp-red, a typewriter-ish mono for amounts in ruled columns, entries grouped by day like ledger lines with a running balance in the right margin, the month total written as the closing line of the page, categories as rubber-stamp marks, and one signature interaction: adding an expense "stamps" a new line onto today's page. Same data, same tokens for spacing and timing, and impossible to mistake for a template.
 
-## 6. The AI-look audit (run on screenshots, during Step 5)
+## 6. The originality review (run on screenshots, during step 5)
 
-Score honestly. Fail = redesign the failing part, not polish it.
+Look at the first viewport for five seconds, then answer in writing. Be the harshest person in the room.
 
-- [ ] **Five-word test.** Describe the screenshot in five words. If they are from {dark, clean, modern, minimal, sleek, premium, elegant}, it fails.
-- [ ] **Logo-swap test.** Replace the product name with a competitor's. If nothing else would need to change, it fails.
-- [ ] **One-prompt test.** Could a single generic prompt ("modern dashboard for X") produce this? If yes, it fails.
-- [ ] **Tell count.** Count tells from section 2 visible on the first screen. More than three fails.
-- [ ] **Material test.** Can you name the real-world material or object the design borrows from? If the answer is "other apps", it fails.
-- [ ] **Copy test.** Read only the headings and labels aloud. Do they sound like a launch video? Fail.
-- [ ] **Motion test.** For each animation on load, name the user action that caused it. "None" more than once fails.
-- [ ] **Departures visible.** Are the three departures from the brief visible in the first screenshot without explanation?
+**Quick fails** (any one means redesign the failing part)
+- [ ] **Five words.** Describe the screenshot. All from {dark, clean, modern, minimal, sleek, premium, elegant, warm, editorial}? Fail.
+- [ ] **Logo swap.** Put a competitor's name on it. Nothing else needs to change? Fail.
+- [ ] **One prompt.** Would "modern site for X" have produced this? Fail.
+- [ ] **Tell count.** More than three tells from §2 on the first screen? Fail.
+- [ ] **Copy aloud.** Do headings and labels sound like a launch video? Fail.
+- [ ] **Causeless motion.** More than one animation on load without a user cause? Fail.
+
+**Then the real questions**
+1. What makes it recognisable in a thumbnail, with the text unreadable?
+2. What would someone describe to a friend tomorrow? One sentence, no adjectives.
+3. Is the main visual idea specific to this product, or a mood?
+4. Is the type doing design work (scale, setting, rhythm, voice) or only labelling?
+5. Remove every effect: shadow, blur, gradient, animation. Is the composition still strong?
+6. Is the signature on the main path, and does it feel good the tenth time?
+7. Does the first viewport say what this is and what to do?
+8. Are the brief's departures visible without explanation?
+
+Restrained tools pass by being exact, fast and shaped by their data, not by being strange. Do not make an admin table surprising; make it the best table its users have had.
+
+## 7. Fixing a generic result
+
+Generic design is a missing idea, so polish and decoration make it worse. In this order:
+1. **Change what is biggest.** Find the most specific thing on the page (a real object, a number in context, the user's own content) and give it half the screen.
+2. **Delete.** Remove every section, card and label that any product could have. What is left is the design; often it is enough.
+3. **Change the container.** Cards to a table, a grid to a timeline, a form to a sentence, a page to an object.
+4. **Rebuild the type** from the material: one face with a reason, a far wider scale contrast.
+5. Only then colour and motion.
+
+If two rounds of this do not help, the direction is wrong. Go back to the three directions (`references/foundations/brief.md` §4) and take another one. Starting again costs less than polishing.

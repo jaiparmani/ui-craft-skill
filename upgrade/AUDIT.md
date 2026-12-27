@@ -23,7 +23,8 @@ Scope: every reference, the examples (measured), evals, graders, benchmark files
 | P1 | "Pick exactly one direction" forbids useful combination | `aesthetics.md` line 3 | Lead + accent rule for mixing |
 | P1 | Contradiction: `components.md` recommends the KPI-row dashboard, blurred sticky nav, letter avatars and dot badges that `ai-tells.md` calls template tells | both files | Rewrite the page recipes |
 | P1 | Contradiction: "always read" list and the full brief apply to a one-line CSS fix | SKILL.md steps are unconditional | Size the process to the task (three tiers) |
-| P2 | Context cost | SKILL.md about 25 KB, description about 2.6 KB, reference blurbs duplicate the files | Route table, one line each |
+| P0 | Trigger text is cut off | `description` is 1,757 characters; Claude Code truncates at 1,536 (code.claude.com/docs/en/skills, checked 2026-12-27), so "too wordy", "details on click" and "asks for a redesign" were never visible | Rewrite under 1,024, most important first |
+| P2 | Context cost | SKILL.md 22 KB, reference blurbs duplicate the files | Route table, one line each |
 | P2 | Dated claims | "Chromium & Safari 26+" for scroll timelines; three 0.170; `ScrollTrigger.matchMedia` is legacy | Recheck, date every version claim |
 | P2 | Universal rules that are really defaults | "never pure black", "body never below 13px", "one glow at most" | Mark as defaults with the reason |
 | P2 | Evals saturate | Round 1: 22/22 both ways; single runs; assertion count, no visual judgement | 30+ prompts, rubric, blinded pairwise judging |
