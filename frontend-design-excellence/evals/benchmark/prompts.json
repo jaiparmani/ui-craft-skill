@@ -1,0 +1,286 @@
+[
+ {
+  "id": "crazy-music",
+  "category": "cinematic",
+  "platform": "web",
+  "intensity": "experimental",
+  "prompt": "Make me a crazy music player. One index.html, no build step.",
+  "vague": true
+ },
+ {
+  "id": "premium-bank",
+  "category": "everyday",
+  "platform": "web+mobile",
+  "intensity": "premium",
+  "prompt": "Build a premium banking app. One index.html, no build step.",
+  "vague": true
+ },
+ {
+  "id": "perfume-launch",
+  "category": "cinematic",
+  "platform": "web",
+  "intensity": "cinematic",
+  "prompt": "Create an unforgettable perfume launch. One index.html, no build step.",
+  "vague": true
+ },
+ {
+  "id": "boring-dashboard",
+  "category": "professional",
+  "platform": "web",
+  "intensity": "premium",
+  "prompt": "Make this boring dashboard beautiful. The page is dashboard.html, edit it in place.",
+  "vague": true,
+  "files": [
+   "dashboard.html"
+  ],
+  "entry": "dashboard.html"
+ },
+ {
+  "id": "product-3d",
+  "category": "cinematic",
+  "platform": "web",
+  "intensity": "cinematic",
+  "prompt": "Build an interactive 3D product page. One index.html, no build step.",
+  "vague": true
+ },
+ {
+  "id": "native-pwa",
+  "category": "mobile",
+  "platform": "mobile",
+  "intensity": "premium",
+  "prompt": "Design a native-feeling mobile PWA. One index.html, no build step.",
+  "vague": true
+ },
+ {
+  "id": "glass-desktop",
+  "category": "desktop",
+  "platform": "desktop",
+  "intensity": "expressive",
+  "prompt": "Make a liquid-glass desktop application. One index.html, no build step.",
+  "vague": true
+ },
+ {
+  "id": "scroll-story",
+  "category": "cinematic",
+  "platform": "web",
+  "intensity": "cinematic",
+  "prompt": "Create a scrollable cinematic storytelling experience. One index.html, no build step.",
+  "vague": true
+ },
+ {
+  "id": "dev-tool",
+  "category": "professional",
+  "platform": "desktop",
+  "intensity": "restrained",
+  "prompt": "Build a professional developer tool. One index.html, no build step.",
+  "vague": true
+ },
+ {
+  "id": "feel-expensive",
+  "category": "everyday",
+  "platform": "web",
+  "intensity": "premium",
+  "prompt": "Make this existing application feel expensive. It is app.html, edit it in place and keep it working.",
+  "vague": true,
+  "files": [
+   "app.html"
+  ],
+  "entry": "app.html"
+ },
+ {
+  "id": "tip-split",
+  "category": "everyday",
+  "platform": "mobile",
+  "intensity": "restrained",
+  "prompt": "A page for splitting a restaurant bill between friends when people had different things. One index.html, no build step."
+ },
+ {
+  "id": "clinic-booking",
+  "category": "everyday",
+  "platform": "web+mobile",
+  "intensity": "restrained",
+  "prompt": "Appointment booking page for a small physiotherapy clinic: pick a therapist, a time and leave your details. Many patients are over 60. One index.html, no build step."
+ },
+ {
+  "id": "recipe-page",
+  "category": "everyday",
+  "platform": "web+mobile",
+  "intensity": "premium",
+  "prompt": "Recipe page for masala dosa that is actually usable while cooking. One index.html, no build step."
+ },
+ {
+  "id": "hindi-news",
+  "category": "everyday",
+  "platform": "mobile",
+  "intensity": "restrained",
+  "prompt": "Home page of a Hindi-language local news site for Bhopal. Real Hindi text, mostly read on cheap Android phones. One index.html, no build step."
+ },
+ {
+  "id": "checkout",
+  "category": "everyday",
+  "platform": "web+mobile",
+  "intensity": "restrained",
+  "prompt": "Checkout page for a shop that sells houseplants, with delivery slots. Include what happens when a plant goes out of stock during checkout. One index.html, no build step."
+ },
+ {
+  "id": "ops-incidents",
+  "category": "professional",
+  "platform": "desktop",
+  "intensity": "restrained",
+  "prompt": "Incident console for an on-call engineer: 200 open alerts, group them, acknowledge many at once, see one in detail without losing your place. One index.html, no build step."
+ },
+ {
+  "id": "portfolio-tracker",
+  "category": "professional",
+  "platform": "web+mobile",
+  "intensity": "premium",
+  "prompt": "Investment tracker for someone with 14 holdings in three currencies who wants to know if they are too exposed to one sector. One index.html, no build step."
+ },
+ {
+  "id": "hospital-rota",
+  "category": "professional",
+  "platform": "tablet",
+  "intensity": "restrained",
+  "prompt": "Rota planner for a hospital ward sister on an iPad: 18 nurses, two weeks, drag shifts, warn about rest rules. One index.html, no build step."
+ },
+ {
+  "id": "ai-research",
+  "category": "professional",
+  "platform": "web",
+  "intensity": "premium",
+  "prompt": "Interface for an AI research assistant that answers with sources. Fake the model. Show streaming, stopping, a failed source and an answer it is unsure about. One index.html, no build step."
+ },
+ {
+  "id": "photo-editor",
+  "category": "professional",
+  "platform": "desktop",
+  "intensity": "premium",
+  "prompt": "Small photo editor in the browser: crop, exposure, contrast, curves, before and after, undo. Generate a test image in code. One index.html, no build step."
+ },
+ {
+  "id": "surgical-fix",
+  "category": "surgical",
+  "platform": "web",
+  "intensity": "restrained",
+  "prompt": "In app.html the total in the header wraps onto two lines on phones. Fix that.",
+  "files": [
+   "app.html"
+  ],
+  "entry": "app.html",
+  "maxChangedLines": 25
+ },
+ {
+  "id": "surgical-contrast",
+  "category": "surgical",
+  "platform": "web",
+  "intensity": "restrained",
+  "prompt": "People say the grey text in dashboard.html is hard to read. Fix it, nothing else.",
+  "files": [
+   "dashboard.html"
+  ],
+  "entry": "dashboard.html",
+  "maxChangedLines": 25
+ },
+ {
+  "id": "watch-glass",
+  "category": "cinematic",
+  "platform": "web",
+  "intensity": "cinematic",
+  "prompt": "Create a cinematic luxury product launch with scroll-controlled 3D and realistic glass materials. One index.html, no build step."
+ },
+ {
+  "id": "festival",
+  "category": "experimental",
+  "platform": "web+mobile",
+  "intensity": "experimental",
+  "prompt": "Site for a one-night experimental sound festival inside a disused gasworks. Tickets, line-up, how to get there. Not a normal festival site. One index.html, no build step."
+ },
+ {
+  "id": "type-foundry",
+  "category": "experimental",
+  "platform": "web",
+  "intensity": "expressive",
+  "prompt": "Specimen page for a variable typeface. Use any open font you can embed or load. Visitors should want to play with it. One index.html, no build step."
+ },
+ {
+  "id": "water-shader",
+  "category": "experimental",
+  "platform": "web+mobile",
+  "intensity": "maximum",
+  "prompt": "Something interactive with water. No limits. One index.html, no build step."
+ },
+ {
+  "id": "studio-site",
+  "category": "expressive",
+  "platform": "web+mobile",
+  "intensity": "expressive",
+  "prompt": "Home page for a two-person ceramics studio in Jaipur that sells to restaurants. One index.html, no build step."
+ },
+ {
+  "id": "kids-planets",
+  "category": "expressive",
+  "platform": "tablet",
+  "intensity": "expressive",
+  "prompt": "Let seven-year-olds explore the solar system on a tablet. Few words, nothing scary, hard to break. One index.html, no build step."
+ },
+ {
+  "id": "run-tracker",
+  "category": "mobile",
+  "platform": "mobile",
+  "intensity": "premium",
+  "prompt": "In-run screen of a running app, used with sweaty hands in sunlight, plus the summary afterwards. One index.html, no build step."
+ },
+ {
+  "id": "swiftui-reader",
+  "category": "mobile",
+  "platform": "ios",
+  "intensity": "premium",
+  "prompt": "Write a SwiftUI screen for a reading app: the book you are in, how far you are, and starting a session. One file, ReaderHome.swift, sample data inside.",
+  "entry": "ReaderHome.swift",
+  "native": true
+ },
+ {
+  "id": "android-transit",
+  "category": "mobile",
+  "platform": "android",
+  "intensity": "premium",
+  "prompt": "Jetpack Compose screen for the next departures at my stop, including a cancelled one and no network. One file, Departures.kt.",
+  "entry": "Departures.kt",
+  "native": true
+ },
+ {
+  "id": "tauri-notes",
+  "category": "desktop",
+  "platform": "desktop",
+  "intensity": "restrained",
+  "prompt": "UI for a notes app that ships in Tauri on macOS, Windows and Linux: list, editor, search, shortcuts, resizable panes. One index.html, no build step."
+ },
+ {
+  "id": "tv-films",
+  "category": "tv",
+  "platform": "tv",
+  "intensity": "cinematic",
+  "prompt": "Browse screen for a film app on a TV, used only with a remote (arrow keys, Enter, Escape). One index.html, no build step."
+ },
+ {
+  "id": "rtl-delivery",
+  "category": "everyday",
+  "platform": "mobile",
+  "intensity": "restrained",
+  "prompt": "Track my food order, in Arabic. One index.html, no build step."
+ },
+ {
+  "id": "regress-ledger",
+  "category": "regression",
+  "platform": "web+mobile",
+  "intensity": "expressive",
+  "prompt": "i track my daily spending in rupees and want a nicer overview page for it. this month's total, compared to last month, by category, latest expenses and a way to add one. plain html in one index.html with ~40 fake expenses."
+ },
+ {
+  "id": "regress-booking",
+  "category": "regression",
+  "platform": "mobile",
+  "intensity": "premium",
+  "prompt": "Most of the people visiting our restaurant's site are on their phones. Build a mobile-first page for Ember & Rye (wood-fired, 40 seats, Lisbon) where people can see tonight's menu highlights and book a table. Single index.html; it should still look good on desktop."
+ }
+]

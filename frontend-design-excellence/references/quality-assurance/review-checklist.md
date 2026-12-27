@@ -1,13 +1,6 @@
-# Visual Review Checklist
+# Visual review checklist
 
-Run this against a **screenshot**, not the code. Take screenshots at ~1440px and ~390px wide (and dark mode if supported). Be a harsh critic: assume there are at least three problems and find them.
-
-## How to get a screenshot
-- **Built-in browser / preview tools:** open the file or dev server URL, take a screenshot.
-- **Claude in Chrome:** navigate to the file:// or localhost URL.
-- **Headless Chrome (no install needed if Chrome exists):** `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1440,900 --screenshot=/abs/shot.png file:///abs/path/index.html` (Linux: `google-chrome` or `chromium`). A tall height like `1440,3000` captures more of a long page, but it also inflates `100vh`/`100svh` sections, so use a realistic height (900) when judging heroes. Add `--force-prefers-reduced-motion` to check the reduced-motion version, and `--virtual-time-budget=4000` to let intro animations finish. Then Read the PNG. Headless Chrome won't go narrower than ~500px, so for a phone check write a small wrapper page with `<iframe src="index.html" style="width:390px;height:844px;border:0">` and screenshot that at 500px wide (or use Playwright, which supports 390px directly).
-- **Playwright CLI:** `npx -y playwright screenshot --viewport-size=1440,900 --full-page file:///abs/path/index.html shot.png` (mobile: `--viewport-size=390,844`). Then read the PNG.
-- Interactive states: hover/focus a few elements via the browser tool, or temporarily add the state class.
+For the critique in SKILL.md step 5. Run it against screenshots, not code. How to get them: `references/quality-assurance/qa.md`. Items the scripts already measure are marked (audit). The numbers are defaults: break one on purpose, not by accident.
 
 ## 1. The squint test (5 seconds)
 - [ ] Blur your eyes: is the most important thing the most visually prominent?
@@ -22,7 +15,7 @@ Run this against a **screenshot**, not the code. Take screenshots at ~1440px and
 - [ ] All values come from the spacing scale.
 
 ## 3. Typography
-- [ ] ≤ 6 sizes, ≤ 3 weights in use.
+- [ ] Few sizes (about 6) and weights (about 3), each clearly different from the next.
 - [ ] Body lines ≤ ~75 characters.
 - [ ] Headlines don't end in a single orphaned word; large headings have tightened tracking.
 - [ ] Numbers in tables/stats are tabular and right-aligned.
@@ -31,7 +24,7 @@ Run this against a **screenshot**, not the code. Take screenshots at ~1440px and
 ## 4. Color & contrast
 - [ ] Accent is used sparingly (≤ ~10% of the screen) and consistently means "interactive/primary".
 - [ ] Muted text still passes 4.5:1 (check placeholder and meta text especially).
-- [ ] Neutrals are tinted, not dead gray; backgrounds aren't pure #000.
+- [ ] Neutrals are chosen, not leftover gray. Pure black or white is a decision (OLED media, print contrast), not a default.
 - [ ] Semantic colors only where they carry meaning.
 - [ ] Dark mode (if present) isn't just inverted; elevated surfaces are lighter.
 
@@ -51,7 +44,7 @@ Run this against a **screenshot**, not the code. Take screenshots at ~1440px and
 - [ ] Form validation errors are visible, near the field, and in text (not color alone).
 
 ## 8. Responsiveness
-- [ ] At 390px: no horizontal scroll, tap targets ≥ 44px, nav collapses sensibly, tables scroll or reflow.
+- [ ] At 390px: no horizontal scroll (audit), tap targets ≥ 44px, nav collapses sensibly, tables scroll or reflow.
 - [ ] At 1440px+: content constrained, no comically wide lines or stretched buttons.
 - [ ] Check the in-between width too (~1024px): logo strips, nav links and multi-column rows are what break there.
 - [ ] Text never touches the viewport edge. Common cause: a section class using `padding: 96px 0` shorthand that silently overrides the container's side padding — use `padding-block` for vertical section spacing.
@@ -67,24 +60,11 @@ Run this against a **screenshot**, not the code. Take screenshots at ~1440px and
 - [ ] Content is visible if JS or a CDN fails; console has no errors.
 - [ ] Only transform/opacity/clip-path animate; no stutter on fast scroll; pinning and parallax are simplified on phones.
 
-## 10. Anti-slop scan
-- [ ] No emoji icons, no default purple-blue gradient hero, no three identical feature cards, no glow soup, no identical fade-up on every section.
-- [ ] Icons from one set with consistent stroke and size.
-- [ ] It looks like it belongs to *this* product/brand, not a template.
+## 10. Originality
+Run the review in `references/foundations/ai-tells.md` §6. Passing sections 1 to 9 does not mean it looks designed.
 
-## 11. AI-look audit (second-generation tells)
-Full catalog and method in `ai-tells.md`. Passing sections 1–10 does **not** mean it looks designed by a person.
-- [ ] Five-word test: the description isn't "dark, clean, modern, minimal, sleek".
-- [ ] Logo-swap test: putting a competitor's name on it would look wrong.
-- [ ] One-prompt test: a generic "modern X dashboard" prompt would not produce this.
-- [ ] Tell count on the first screen ≤ 3 (bento cards, eyebrow labels, dot-before-label, letter avatars, one blue on near-black, Geist/Inter tight tracking, pill everything, launch-voice copy, mask-reveal on every heading, count-up numbers, ghost outlined text, cursor glow).
-- [ ] You can name the real-world material it borrows from.
-- [ ] Headings read aloud sound like the user talking, not a launch video.
-- [ ] Every load-time animation but one has a user action as its cause.
-- [ ] The brief's three departures (at least one structural) are visible in the first screenshot.
-
-## 12. Interaction (if the UI should be interactive, and for every Premium/Expressive page)
-Use it, don't just look at it: drag, scrub and press keys with the browser tools and screenshot mid-gesture. Full audit in `interaction.md` §13.
+## 11. Interaction (if the UI should be interactive, and for every Premium/Expressive page)
+Use it, don't just look at it: drag, scrub and press keys with the browser tools and screenshot mid-gesture. Full audit in `references/interaction/interaction.md` §13.
 - [ ] Poke test: the five things the eye lands on first respond meaningfully; the main subject *is* a control.
 - [ ] While dragging or scrubbing, at least three dependents update every frame; nothing waits for "Apply".
 - [ ] One named signature interaction on the main path, with a threshold, momentum and a lasting result.
@@ -93,5 +73,5 @@ Use it, don't just look at it: drag, scrub and press keys with the browser tools
 - [ ] Text audit: first screen ≤ ~60 words (≤ 40 for a hero); no instructions paragraph; ≤ 1 visible sentence per section; longer explanations sit behind a click with a visible affordance; price, primary action and errors are never hidden.
 - [ ] No "interactive" template: cursor follower, tilt on every card, magnetic everything, confetti on every click.
 
-## Output of the review
-Write down the 3–5 most impactful problems you saw, fix them, re-screenshot, and confirm. Only stop when the remaining issues are minor **and** the AI-look audit passes. If the audit fails, the fix is structural — change layout, material or copy — not more polish on the same template.
+## Output
+Write down the three to five problems that matter most, fix them, look again. If originality fails, the fix is structural (`ai-tells.md` §7), not more polish on the same template.
