@@ -100,7 +100,7 @@ Test with a 200-character unbroken name, German or Hindi strings, zero, negative
 | Offline | "Network error" | "Offline. 2 changes will send when you reconnect." |
 
 ## 10. Code
-Tested in Chromium with Playwright, 2026-12-27.
+Tested in Chromium with Playwright, 2026-12-27. WCAG numbers: https://www.w3.org/TR/WCAG22/
 
 ### Delayed skeleton without flicker
 Also drops stale responses when a newer load starts.

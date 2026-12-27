@@ -66,7 +66,7 @@ It names no object, surface, light direction, viewpoint or space, so each result
 
 **Text and hands:** check every image at 100%. Ask for no lettering and set type in HTML; keep hands out unless they are the subject, then count fingers and check grip and contact shadows. Also check reflections, repeated objects, clasps, cables and spokes. Regenerate rather than hide faults with blur.
 
-**Disclosure and honesty:** never present a generated image as a real person, event, customer, premises or product result. Label it where a reader could be misled ("Illustration, generated"). In the EU, AI Act Article 50 transparency duties (including deepfake disclosure by deployers) apply from 2 August 2026; only the provider-side marking duty had a grace period, to 2 December 2026, for systems already on the market (Regulation (EU) 2026/1744, https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng; search summary checked 2026-12-27, confirm text before advising). Do not strip provenance metadata (C2PA) deliberately. In the US, copyrightability of AI output depends on human authorship (Copyright Office report Part 2, 29 January 2025, https://www.copyright.gov/ai/), so do not promise exclusive rights.
+**Disclosure and honesty:** never present a generated image as a real person, event, customer, premises or product result. Label it where a reader could be misled ("Illustration, generated"). In the EU, AI Act Article 50 transparency duties (including deepfake disclosure by deployers) apply from 2 August 2026; only machine-readable marking by systems already on the market had until 2 December 2026 (https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act, checked 2026-12-27; check with counsel). Do not strip provenance metadata (C2PA) deliberately. In the US, copyrightability of AI output depends on human authorship (Copyright Office, 29 January 2025: prompts alone do not qualify, https://www.copyright.gov/newsnet/2025/1060.html), so do not promise exclusive rights.
 
 ## 4. No image tools
 
@@ -106,7 +106,7 @@ Prefer one open set over hand-drawing; add missing glyphs to match its grid.
 | Material Symbols | Apache 2.0 | variable fill, weight, grade, size |
 | Octicons | MIT | dense developer UI |
 | Simple Icons | CC0 artwork | brand marks; trademarks still apply |
-| Remix Icon | own licence since January 2026 (Remix Icon License v1.0) | read before use; not plain Apache/MIT |
+| Remix Icon | Remix Icon License v1.0, January 2026 (https://github.com/Remix-Design/RemixIcon/blob/master/License) | not Apache/MIT; no logo use or resale as icons |
 
 ## 7. 3D models and textures
 
@@ -155,7 +155,7 @@ Sizes on the synthetic clip (AV1 358 KB, HEVC 473, H.264 689, VP9 at CRF 36 926)
   set(!lite); t.onclick = () => set(v.paused);
 </script>
 ```
-Safari plays AV1 only on devices with hardware decode, and HEVC is patchy outside Apple (caniuse-db, 2026-12-27), so H.264 stays last. Autoplaying motion over 5s needs a pause control (WCAG 2.2.2). If the video is the largest element, preload the poster.
+Safari plays AV1 only on devices with hardware decode, and HEVC is patchy outside Apple (https://caniuse.com/av1, https://caniuse.com/hevc, 2026-12-27), so H.264 stays last. Autoplaying motion over 5s needs a pause control (WCAG 2.2.2). If the video is the largest element, preload the poster.
 
 ## 9. Responsive images and cut-outs
 
@@ -172,7 +172,7 @@ Safari plays AV1 only on devices with hardware decode, and HEVC is patchy outsid
 picture img { inline-size: 100%; block-size: 70svh; object-fit: cover; object-position: var(--focal, 50% 40%); }
 ```
 - `sizes` must match the laid-out width (`(min-width: 900px) 33vw, 100vw`); wrong `sizes` silently downloads the wrong file.
-- LCP image: in the HTML (not a CSS background or JS), `fetchpriority="high"`, never `loading="lazy"`. Everything below: `loading="lazy"`, and then `sizes="auto, 100vw"` is possible (Chrome 126, Firefox 150, partial Safari 27; MDN compat data 8.1.14).
+- LCP image: in the HTML (not a CSS background or JS), `fetchpriority="high"`, never `loading="lazy"`. Everything below: `loading="lazy"`, and then `sizes="auto, 100vw"` is possible (Chrome 126, Firefox 150, partial Safari 27; https://github.com/mdn/browser-compat-data).
 - Always `width` and `height`. Art direction (different crop) uses `media`; `object-position` carries a per-image focal point.
 
 Encode with sharp (ran here):

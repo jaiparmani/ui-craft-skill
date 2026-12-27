@@ -1,6 +1,6 @@
 # Finance and data products
 
-Legal notes are prompts to check the user's market, not advice. Checked 2026-12-27.
+Legal notes are prompts to check the user's market, not advice. Checked 2026-12-27; WCAG numbers: https://www.w3.org/TR/WCAG22/
 
 Contents: financial apps · banking dashboards · investment trackers · analytics dashboards · enterprise software.
 Charts: use the dataviz skill if present. States: `references/foundations/states.md`.

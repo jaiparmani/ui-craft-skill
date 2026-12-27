@@ -1,6 +1,6 @@
 # Web: Sites, Apps and Creative Tools
 
-Read this for responsive sites, SPAs, SSR apps and complex browser software. Installable or offline: `references/platforms/pwa.md`. Electron/Tauri: `references/platforms/desktop.md`. Phone-specific design: `references/platforms/mobile.md`. Foldables, TV, kiosks: `references/platforms/form-factors.md`. Support notes are from MDN browser-compat-data 8.1.14, checked 2026-12-27.
+Read this for responsive sites, SPAs, SSR apps and complex browser software. Installable or offline: `references/platforms/pwa.md`. Electron/Tauri: `references/platforms/desktop.md`. Phone-specific design: `references/platforms/mobile.md`. Foldables, TV, kiosks: `references/platforms/form-factors.md`. Support notes are from https://github.com/mdn/browser-compat-data, checked 2026-12-27.
 
 ## Contents
 1. Choose the rendering model
@@ -92,7 +92,7 @@ Keep the same destinations, order and labels across all of them. Render one `<na
 `height: 100vh; height: 100dvh;` in that order gives the fallback. Keyboards do **not** shrink `dvh` by default.
 
 **Keyboard strategy**, in order:
-1. `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">`: the layout viewport shrinks, so a flex column with a bottom composer just works. Chrome Android 108+, Safari 27.3+ (Dec 2026). Right for chat and forms.
+1. `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">`: the layout viewport shrinks, so a flex column with a bottom composer just works. Chrome Android 108+, Safari 27.3+ (https://developer.apple.com/documentation/safari-release-notes/safari-27_3-release-notes). Right for chat and forms.
 2. Older iOS only shrinks the *visual* viewport: fixed bottom bars end up under the keyboard. Track the gap and add it to the bar:
 
 ```js

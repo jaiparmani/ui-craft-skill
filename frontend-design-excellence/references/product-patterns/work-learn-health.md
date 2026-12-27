@@ -1,6 +1,6 @@
 # Work, learning, health and system-like products
 
-Contents: SaaS apps · productivity · calendars · developer tools · AI applications · education · interview preparation · fitness and health · operating-system-like interfaces. Checked 2026-12-27.
+Contents: SaaS apps · productivity · calendars · developer tools · AI applications · education · interview preparation · fitness and health · operating-system-like interfaces. Checked 2026-12-27; WCAG numbers: https://www.w3.org/TR/WCAG22/
 States: `references/foundations/states.md`. Keyboard models: `references/accessibility/accessibility.md`.
 
 ## SaaS apps
@@ -56,7 +56,7 @@ States: `references/foundations/states.md`. Keyboard models: `references/accessi
 - **Only here:** output as an editable artefact beside the chat; diff acceptance per hunk; a run timeline that can be resumed from a step.
 - **Costs trust:** fabricated citations, silent truncation, lost conversation on refresh, hidden model or data-use changes.
 - **States that decide:** queued, streaming, waiting for approval, tool failed, refused (with what can be done), rate limited, stopped, connection dropped mid-stream (resume or keep partial).
-- **Experts expect:** AI disclosure and labelling of synthetic content where law requires (EU AI Act Art. 50 applies since 2 Aug 2026, some marking duties on a later date; checked 2026-12-27: https://www.ropesgray.com/en/insights/viewpoints/102nfqm/you-talkin-to-me-operationalising-the-eu-ai-acts-transparency-obligations ), data retention and training-use statement. Render model output as untrusted: sanitise HTML, do not auto-load remote images.
+- **Experts expect:** AI disclosure and labelling of synthetic content where law requires (EU AI Act Art. 50 applies from 2 Aug 2026; only machine marking by older systems had until 2 Dec 2026: https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act), data retention and training-use statement. Render model output as untrusted: sanitise HTML, do not auto-load remote images.
 
 ## Education
 - **Job:** regular short study, resumed after days away.
@@ -86,7 +86,7 @@ States: `references/foundations/states.md`. Keyboard models: `references/accessi
 - **Only here:** progression against own history; load and recovery on one timeline; audio and haptic cues so the screen is not needed.
 - **Costs trust:** guilt on missed days, calorie or diagnosis claims presented as fact, health data shared with third parties, lost workout.
 - **States that decide:** sensor disconnected, permission denied (manual entry still works), rest day, injury/paused plan, implausible value (confirm).
-- **Experts expect:** kg/lb and km/mi with explicit unit, source of each reading, not-a-medical-device wording and clinical ranges cited, separate consent for health data (special category under GDPR Art. 9).
+- **Experts expect:** kg/lb and km/mi with explicit unit, source of each reading, not-a-medical-device wording and clinical ranges cited, separate consent for health data (special category under GDPR Art. 9: https://www.edpb.europa.eu/sme/learn-the-basics/data-protection-basics_en).
 
 ## Operating-system-like interfaces (desktops, launchers, workspaces)
 - **Job:** switching among many tools all day; spatial memory matters more than looks.

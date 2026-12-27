@@ -1,6 +1,6 @@
 # PWA: Installable and Offline Web Apps
 
-Read this when a web app should install, work offline or feel like an app. Layout, keyboard and history basics: `references/platforms/web.md`. Support notes: MDN browser-compat-data 8.1.14, checked 2026-12-27. Do not add a service worker to a content site that does not need offline: it is a cache you now have to debug.
+Read this when a web app should install, work offline or feel like an app. Layout, keyboard and history basics: `references/platforms/web.md`. Support notes: https://github.com/mdn/browser-compat-data, checked 2026-12-27. Do not add a service worker to a content site that does not need offline: it is a cache you now have to debug.
 
 ## Contents
 1. Manifest
@@ -246,7 +246,7 @@ flush();
 ```
 Background Sync is Chromium only; treat it as a bonus on top of this. Keep a rejected item for the user to edit or discard; never drop input silently. For concurrent edits, send a version and design the conflict screen.
 
-Ask `navigator.storage.persist()` once the user has data worth keeping; unsynced data can still be evicted.
+Ask `navigator.storage.persist()` once the user has data worth keeping; unsynced data can still be evicted (https://webkit.org/blog/14403/updates-to-storage-policy/, 2026-12-27).
 
 ## 7. System integration
 
@@ -263,7 +263,7 @@ Share target: `"share_target": { "action": "/share", "method": "GET", "params": 
 
 ## 8. iOS limits
 
-Plan for these rather than discovering them: no install prompt, no share target, no Background Sync, no web haptics, push only when installed, separate storage between Safari and the Home Screen app (the user may have to sign in again), background execution stops quickly, and script-writable storage in Safari (not the installed app) can be cleared after 7 days without a visit. All browsers on iOS have largely the same engine limits; EU alternatives are rare. If the product depends on background work, reliable push or share extensions, say a native app is needed.
+Plan for these rather than discovering them: no install prompt, no share target, no Background Sync, no web haptics, push only when installed, separate storage between Safari and the Home Screen app (the user may have to sign in again), background execution stops quickly, and Safari deletes a site's script-writable storage after 7 days of Safari use without interaction with it; Home Screen apps count their own days of use and are not expected to lose data (https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/, 2026-12-27). Assume the same engine limits in other iOS browsers. If the product depends on background work, reliable push or share extensions, say a native app is needed.
 
 ## 9. Verify
 

@@ -24,7 +24,7 @@ Read this for desktop apps, native or web-based. Canvas, selection, undo and lar
 | Quit | Closing the last window usually keeps the app running | Closing the last window quits | Quits | Quits, or minimizes to tray if the user chose it |
 | Font | SF Pro 13pt | Segoe UI Variable 14 | Adwaita Sans / system | System (Noto Sans) |
 
-Do not hardcode dialog order or control side; use the platform dialog and the overlay APIs.
+Do not hardcode dialog order or control side; use the platform dialog and the overlay APIs. Button order (2026-12-27): https://developer.apple.com/design/human-interface-guidelines/alerts , https://learn.microsoft.com/en-us/windows/apps/design/controls/dialogs-and-flyouts/dialogs , https://developer.gnome.org/hig/patterns/feedback/dialogs.html
 
 Look: macOS 26+ uses Liquid Glass on bars and sidebars, from system components. Windows 11 Fluent uses [Mica](https://learn.microsoft.com/en-us/windows/apps/design/style/mica) (opaque, wallpaper-tinted) for long-lived windows and [Acrylic](https://learn.microsoft.com/en-us/windows/apps/design/style/acrylic) for transient surfaces. [GNOME HIG](https://developer.gnome.org/hig/) favours few controls and generous space; [KDE HIG](https://develop.kde.org/hig/) favours configurability. A cross-platform brand can own color, type and content areas; chrome, menus and shortcuts stay per platform.
 
@@ -38,6 +38,8 @@ Look: macOS 26+ uses Liquid Glass on bars and sidebars, from system components. 
 | Full screen | Ctrl+Cmd+F | F11 | F11 |
 | Rename | Return (in file lists) | F2 | F2 |
 | Context menu key | none standard | Shift+F10, Menu key | Shift+F10, Menu key |
+
+Sources (2026-12-27): https://support.apple.com/en-us/102650 , https://support.microsoft.com/en-us/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec , https://developer.gnome.org/hig/reference/keyboard.html . Rename on macOS and F11/F2/context keys on Linux are convention, not confirmed there; KDE entries are unchecked.
 
 - Every command lives in a menu; shortcuts and buttons are accelerators to it. One command registry drives menus, palette, tooltips and shortcuts so labels and enabled state agree.
 - Disabled menu items stay visible; hidden ones destroy discoverability. Add an ellipsis only when more input is needed.

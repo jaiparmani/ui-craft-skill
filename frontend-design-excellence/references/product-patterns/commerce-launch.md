@@ -1,6 +1,6 @@
 # Commerce, launch and showcase sites
 
-Legal notes are prompts to check the user's market, not advice. Checked 2026-12-27.
+Legal notes are prompts, not advice: check the user's market with counsel. Sources checked 2026-12-27.
 
 Contents: product launch · e-commerce · luxury · restaurant and food · travel · portfolios · creative agencies.
 States in general: `references/foundations/states.md`.
@@ -25,7 +25,7 @@ States in general: `references/foundations/states.md`.
 - **Costs money:** total changing at the last step; cart lost on sign-in or back; coupon field so prominent buyers leave to hunt codes; payment error that clears the form; double charge from a second tap (idempotency key, disabled-with-label button).
 - **States that decide:** out of stock between cart and pay, price changed since added, payment pending or bank redirect abandoned (never "failed" until known), partial shipment, return and refund status.
 - **Journey:** search or land → filter → product → cart → address → delivery → pay → confirmation → tracking → return.
-- **Experts expect:** currency with locale formatting (`Intl.NumberFormat`); tax-inclusive display where required (MRP inclusive of taxes in India, VAT-inclusive for EU consumers); delivery as dates, not "3–5 days"; EU price reductions quote the lowest price of the prior 30 days (https://eur-lex.europa.eu/eli/dir/2019/2161/oj); renewal price and cancel method shown before a subscription; EU accessibility rules cover e-commerce since 28 June 2025 (Directive 2019/882).
+- **Experts expect:** currency with locale formatting (`Intl.NumberFormat`); tax-inclusive prices where required (MRP in India, https://consumeraffairs.gov.in/public/upload/admin/cmsfiles/whatsnews/FAQs_on_Packaged_Commodities,_Rules_2011_whatsnews.pdf ; total price in the EU, https://europa.eu/youreurope/citizens/consumers/shopping/pricing-payments/index_en.htm); delivery as dates, not "3–5 days"; EU discounts show the lowest price of at least the prior 30 days, with national exceptions (https://europa.eu/youreurope/citizens/consumers/unfair-treatment/unfair-pricing/index_en.htm); renewal price and cancel method shown before a subscription; EU accessibility rules cover online shops from 28 June 2025; service firms under 10 staff and €2m turnover are exempt (https://europa.eu/youreurope/business/selling-in-eu/selling-goods-services/accessibility/index_en.htm).
 
 ## Luxury commerce
 - **Job:** rare, high-value, researched over weeks; the visit is often to verify and desire, the purchase may happen with a person.
@@ -45,7 +45,7 @@ States in general: `references/foundations/states.md`.
 - **Only here:** the menu that changes by time of day; tonight's table availability as the hero; a kitchen-true order status (accepted, cooking, out) with honest times.
 - **Costs trust:** stale hours on holidays, sold-out items orderable, fees appearing at payment, allergen data guessed.
 - **States that decide:** closed now (when it opens), kitchen closing soon, fully booked (next slots), item sold out, outside delivery area, order rejected after payment (refund timing).
-- **Experts expect:** allergens per dish (US lists 9 major, https://www.fda.gov/food/food-allergies/faster-act-sesame-ninth-major-food-allergen ; EU 14, Regulation 1169/2011 Annex II); veg/non-veg marks in India; tax and service charge stated; booking in the venue's time zone.
+- **Experts expect:** allergens per dish (14 in the EU, required for loose food, https://food.ec.europa.eu/food-safety/labelling-and-nutrition/food-information-consumers-legislation/mandatory-food-information_en ; UK online orders need them before purchase and at delivery, https://www.gov.uk/government/publications/food-allergen-labelling-and-information-requirements-technical-guidance/food-allergen-labelling-and-information-requirements-technical-guidance ; the US list of 9 is a packaged-food label rule, https://www.fda.gov/food/food-allergies/faster-act-sesame-ninth-major-food-allergen); veg/non-veg logo and allergens on menus of larger or centrally licensed Indian food businesses (https://fssai.gov.in/upload/uploadfiles/files/Comp_Labelling%20Display_Version%20VII_03042025.pdf); tax and service charge stated; booking in the venue's time zone.
 
 ## Travel
 - **Job:** infrequent booking with a lot of comparison, then frequent anxious checking during the trip.
@@ -55,7 +55,7 @@ States in general: `references/foundations/states.md`.
 - **Only here:** a timeline with time-zone changes drawn; the map and list as one linked selection; a fare difference stated as what you lose or gain.
 - **Costs money:** times without zone, "+1 day" arrivals unmarked, name not matching passport, pre-ticked extras, price change at payment without explicit re-consent.
 - **States that decide:** price expired, held but not ticketed, schedule change, cancelled with rebooking options, offline itinerary.
-- **Experts expect:** local times labelled, 24h per locale, baggage allowance per fare, all-inclusive price per traveller and total (required for US and EU airfare ads), hotel fees payable at property.
+- **Experts expect:** local times labelled, 24h per locale, baggage allowance per fare, all-inclusive price per traveller and total (required for US and EU airfares: https://www.law.cornell.edu/cfr/text/14/399.84 and the EU pricing page above), hotel fees payable at property.
 
 ## Portfolios
 - **Job:** a recruiter or client scans for 30–90 seconds, then returns to show someone else.
