@@ -57,7 +57,7 @@ Glass with thickness: it bends what is behind it, most at the rim. Movement is t
 - **Interactions.** Drag the lens over content, slide a capsule between tabs, pull a control apart into two.
 - **Spacing.** Keep 12px clear outside the rim so the bend has something to bend.
 - **Responsive and cost.** One or two lenses. Fixed pixel sizes: rebuild the map on resize, never each frame.
-- **Make or break: engine reality.** An SVG filter in `backdrop-filter` rendered in Chromium 161 and did nothing in WebKit 27.2, although `CSS.supports()` returned true in both (tested 2026-12-27; Firefox not run here, and its bug 1808785 records missing support). So ship the frosted version as the default and upgrade only on Chromium. For all engines, refract your own image or video in WebGL instead.
+- **Make or break: engine reality.** An SVG filter in `backdrop-filter` renders in Chromium (tested in 161). WebKit's request for it was still open (https://bugs.webkit.org/show_bug.cgi?id=245510) and Mozilla's graphics team describes it as unsupported (https://bugzilla.mozilla.org/show_bug.cgi?id=1808785), both checked 2026-12-27. `CSS.supports()` returns true in WebKit 27.2 regardless, so it cannot be used for detection. Ship the frosted version as the default and upgrade only on Chromium. For all engines, refract your own image or video in WebGL instead.
 
 ```js
 // Rounded-rect lens: the rim's normal goes into red (x) and green (y); 128 means no shift.

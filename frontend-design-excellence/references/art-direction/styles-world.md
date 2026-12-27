@@ -154,12 +154,12 @@ Read at speed, from far away, by someone carrying bags. Information is ordered b
 - **Interactions.** Few: confirm, choose a direction, "I am here". Show what changed since the last look.
 - **Density.** Low per band, consistent over the board.
 - **Responsive.** The board and the phone show different amounts of the same order; drop "later" first, never "now".
-- **Make or break: type sized by the band, so one component works on a wall and a watch.**
+- **Make or break: type sized by the band, so one component works on a wall and a watch.** Set `--chars` on each band to its text length.
 
 ```css
 .board { display: grid; grid-template-rows: 3fr 1.4fr 1fr; block-size: 100svh; background: oklch(.27 .07 255); color: oklch(.98 0 0); }
 .board > * { container-type: size; display: grid; align-content: center; padding-inline: 4vw; } .board > * + * { border-top: 4px solid oklch(.27 .07 255); background: oklch(.33 .07 255); }
-.board b { font: 700 min(62cqb, 17cqi)/1 "Overpass Variable", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.board b { font: 700 min(62cqb, calc(165cqi / var(--chars, 10)))/1 "Overpass Variable", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .board .now { background: oklch(.86 .16 92); color: oklch(.18 .01 90); }
 ```
 

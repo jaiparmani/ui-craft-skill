@@ -211,7 +211,7 @@ Letters are the image. The reader should be able to read it, then notice how it 
 - **Interactions.** Type to change the poster, drag a letter's width, speak to change its weight.
 - **Responsive.** Re-set the line breaks per breakpoint; a word may be split over lines on a phone if it can still be read aloud.
 - **Accessibility.** Keep real text in the DOM once; duplicated or split letters get `aria-hidden` with the full phrase beside them.
-- **Make or break: every line justified by its width axis**, solved per line instead of by scaling:
+- **Make or break: every line justified by its width axis**, with scaling only for what the axis cannot reach:
 
 ```js
 // <h1 class="fit"><span>slow</span><span>tide</span></h1>  .fit { font: 800 20vw/.8 "Anybody Variable"; overflow: clip } .fit span { display: block; width: max-content }
@@ -220,7 +220,9 @@ export async function fit(root) {
   for (const line of root.children) { let lo = 50, hi = 150;           // the font's wdth range
     for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; line.style.fontStretch = mid + '%';
       line.getBoundingClientRect().width > root.clientWidth ? hi = mid : lo = mid; }
-    line.style.fontStretch = lo + '%'; }
+    line.style.fontStretch = lo + '%';
+    const rest = root.clientWidth / line.getBoundingClientRect().width; // short words run out of axis: finish with size
+    line.style.fontSize = parseFloat(getComputedStyle(line).fontSize) * rest + 'px'; }
 }
 ```
 

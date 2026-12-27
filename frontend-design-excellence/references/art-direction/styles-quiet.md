@@ -72,6 +72,7 @@ Objective information made beautiful by arrangement. The grid is an argument abo
 - **Grid first.** 12 columns, gutter equal to one line of body text (24px), and rows as well as columns: divide the viewport into 6 or 8 row fields and place blocks in fields. Leave whole fields empty. Everything flush left, ragged right; nothing centred, nothing justified.
 - **Type.** One neo-grotesque in few sizes that relate by whole lines: 16/24, 24/24 (two-line titles set solid), 96/96, 192/168. Schibsted Grotesk 400 and 700, or Archivo (`wdth` 100) when you need condensed cuts for tables. Tracking 0 at text, -0.03em above 90px. Hierarchy comes from position and weight; if you reach for a fifth size, move the block instead.
 - **Colour.** White `oklch(.99 0 0)`, black `oklch(.16 0 0)` [18.9], red `oklch(.57 .21 28)` [4.8 both ways]. Better: replace red with the one ink the subject owns. Use it as a field covering a third of the page or not at all, never as a sprinkle of small accents.
+- **Spacing.** Whole lines only: 24, 48, 96px. Density varies by field: a packed table beside two empty ones.
 - **Image.** One objective photograph or a geometric construction made from the content (bar lengths from real durations, circles from real quantities).
 - **Depth and materials.** None. No radius, shadow or texture. Rules only where they separate tabular rows.
 - **Motion.** Elements move along grid axes and stop on grid lines: 300ms `cubic-bezier(.7, 0, .2, 1)`, distance an exact number of columns. No fades: things enter from behind an edge.
@@ -100,6 +101,7 @@ Pacing. A magazine is a sequence of spreads with different jobs (cover, contents
 - **Headline craft.** Break lines by sense and by hand (`<br>` per breakpoint is legitimate here), let a headline interlock with the image, set the deck at 24px, and give bylines a real place.
 - **Colour.** Paper `oklch(.97 .008 95)`, ink `oklch(.19 .01 80)` [16.9], spot `oklch(.55 .20 25)` [4.9]. Each feature brings its own pair of colours to its spreads; the system pages stay constant.
 - **Composition.** Named lines so any block can be text, wide, or bleed without wrappers. Use sidebars, pull quotes placed before the passage they quote, and one infographic made for the story.
+- **Density.** Alternate it by the flatplan's volumes: a 1 has under 20 words, a 5 is three columns of small items with 24px gutters.
 - **Surface.** Print logic: bleed images, no radius, no shadows, captions touching their pictures (8px).
 - **Motion.** Cuts, not fades: 0 to 200ms between spreads. A cover may move (a 3 second muted loop); body pages do not.
 - **Interactions.** Contents as the main navigation, reading position remembered, next story teased by its own opening spread.

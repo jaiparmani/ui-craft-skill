@@ -131,7 +131,7 @@ Fonts: `noto-sans-arabic`, `ibm-plex-sans-arabic`; Hebrew: `noto-sans-hebrew` (a
 
 ## 7. Text expansion
 
-Plan for translated strings to grow: English to German, Finnish or Tamil often 30-50%, very short labels can double or more; CJK often shrinks in width but needs height. So: no fixed widths on buttons, tabs or table headers; `min-width` not `width`; let labels wrap; `hyphens: auto` with correct `lang`; never concatenate fragments (use ICU MessageFormat for plurals and gender). Before shipping, pseudo-localise:
+Plan for translated strings to grow: paragraphs often 30% or more, and labels under 10 characters 200-300% (IBM figures quoted at https://www.w3.org/International/articles/article-text-size, 2026-12-27); CJK often shrinks in width but needs height. So: no fixed widths on buttons, tabs or table headers; `min-width` not `width`; let labels wrap; `hyphens: auto` with correct `lang`; never concatenate fragments (use ICU MessageFormat for plurals and gender). Before shipping, pseudo-localise:
 
 ```js
 const pseudo = s => "[" + s.replace(/[aeiou]/g, m => m + m) + " ~~~]"; // UI strings only, not markup

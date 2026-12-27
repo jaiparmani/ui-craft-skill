@@ -27,7 +27,7 @@ Restraint is part of it. Linear and Stripe are award-quality with very little mo
 
 ## 2. The concept-first brief
 
-Extend the normal 5-line brief with:
+Extend the brief in `references/foundations/brief.md` with:
 
 - **Concept** — one sentence. "The page is a darkroom: images develop as you scroll." "Every section is a chapter of the product's assembly."
 - **Signature moment** — what it is, where it sits (usually hero or the first pinned section), and which technology it needs.
@@ -57,6 +57,14 @@ Study for *principles*. Never copy branding, copy, assets or layouts wholesale.
 
 > Groups A and B are the most imitated sites on the web; copying their surface (dark, glow, hairlines, one blue) is now the second-generation AI look. Take their *discipline* — precision, restraint, one idea per screen — and take your *look* from group D or from the subject's own world.
 
+### C. Experimental & inspiration galleries
+| Site | Use for |
+|---|---|
+| **Godly** (godly.website) | Unusual visual concepts and layouts; browse by motion |
+| **Awwwards** (awwwards.com) | Site of the Day archive, judged on design/usability/creativity/content |
+| **Codrops** (tympanus.net/codrops) | Practical tutorials and demos of animation techniques — with source code |
+| **Minimal Gallery** (minimal.gallery) | Minimalism, editorial composition, restraint |
+
 ### D. Outside software (where distinctive looks come from)
 | Source | Study for |
 |---|---|
@@ -66,19 +74,11 @@ Study for *principles*. Never copy branding, copy, assets or layouts wholesale.
 | **Signage & wayfinding** — transit maps, airport signs, museum labels | Information ordered by when you need it; color as meaning, not decoration |
 | **The subject itself** — photographs of the actual place, product, tool or material | Palette, texture and type that could belong to nothing else |
 
-### C. Experimental & inspiration galleries
-| Site | Use for |
-|---|---|
-| **Godly** (godly.website) | Unusual visual concepts and layouts; browse by motion |
-| **Awwwards** (awwwards.com) | Site of the Day archive, judged on design/usability/creativity/content |
-| **Codrops** (tympanus.net/codrops) | Practical tutorials and demos of animation techniques — with source code |
-| **Minimal Gallery** (minimal.gallery) | Minimalism, editorial composition, restraint |
-
 If you have web access and the user names one of these, look at it before designing. If not, rely on the summaries above.
 
 ## 4. Technique catalog
 
-Pick 2–4 per project. Implementation recipes are in `motion.md`; library choice in `tech-stack.md`.
+Pick 2–4 per project. Implementation recipes are in `references/motion/motion.md`; library choice in `references/motion/tech-stack.md`; styles to build from in `references/art-direction/directions.md`.
 
 | Technique | Effect | Typical build |
 |---|---|---|
@@ -112,7 +112,7 @@ Pick 2–4 per project. Implementation recipes are in `motion.md`; library choic
 
 References teach principles. Never recreate a specific site's look, logo, copy, characters, 3D assets or exact layout, even renamed. Combine principles into something new that fits the user's own concept and brand.
 
-## 7. Expressive critique (in addition to `review-checklist.md`)
+## 7. Expressive critique (in addition to `references/quality-assurance/review-checklist.md`)
 
 - [ ] Can you state the concept in one sentence, and does every section serve it?
 - [ ] Is there exactly one signature moment, and is it actually impressive at 1440px *and* 390px?
