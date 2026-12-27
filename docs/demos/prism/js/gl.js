@@ -86,7 +86,7 @@ export function createRenderer(canvas, { onLost, onRestored } = {}) {
 
   function drawScene(sc) {
     into(tex.scene); gl.disable(gl.BLEND); const P = use(prog.scene), u = P.u;
-    gl.uniform4f(u.uSun, sc.sun.x, sc.sun.y, sc.sun.r, sc.sun.alt); gl.uniform1f(u.uHor, sc.horizon); gl.uniform1f(u.uTime, sc.time); gl.uniform1f(u.uPitch, sc.pitch);
+    gl.uniform4f(u.uSun, sc.sun.x, sc.sun.y, sc.sun.r, sc.sun.alt); gl.uniform1f(u.uHor, sc.horizon); gl.uniform1f(u.uTime, sc.time); gl.uniform1f(u.uPitch, sc.pitch); gl.uniform1f(u.uHill, sc.hill ?? 1);
     for (const k in sc.colors) if (u[k]) gl.uniform3fv(u[k], sc.colors[k]);
     const rip = new Float32Array(32); sc.ripples.slice(-8).forEach((r, i) => rip.set([r.x, r.y, r.radius, r.amp], i * 4)); gl.uniform4fv(u.uRip, rip);
     gl.uniform2f(u.uRes, tex.scene.w, tex.scene.h);

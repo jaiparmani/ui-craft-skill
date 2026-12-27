@@ -351,7 +351,7 @@ def fog_signals():
             m.add('horn', t0, additive(hz('F2'), 2.2, lambda t: 420 + 0 * t, .5, 1.2), .36, -.55); m.add('horn', t0 + 2 * bar, additive(hz('C3'), 1.4, lambda t: 420 + 0 * t, .4, 1.4), .22, .6)
         if 19 <= i < 27:
             for bt, n, l in line(['C5:2 D#5:2', 'G#4:3 r:1', 'C5:1.5 A#4:.5 G#4:2', 'G4:3 r:1'][i % 4]): m.add('lead', t0 + bt * b, additive(hz(n), l * b, lambda t: 1500 + 0 * t, .12, .5, (0, 5), True, .01), .2, .1)
-    m.add('air', 0, wash(m.n / SR, 250, 1600, .09), .05, -.4); m.add('air', 0, wash(m.n / SR, 400, 2600, .07, 2), .035, .5)
+    m.add('air', 0, wash(m.n / SR, 250, 1600, .09), .022, -.4); m.add('air', 0, wash(m.n / SR, 400, 2200, .07, 2), .014, .5)
     return m, [(0, 'Horns and chords'), (4 * bar, 'Kick and sub'), (8 * bar, 'Hats'), (16 * bar, 'Fog closes in'), (19 * bar, 'Lead'), (25 * bar, 'Ebb')], dict(rev=.24, wow=False, dly=dict(stab=(.75 * b, .62), horn=(1.5 * b, .4), lead=(.75 * b, .4)), duck=(b, 4 * bar, 25 * bar, 16 * bar, 19 * bar))
 
 def nine_fathoms():

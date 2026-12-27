@@ -4,7 +4,7 @@ import * as S from './shaders.js';
 
 const TW = 512;               // particle texture width; the row count sets how many are alive
 const AREA = 36000;           // mass-grid cells, whatever the shape of the plate
-const FILL = 0.5;             // share of the plate the liquid covers
+const FILL = 0.55;             // share of the plate the liquid covers
 export const TIERS = {
   full: { rows: 512, dpr: 2, relax: 44, phase: 8 },
   balanced: { rows: 288, dpr: 1.5, relax: 34, phase: 8 },
@@ -34,7 +34,7 @@ export class Matter {
     gl.getExtension('EXT_color_buffer_float'); this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao);
     const P = (name, fs, vs = S.QUAD_VS) => { this.progs[name] = this.program(vs, fs, name); };
     P('p2g', S.P2G_FS, S.P2G_VS); P('blur', S.BLUR_FS); P('cell', S.CELL_FS); P('force', S.FORCE_FS); P('visc', S.VISC_FS);
-    P('rhs', S.RHS_FS); P('pres', S.PRES_FS); P('proj', S.PROJ_FS); P('phase', S.PHASE_FS); P('copy', S.COPY_FS); P('rescale', S.RESCALE_FS);
+    P('wave', S.WAVE_FS); P('rhs', S.RHS_FS); P('pres', S.PRES_FS); P('proj', S.PROJ_FS); P('phase', S.PHASE_FS); P('copy', S.COPY_FS); P('rescale', S.RESCALE_FS);
     P('update', S.UPDATE_FS); P('resample', S.RESAMPLE_FS); P('dens', S.DENS_FS, S.DENS_VS); P('ink', S.INK_FS, S.INK_VS); P('stats', S.STATS_FS); P('probe', S.PROBE_FS); P('comp', S.COMP_FS);
     this.link();
     this.lut = this.interference();
@@ -101,6 +101,7 @@ export class Matter {
     const g = [this.GW, this.GH], p = [this.GW * 2, this.GH * 2];
     this.mom = this.target(...g, 'f16', 2, true); this.bl = [this.target(...g, 'f16', 1, true), this.target(...g, 'f16', 1, true)];
     this.cell = this.target(...g, 'f16'); this.gv = [this.target(...g, 'f16', 1, true), this.target(...g, 'f16', 1, true)];
+    this.wv = [this.target(...g, 'f16', 1, true), this.target(...g, 'f16', 1, true)];
     this.pr = [this.target(...g, 'f32'), this.target(...g, 'f32')];
     this.ph = [this.target(...p, 'f32', 2), this.target(...p, 'f32', 2)]; this.phL = this.target(...p, 'f16', 1, true);
   }
@@ -121,13 +122,13 @@ export class Matter {
     }
     this.pt = [this.target(TW, this.rows, 'f32', 2, false, [a, b]), this.target(TW, this.rows, 'f32', 2)];
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.ph[0].fbo); gl.clearBufferfv(gl.COLOR, 0, [0, this.bath, 0, 0]); gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]);
-    for (const t of [...this.gv, ...this.pr, this.phL]) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]); }
+    for (const t of [...this.gv, ...this.pr, ...this.wv, this.phL]) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]); }
     this.elec = [this.GW * 0.5, this.GH * 0.5]; this.size(w, h, dpr); this.common = {};
   }
 
   // Everything back into the melt: used when the substance changes and by Reset.
   remelt() { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, this.ph[0].fbo); gl.clearBufferfv(gl.COLOR, 0, [0, this.bath, 0, 0]); gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]); }
-  reset() { const s = this.cssSize; this.free(this.pt, this.mom, this.bl, this.cell, this.gv, this.pr, this.ph, this.phL); this.seed(...s); }
+  reset() { const s = this.cssSize; this.free(this.pt, this.mom, this.bl, this.cell, this.gv, this.wv, this.pr, this.ph, this.phL); this.seed(...s); }
 
   size(w, h, dpr) {
     const c = this.gl.canvas; this.cssSize = [w, h, dpr]; const r = Math.min(dpr, this.tier.dpr); c.width = Math.max(2, Math.round(w * r)); c.height = Math.max(2, Math.round(h * r)); this.dpr = r;
@@ -141,7 +142,7 @@ export class Matter {
   resize(w, h, dpr) {
     const [gw, gh] = this.shape(w, h);
     if (Math.abs(gw - this.GW) > 1 || Math.abs(gh - this.GH) > 1) {
-      const old = { mom: this.mom, bl: this.bl, cell: this.cell, gv: this.gv, pr: this.pr, ph: this.ph, phL: this.phL }, s = [gw / this.GW, gh / this.GH];
+      const old = { mom: this.mom, bl: this.bl, cell: this.cell, gv: this.gv, wv: this.wv, pr: this.pr, ph: this.ph, phL: this.phL }, s = [gw / this.GW, gh / this.GH];
       this.GW = gw; this.GH = gh; this.grids();
       this.common = {}; const p = [gw * 2, gh * 2];
       // both phase textures share a framebuffer, so go through single targets
@@ -178,7 +179,7 @@ export class Matter {
     this.run('blur', this.bl[1], { uT: aux, uD: [1, 0] }); this.run('blur', this.bl[0], { uT: this.bl[1].tex[0], uD: [0, 1] });
     const P = [this.GW * 2, this.GH * 2];
     for (let i = 0; i < this.tier.phase; i++) {
-      this.run('phase', this.ph[1], { uF: this.ph[0].tex[0], uM: this.ph[0].tex[1], uAux: aux, uP: P, uFirst: i === 0 ? 1 : 0, uFold: s.fold, uAni: s.aniso, uLat: s.latent, uGrow: s.growth * (8 / this.tier.phase), uNuc: s.nucleate, uAnn: s.annealing, uMob: s.mobility, uKb: 0.0019 * (8 / this.tier.phase), uHs: 1 / (60 * this.tier.phase) });
+      this.run('phase', this.ph[1], { uF: this.ph[0].tex[0], uM: this.ph[0].tex[1], uAux: aux, uP: P, uFirst: i === 0 ? 1 : 0, uFold: s.fold, uAni: s.aniso, uLat: s.latent, uGrow: s.growth * (8 / this.tier.phase), uNuc: s.nucleate, uAnn: s.annealing, uMob: s.mobility, uKb: 0.0052 * (8 / this.tier.phase), uHs: 1 / (60 * this.tier.phase) });
       this.ph.reverse();
     }
     this.run('copy', this.phL, { uT: this.ph[0].tex[0] });
@@ -188,7 +189,8 @@ export class Matter {
     this.run('rhs', this.pr[1], { uV: this.gv[0].tex[0], uCell: this.cell.tex[0], uPr: this.pr[0].tex[0] }); this.pr.reverse();
     const n = this.tier.relax; for (let i = 0; i < n; i++) { this.run('pres', this.pr[1], { uPr: this.pr[0].tex[0], uPar: i & 1, uOm: i > n - 3 ? 1 : 1.72 }); this.pr.reverse(); }
     this.run('proj', this.gv[1], { uPr: this.pr[0].tex[0], uV: this.gv[0].tex[0] }); this.gv.reverse();
-    this.run('update', this.pt[1], { ...pt(), uGv: this.gv[0].tex[0], uPh: this.phL.tex[0], uF: this.ph[0].tex[0], uM: this.ph[0].tex[1], uFlip: s.flip, uL: s.spacing, uAgit: this.agit }); this.pt.reverse();
+    this.run('wave', this.wv[1], { uWv: this.wv[0].tex[0], uV: this.gv[0].tex[0], uCell: this.cell.tex[0], uDamp: s.ripple, uAgit: this.agit }); this.wv.reverse();
+    this.run('update', this.pt[1], { ...pt(), uArms: s.arms, uGv: this.gv[0].tex[0], uBl: this.bl[0].tex[0], uPh: this.phL.tex[0], uF: this.ph[0].tex[0], uM: this.ph[0].tex[1], uFlip: s.flip, uL: s.spacing, uAgit: this.agit }); this.pt.reverse();
     this.kick[0] *= 0.8; this.kick[1] *= 0.8;
     for (let i = 0; i < 4; i++) if (this.sh[i * 4 + 3] > 0) { this.sh[i * 4 + 2] += dt; if (this.sh[i * 4 + 2] > 1.6) this.sh[i * 4 + 3] = 0; }
   }
@@ -197,14 +199,14 @@ export class Matter {
 
   render() {
     const gl = this.gl, s = this.sub, c = gl.canvas; this.uniforms(); const pt = { uPos: this.pt[0].tex[0], uVel: this.pt[0].tex[1] };
-    const cellD = this.dens[0].w / (this.GW - 2), rad = 1.9 * cellD, w = cellD * cellD / this.restPerCell / (Math.PI * rad * rad / 3);
+    const cellD = this.dens[0].w / (this.GW - 2), rad = 2.1 * cellD, w = cellD * cellD / this.restPerCell / (Math.PI * rad * rad / 3);
     this.run('dens', this.dens[0], { ...pt, uSize: Math.min(this.maxPoint, rad * 2), uW: w }, this.count, true);
     this.run('blur', this.dens[1], { uT: this.dens[0].tex[0], uD: [1, 0] }); this.run('blur', this.dens[0], { uT: this.dens[1].tex[0], uD: [0, 1] });
     this.run('blur', this.densW[1], { uT: this.dens[0].tex[0], uD: [2, 0] }); this.run('blur', this.densW[0], { uT: this.densW[1].tex[0], uD: [0, 2] });
     this.run('blur', this.densW[1], { uT: this.densW[0].tex[0], uD: [1.6, 0] }); this.run('blur', this.densW[0], { uT: this.densW[1].tex[0], uD: [0, 1.6] });
     const cell = c.width / (this.GW - 2), px = Math.max(1, cell * 0.24), cover = cell * cell / this.restPerCell;
     this.run('ink', this.ink, { ...pt, uPh: this.phL.tex[0], uPx: px, uW: Math.min(1.4, cover / (px * px) * 1.5) }, this.count, true);
-    this.run('comp', null, { uD: this.dens[0].tex[0], uDw: this.densW[0].tex[0], uInk: this.ink.tex[0], uPh: this.phL.tex[0], uF: this.ph[0].tex[0], uM: this.ph[0].tex[1], uGv: this.gv[0].tex[0], uLut: this.lut,
+    this.run('comp', null, { uWv: this.wv[0].tex[0], uD: this.dens[0].tex[0], uDw: this.densW[0].tex[0], uInk: this.ink.tex[0], uPh: this.phL.tex[0], uF: this.ph[0].tex[0], uM: this.ph[0].tex[1], uGv: this.gv[0].tex[0], uLut: this.lut,
       uRes: [c.width, c.height], uCell: cell, uPol: this.polar, uMetal: s.metal, uFlow: s.flowOrder, uDpr: this.dpr, uGam: s.gamma, uTint: s.tint, uInkC: s.ink, uHalo: s.halo, uVap: s.vapour });
   }
 
@@ -237,7 +239,7 @@ export class Matter {
   }
 
   dispose() {
-    this.free(this.pt, this.mom, this.bl, this.cell, this.gv, this.pr, this.ph, this.phL, this.dens, this.densW, this.ink, this.st);
+    this.free(this.pt, this.mom, this.bl, this.cell, this.gv, this.wv, this.pr, this.ph, this.phL, this.dens, this.densW, this.ink, this.st);
     for (const q of Object.values(this.progs)) this.gl.deleteProgram(q.p); this.gl.deleteTexture(this.lut); this.gl.deleteBuffer(this.pbo); this.st = null;
   }
 }

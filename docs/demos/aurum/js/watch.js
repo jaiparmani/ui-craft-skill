@@ -7,13 +7,13 @@ import { buildMovement } from './movement.js';
 
 export const LAYERS = [
   // key, name, sentence shown when the label is chosen
-  ['crystal', 'Crystal', 'Domed sapphire, coated on both sides so the dial stays dark-free under a lamp.'],
+  ['crystal', 'Crystal', 'Domed sapphire, coated on both faces against reflections.'],
   ['bezel', 'Bezel', 'One hundred and forty-four coin-edge teeth, with a polished slope above them.'],
   ['hands', 'Hands', 'Two facets each. One side is always light while the other is dark.'],
   ['dial', 'Dial', 'Engine-turned centre, sunburst field, and small seconds cut as fine circles.'],
   ['plate', 'Main plate', 'Overlapping polished spots keep dust from travelling. The crown stem lives here.'],
   ['train', 'Wheel train', 'Barrel 84, centre 80, third 75, fourth 80 teeth. The fourth turns once a minute.'],
-  ['balance', 'Balance', 'Swings five times every two seconds, and that is what the seconds hand counts.'],
+  ['balance', 'Balance', 'Five beats a second. The seconds hand counts every one.'],
   ['bridges', 'Bridges', 'Striped on top, with a polished bevel on every edge.'],
   ['case', 'Case', 'Thirty-nine millimetres across. Brushed flanks, polished chamfers.'],
   ['back', 'Case back', 'A second sapphire, so you can watch the balance.'],
@@ -23,7 +23,7 @@ export function buildWatch(q) {
   const root = new THREE.Group(), seg = q.high ? 256 : 144, L = {};
   for (const k of ['crystal', 'bezel', 'hands', 'dial', 'case', 'back', 'strap']) root.add(L[k] = new THREE.Group());
   const add = (parent, geo, mat, cast = false) => { const m = new THREE.Mesh(geo, mat); if (cast) m.layers.enable(1); parent.add(m); return m; };
-  const mv = buildMovement(q); mv.group.rotation.y = Math.PI; root.add(mv.group); mv.init();
+  const mv = buildMovement(q); mv.group.rotation.y = Math.PI; mv.group.position.z = -0.03; root.add(mv.group); mv.init();
 
   const gold = {
     pol: finish('pol', { rough: 0.075 }), circ: finish('circ', {}), liny: finish('linz', {}), lin: finish('linz', {}), facetA: finish('pol', { rough: 0.10, crown: 0.10 }), facetB: finish('pol', { rough: 0.10, crown: 0.10 }),
@@ -39,7 +39,7 @@ export function buildWatch(q) {
     const W = 0.40, raw = new THREE.ExtrudeGeometry(s, { depth: W - 0.09, bevelEnabled: true, bevelThickness: 0.045, bevelSize: 0.045, bevelOffset: -0.045, bevelSegments: 3, curveSegments: 24 });
     raw.deleteAttribute('uv'); raw.translate(0, 0, 0.045);
     raw.applyMatrix4(new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1));
-    const p = raw.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), d = p.getX(i); p.setX(i, 1.03 + d * lerp(1, 0.66, smooth(1.5, 2.45, y)) + 0.0); }
+    const p = raw.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), d = p.getX(i); p.setX(i, 1.03 + d * lerp(1, 0.62, (y - 1.28) / 1.17)); }
     const g = toCreasedNormals(raw, 0.5), P = g.attributes.position.array, N = g.attributes.normal.array, bins = { flat: [[], []], bev: [[], []] };
     const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
     for (let i = 0; i < P.length; i += 9) { a.fromArray(P, i); b.fromArray(P, i + 3).sub(a); c.fromArray(P, i + 6).sub(a); b.cross(c); const l = b.length(); if (l < 1e-12) continue; const nx = Math.abs(b.x / l), k = nx > 0.955 || nx < 0.06 ? 'flat' : 'bev'; for (let j = 0; j < 9; j++) { bins[k][0].push(P[i + j]); bins[k][1].push(N[i + j]); } }
@@ -58,14 +58,12 @@ export function buildWatch(q) {
   const flange = finish('circ', { color: [0.80, 0.80, 0.79] }); add(L.bezel, latheOne([[1.70, 0.205, 0], [1.665, 0.205, 0.006], [1.615, 0.022]].map((p) => [...p, 0, 'circ'].slice(0, 4)), { seg, closed: false }), flange);
 
   // ---- crystal
-  const dome = []; for (let i = 0; i <= 14; i++) { const r = 1.655 * (1 - i / 14); dome.push([Math.max(r, 0.0001), 0.325 + 0.075 * (1 - (r / 1.655) ** 2)]); }
   const gl = glass(), edge = finish('pol', { color: [0.80, 0.88, 0.90], rough: 0.05, transparent: true, opacity: 0.42, depthWrite: false });
-  const smoothLathe = (pts, s) => { const g = new THREE.LatheGeometry(pts.map(([r, z]) => new THREE.Vector2(r, z)), s); g.rotateX(Math.PI / 2); g.scale(1, 1, 1); g.computeVertexNormals(); return g; };
-  const gm = add(L.crystal, smoothLathe(dome.reverse().map(([r, z]) => [r, -z]), 128), gl); gm.scale.z = -1; gl.side = THREE.DoubleSide; gm.renderOrder = 20;
+  { const g = new THREE.SphereGeometry(18.3, 96, 24, 0, TAU, 0, Math.asin(1.655 / 18.3)); g.rotateX(Math.PI / 2); g.translate(0, 0, 0.40 - 18.3); add(L.crystal, g, gl).renderOrder = 20; }
   const ge = add(L.crystal, latheOne([[1.695, 0.20, 0], [1.695, 0.292, 0.008], [1.655, 0.325, 0.006], [1.62, 0.327]], { seg, closed: false }), edge); ge.renderOrder = 19;
 
   // ---- dial
-  const dialMat = finish('dial', {}), dialFlat = new THREE.Shape(); dialFlat.absarc(0, 0, 1.62, 0, TAU, false);
+  const dialMat = finish('dial', { env: 0.86 }), dialFlat = new THREE.Shape(); dialFlat.absarc(0, 0, 1.62, 0, TAU, false);
   { const h = new THREE.Path(); h.absarc(0, -0.8, 0.425, 0, TAU, true); dialFlat.holes.push(h); }
   const disc = (shape, z, m, cast) => { const g = new THREE.ShapeGeometry(shape, 128); g.translate(0, 0, z); return add(L.dial, g, m, cast); };
   disc(dialFlat, 0.02, dialMat, true); { const s = new THREE.Shape(); s.absarc(0, -0.8, 0.41, 0, TAU, false); disc(s, -0.008, dialMat); }
@@ -101,11 +99,11 @@ export function buildWatch(q) {
   // ---- back
   const bk = lathe([[1.36, -0.565, 0, 'pol'], [1.40, -0.632, 0.010, 'circ'], [1.64, -0.632, 0.02, 'pol'], [1.73, -0.545, 0.01, 'pol'], [1.73, -0.50, 0, 'pol'], [1.36, -0.50, 0, 'pol']], { seg });
   add(L.back, bk.circ, gold.circ, true); add(L.back, bk.pol, gold.pol, true);
-  { const s = new THREE.CircleGeometry(1.37, 96); s.rotateY(Math.PI); s.translate(0, 0, -0.585); const m = add(L.back, s, glass({ k: 0.8 })); m.renderOrder = 20; }
+  { const s = new THREE.CircleGeometry(1.37, 96); s.rotateY(Math.PI); s.translate(0, 0, -0.585); const m = add(L.back, s, glass({ k: 0.2 })); m.renderOrder = 20; }
   { const n = 6, gs = []; for (let i = 0; i < n; i++) { const b = new THREE.BoxGeometry(0.10, 0.075, 0.02); b.translate(0, 1.685, -0.60); b.rotateZ(TAU * i / n); gs.push(b); } const m = add(L.back, merge(gs), new THREE.MeshStandardMaterial({ color: 0x0c0d0e, roughness: 0.6 })); m.visible = false; }
 
   // ---- strap
-  const leather = finish('leather', { color: [0.205, 0.092, 0.047], rough: 0.6, metal: 0, env: 1.15 }), thread = new THREE.MeshStandardMaterial({ color: 0xcdb994, roughness: 0.85 });
+  const leather = finish('leather', { color: [0.150, 0.066, 0.034], rough: 0.6, metal: 0, env: 1.15 }), thread = new THREE.MeshStandardMaterial({ color: 0xcdb994, roughness: 0.85 });
   for (const sgn of [1, -1]) { const s = strap(q, sgn > 0 ? 7.2 : 8.4); const G = new THREE.Group(); if (sgn < 0) G.rotation.z = Math.PI; add(G, s.body, leather, true); add(G, s.stitch, thread); if (sgn > 0) { const bz = s.end; const sh = new THREE.Shape(); rr(sh, -1.12, -0.32, 2.24, 0.98, 0.22); const ho = new THREE.Path(); rr(ho, -0.92, -0.14, 1.84, 0.62, 0.12); sh.holes.push(ho); const b = plate(sh, { depth: 0.16, bevel: 0.05, seg: 3 }); const BG = new THREE.Group(); BG.position.set(0, bz[0], bz[1] - 0.05); add(BG, b.top, gold.lin); add(BG, merge([b.bevel, b.side, b.bot]), gold.pol, true); G.add(BG); } L.strap.add(G); }
 
   const opts = { metal: 'yellow', dial: 'silver' };
@@ -113,7 +111,7 @@ export function buildWatch(q) {
     Object.assign(opts, o); const mt = METALS[opts.metal].color, d = DIALS[opts.dial];
     for (const k in gold) gold[k].color.setRGB(...mt); dialMat.color.setRGB(...d.color);
     markMat.color.setRGB(...mt); flange.color.setRGB(...(opts.dial === 'blue' ? [0.10, 0.17, 0.34] : [0.80, 0.80, 0.79]));
-    if (d.blued) { handMat.color.setRGB(0.05, 0.115, 0.46); handMat.userData.u.uEnv.value = 1.9; } else { handMat.color.setRGB(...mt); handMat.userData.u.uEnv.value = 1; }
+    if (d.blued) { handMat.color.setRGB(0.05, 0.115, 0.46); handMat.userData.u.uEnv.value = 1.35; } else { handMat.color.setRGB(...mt); handMat.userData.u.uEnv.value = 1; }
     ink.color.set(d.ink); pm.color.set(d.ink);
   }
   style({});
@@ -129,8 +127,8 @@ function rr(s, x, y, w, h, r) { s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.ab
 
 function strap(q, len) {
   // Follow a path that leaves the lugs downwards and then lies flat on the mat.
-  const N = q.high ? 180 : 100, ds = len / N, path = []; let y = 2.02, z = -0.24;
-  for (let i = 0; i <= N; i++) { const s = i * ds, a = -0.95 * (1 - smooth(0.05, 1.5, s)) + 0.03 * smooth(2.5, 7, s); path.push([y, z, a, s]); y += Math.cos(a) * ds; z += Math.sin(a) * ds; }
+  const N = q.high ? 180 : 100, ds = len / N, path = []; let y = 1.99, z = -0.20;
+  for (let i = 0; i <= N; i++) { const s = i * ds, a = -0.62 * (1 - smooth(0.1, 1.7, s)) + 0.03 * smooth(2.5, 7, s); path.push([y, z, a, s]); y += Math.cos(a) * ds; z += Math.sin(a) * ds; }
   const M = 40, p = [], idx = [], st = [];
   const half = (s) => { const end = len - s; let w = lerp(0.985, 0.80, smooth(0, 4.5, s)); if (end < 0.75) w *= Math.sqrt(clamp(1 - (1 - end / 0.75) ** 2 * 0.98)); return w; };
   const th = (s) => lerp(0.36, 0.17, smooth(0.1, 3.4, s));

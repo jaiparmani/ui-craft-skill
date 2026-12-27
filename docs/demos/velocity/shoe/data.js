@@ -5,12 +5,12 @@ export const COLORS = [
 ].map(([name, hex]) => ({ name, hex }));
 export const ZONES = [
   { id: 'upper', name: 'Upper', parts: ['knit', 'tongue'], finishes: ['Knit', 'Mesh', 'Ripstop'], price: [0, 0, 10], view: 'side' },
-  { id: 'overlay', name: 'Overlays', parts: ['stay', 'toe'], finishes: ['Suede', 'Nubuck', 'Film'], price: [0, 0, 0], view: 'front' },
+  { id: 'overlay', name: 'Overlays', parts: ['stay', 'toe', 'eyelets'], finishes: ['Suede', 'Nubuck', 'Film'], price: [0, 0, 0], view: 'front' },
   { id: 'clip', name: 'Heel clip', parts: ['clip', 'mark'], finishes: ['Clear', 'Frosted', 'Solid'], price: [0, 0, 0], view: 'rear' },
   { id: 'laces', name: 'Laces', parts: ['lace', 'thread', 'tab'], finishes: ['Flat', 'Waxed', 'Reflective'], price: [0, 0, 5], view: 'top' },
   { id: 'foam', name: 'Foam', parts: ['foamTop', 'foamLow'], finishes: ['Soft', 'Medium', 'Firm'], price: [0, 0, 0], view: 'side' },
   { id: 'plate', name: 'Plate', parts: ['plate'], finishes: ['Carbon', 'Glass', 'Nylon'], price: [0, -20, -45], view: 'low' },
-  { id: 'outsole', name: 'Outsole', parts: ['outsole', 'lugs', 'eyelets'], finishes: ['Blown', 'Gum', 'Clear'], price: [0, 0, 0], view: 'sole' },
+  { id: 'outsole', name: 'Outsole', parts: ['outsole', 'lugs'], finishes: ['Blown', 'Gum', 'Clear'], price: [0, 0, 0], view: 'sole' },
 ];
 export const BASE = 245;
 // Foam behaviour. depth in mm under full press, k and c drive the spring you feel when it lets go.

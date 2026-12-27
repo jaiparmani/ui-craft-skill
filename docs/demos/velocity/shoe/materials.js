@@ -32,11 +32,11 @@ const T = {
   }, { strength: 1.5, shade: (x, y, h) => 0.66 + 0.6 * h }),
   mesh: () => tile('mesh', 9, (x, y) => { const h = hex(x, y); return sm(0.30, 0.62, h) * 0.6 + 0.05 * noise(x * 80, y * 80, 80); }, { strength: 1.8, shade: (x, y) => { const h = hex(x, y); return 0.2 + 0.8 * sm(0.3, 0.46, h); } }),
   ripstop: () => tile('rip', 10, (x, y) => { const w = (Math.sin(x * Math.PI * 40) * Math.sin(y * Math.PI * 40)) * 0.1, g = Math.max(sm(0.86, 0.95, fr(x * 2)) * sm(1, 0.95, fr(x * 2)), sm(0.86, 0.95, fr(y * 2)) * sm(1, 0.95, fr(y * 2))); return 0.3 + w + g * 0.55; }, { strength: 1.1, shade: (x, y, h) => 0.9 + 0.14 * h }),
-  suede: () => tile('suede', 26, (x, y) => fbm(x, y, 24, 3, 2) * 0.9, { strength: 1.0, shade: (x, y, h) => 0.74 + 0.22 * fbm(x, y, 5, 3, 9) + 0.2 * h }),
+  suede: () => tile('suede', 26, (x, y) => fbm(x, y, 56, 2, 2) * 0.8, { strength: 0.42, px: 512, shade: (x, y, h) => 0.74 + 0.22 * fbm(x, y, 5, 3, 9) + 0.2 * h }),
   nubuck: () => tile('nubuck', 16, (x, y) => fbm(x, y, 48, 2, 4) * 0.5, { strength: 0.7, shade: (x, y, h) => 0.9 + 0.14 * fbm(x, y, 6, 3, 3) }),
   foam: (k) => tile('foam' + k, 30, (x, y) => 0.6 * cells(x, y, 34), { strength: 0.28, px: 512, shade: (x, y) => { // flecks of ground-up foam; denser foam carries more
     let s = 1; const n = 26; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const X = Math.floor(x * n) + i, Y = Math.floor(y * n) + j, a = ((X % n) + n) % n, b = ((Y % n) + n) % n; if (hash(a, b, 7) > [0.86, 0.76, 0.62][k]) continue; const dx = x * n - X - hash(a, b, 1), dy = y * n - Y - hash(a, b, 2), r = 0.05 + 0.13 * hash(a, b, 3); if (hash(a, b, 7) < [0.12, 0.2, 0.34][k] && Math.hypot(dx, dy * (0.7 + hash(a, b, 4) * 0.6)) < r) s = 0.62 + 0.25 * hash(a, b, 5); } return s; } }),
-  carbon: () => tile('carbon', 12, (x, y) => tw(x, y).h * 0.5, { strength: 0.7, shade: (x, y) => { const t = tw(x, y); return t.a ? 0.72 + 0.28 * t.f : 0.4 + 0.25 * t.f; } }),
+  carbon: () => tile('carbon', 12, (x, y) => tw(x, y).h * 0.5, { strength: 0.7, shade: (x, y) => { const t = tw(x, y); return t.a ? 0.62 + 0.38 * t.f : 0.28 + 0.2 * t.f; } }),
   glass: () => tile('glass', 10, (x, y) => tw(x, y, 10).h * 0.35, { strength: 0.6, shade: (x, y) => (tw(x, y, 10).a ? 0.95 : 0.8) }),
   grain: () => tile('grain', 9, (x, y) => fbm(x, y, 24, 2, 5) * 0.5, { strength: 0.6 }),
   weave: () => tile('weave', 4, (x, y) => { const a = fr(x * 3 + y * 3), b = fr(x * 3 - y * 3); return Math.sin(a * Math.PI) * 0.4 + Math.sin(b * Math.PI) * 0.4; }, { strength: 0.9, px: 128, shade: (x, y, h) => 0.72 + 0.4 * h }),
@@ -50,7 +50,7 @@ export const shared = {
   uLoad: { value: new THREE.Vector2(0, 40) }, uPress: { value: new THREE.Vector4(0, 0, 0, 0) }, uPressN: { value: new THREE.Vector4(0, 0, 1, 16) }, uKey: { value: new THREE.Vector3(0, 1, 0) },
 };
 const DEFORM = `
-uniform vec2 uLoad; uniform vec4 uPress; uniform vec4 uPressN; varying vec3 vShoe;
+uniform vec2 uLoad; uniform vec4 uPress; uniform vec4 uPressN; varying vec3 vShoe; varying float vDent;
 vec3 loadShoe(vec3 p){
   float c = uLoad.x * exp(-pow((p.x - uLoad.y) / 95.0, 2.0));
   float t = clamp(p.y / 46.0, 0.0, 1.0);
@@ -59,7 +59,7 @@ vec3 loadShoe(vec3 p){
   return p;
 }
 vec3 pressShoe(vec3 p, inout vec3 n){
-  vec3 d = p - uPress.xyz; float r2 = dot(d, d) / (uPressN.w * uPressN.w), g = uPress.w * exp(-r2);
+  vec3 d = p - uPress.xyz; float r2 = dot(d, d) / (uPressN.w * uPressN.w), g = uPress.w * exp(-r2) * smoothstep(55.0, 41.0, p.y); vDent = g;
   float ring = 0.16 * uPress.w * r2 * exp(-r2 * 0.7);          // foam pushed aside swells round the dent
   n = normalize(n + (-2.0 * d / (uPressN.w * uPressN.w)) * g * 0.85);
   return p - uPressN.xyz * g + n * ring;
@@ -70,9 +70,9 @@ function patch(m, { soft = 0, press = false } = {}) {
     Object.assign(s.uniforms, shared, m.userData.u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + DEFORM)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nvec3 shoeP = position; ${press ? 'shoeP = pressShoe(shoeP, objectNormal);' : ''} shoeP = loadShoe(shoeP);`)
-      .replace('#include <begin_vertex>', 'vec3 transformed = shoeP; vShoe = position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uA, uB, uKey; uniform float uWipe, uGlow; varying vec3 vShoe;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\n float w = smoothstep(uWipe + 9.0, uWipe - 9.0, vShoe.x + vShoe.y * 0.35); diffuseColor.rgb *= mix(uA, uB, w);')
+      .replace('#include <begin_vertex>', `vec3 transformed = shoeP; vShoe = position; ${press ? '' : 'vDent = 0.0;'}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uA, uB, uKey; uniform float uWipe, uGlow; varying vec3 vShoe; varying float vDent;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n float w = smoothstep(uWipe + 9.0, uWipe - 9.0, vShoe.x + vShoe.y * 0.35); diffuseColor.rgb *= mix(uA, uB, w) * (1.0 - 0.055 * clamp(vDent, 0.0, 10.0));')
       .replace('#include <opaque_fragment>', `${soft ? `{ float wr = 0.5 + 0.5 * dot(normal, normalize((viewMatrix * vec4(uKey, 0.0)).xyz)); outgoingLight += pow(diffuseColor.rgb, vec3(1.25)) * ${soft.toFixed(2)} * wr * wr; }` : ''}
         outgoingLight += (vec3(0.25) + diffuseColor.rgb) * uGlow * (0.35 + 0.65 * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0));
         #include <opaque_fragment>`);
@@ -96,7 +96,7 @@ const BUILD = {
   clip: [(lite) => phys({ roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06, ior: 1.5, side: THREE.FrontSide, ...(lite ? { transparent: true, opacity: 0.72 } : { transmission: 0.82, thickness: 5, attenuationDistance: 40 }) }), (lite) => phys({ roughness: 0.5, ior: 1.45, ...(lite ? { transparent: true, opacity: 0.85 } : { transmission: 0.62, thickness: 6 }) }), () => phys({ roughness: 0.3, clearcoat: 0.35, clearcoatRoughness: 0.25 })],
   laces: [() => phys({ ...tex(T.weave()), roughness: 0.85 }), () => phys({ ...tex(T.weave(), 0.5), roughness: 0.35, clearcoat: 0.25, clearcoatRoughness: 0.4 }), () => phys({ ...tex(T.weave(), 0.6), roughness: 0.28, metalness: 0.55 })],
   foam: [0, 1, 2].map((k) => () => phys({ ...tex(T.foam(k), [0.5, 0.7, 0.9][k]), roughness: [0.55, 0.66, 0.78][k] }, { soft: [0.3, 0.22, 0.14][k], press: true })),
-  plate: [() => phys({ ...tex(T.carbon(), 0.5), roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08, metalness: 0.2 }), () => phys({ ...tex(T.glass(), 0.6), roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15 }), () => phys({ roughness: 0.5, normalMap: T.grain().normal, normalScale: new THREE.Vector2(0.2, 0.2) })],
+  plate: [() => phys({ ...tex(T.carbon(), 0.5), roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.7 }), () => phys({ ...tex(T.glass(), 0.6), roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15 }), () => phys({ roughness: 0.5, normalMap: T.grain().normal, normalScale: new THREE.Vector2(0.2, 0.2) })],
   outsole: [() => phys({ normalMap: T.grain().normal, normalScale: new THREE.Vector2(0.7, 0.7), roughness: 0.88 }), () => phys({ normalMap: T.grain().normal, normalScale: new THREE.Vector2(0.3, 0.3), roughness: 0.55, clearcoat: 0.15, clearcoatRoughness: 0.5 }, { soft: 0.12 }), () => phys({ roughness: 0.25, clearcoat: 0.7, clearcoatRoughness: 0.15 }, { soft: 0.3 })],
   lining: [() => phys({ ...tex(T.nubuck(), 1), roughness: 1, sheen: 0.2, sheenRoughness: 0.6, sheenColor: RIM })],
   tint: [() => phys({ roughness: 0.35, clearcoat: 0.4, clearcoatRoughness: 0.2 })],

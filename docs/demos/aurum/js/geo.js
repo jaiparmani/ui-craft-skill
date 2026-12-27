@@ -2,10 +2,8 @@
 import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from '../../../vendor/three-addons.min.js';
 
-export const TAU = Math.PI * 2;
-export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-export const lerp = (a, b, t) => a + (b - a) * t;
-export const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+import { TAU, clamp, lerp, smooth } from './util.js';
+export { TAU, clamp, lerp, smooth };
 
 const build = (pos, nor, idx) => {
   const g = new THREE.BufferGeometry();
@@ -22,7 +20,7 @@ function runs(points, closed, filletMat = 'pol') {
   const at = (i) => points[(i + n) % n];
   const dir = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
   const ends = points.map((p, i) => {
-    if ((!closed && (i === 0 || i === n - 1)) || !p[2]) return { a: p, b: p };
+    if ((!closed && (i === 0 || i === n - 1)) || !p[2]) return { a: [p[0], p[1]], b: [p[0], p[1]] };
     const d0 = dir(p, at(i - 1)), d1 = dir(p, at(i + 1)), f = p[2];
     return { a: [p[0] + d0[0] * f, p[1] + d0[1] * f], b: [p[0] + d1[0] * f, p[1] + d1[1] * f], arc: true };
   });
@@ -164,7 +162,7 @@ export function contour(f, { size = 1.65, n = 200, step = 0.028 } = {}) {
     for (let i = 0; i < loop.length; i++) { const a = loop[i], b = loop[(i + 1) % loop.length]; len += Math.hypot(b[0] - a[0], b[1] - a[1]); acc.push(len); }
     const m = Math.max(16, Math.round(len / step)); let out = [];
     for (let i = 0, s = 0; i < m; i++) { const d = len * i / m; while (acc[s + 1] < d) s++; const a = loop[s], b = loop[(s + 1) % loop.length], t = (d - acc[s]) / (acc[s + 1] - acc[s] || 1); out.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t)]); }
-    for (let pass = 0; pass < 2; pass++) out = out.map((p, i) => { const a = out[(i + m - 1) % m], b = out[(i + 1) % m]; return [(a[0] + b[0]) * 0.25 + p[0] * 0.5, (a[1] + b[1]) * 0.25 + p[1] * 0.5]; });
+    for (let pass = 0; pass < 7; pass++) out = out.map((p, i) => { const a = out[(i + m - 1) % m], b = out[(i + 1) % m]; return [(a[0] + b[0]) * 0.25 + p[0] * 0.5, (a[1] + b[1]) * 0.25 + p[1] * 0.5]; });
     const area = out.reduce((s, p, i) => { const q = out[(i + 1) % m]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
     loops.push({ pts: out, area });
   }

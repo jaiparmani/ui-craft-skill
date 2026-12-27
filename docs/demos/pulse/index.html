@@ -1,0 +1,94 @@
+<!doctype html>
+<!--
+PULSE, a strength-training log. Brief.
+Audience: someone lifting alone, mid-session: sweaty hands, tired, phone on the floor or a bench, an arm's length away.
+Template refused: black screen, neon green, three activity rings, gradient stat cards, motivational quote.
+Material: a municipal weight room. Pale eau-de-nil painted wall, black rubber floor with coloured flecks, painted rack
+  steel, calibrated plates in their competition colours, three referee lamps, a scoreboard clock, a paper training log.
+Departures: 1 structure: the bar is the weight control, and today's plan is a list of loaded bars, not cards;
+  2 colour: the only strong colours are plates (they mean kilograms); 3 voice: log notation (120 x 5 5 5) and plain facts.
+Signature: "load the bar". Drag or flick a plate from the rack; its twin rises on the other side; both knock home.
+  Plate springs carry mass (a 25 trails the finger, a 1.25 snaps), and the loaded bar dips slower the more it holds.
+Input map: add plate = drag / tap / flick, click, digits 1-7 or Enter on a rack button. Remove = flick off / tap the plate,
+  Shift+digit or Backspace, Strip bar button. Weight = also - and + (hold to repeat), typed number, arrow keys.
+  Set = Log button, Enter on the bar, swipe right, tick box. Reorder = drag handle, arrow keys, Move up/down buttons.
+  Sheet = drag, button, Esc, Back. Details = long press or tap the name / Details button.
+-->
+<html lang="en-GB" data-wall="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pulse training log</title>
+<meta name="description" content="A strength log you load like a bar: drag the plates on, log the set, rest until the clock says go.">
+<meta name="theme-color" content="#c4d3c8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Pulse">
+<link rel="preload" href="fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body data-view="today">
+<div class="app">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <a class="brand" href="#today" aria-label="Pulse, today">Pulse</a>
+    <a id="back" class="sq" href="#today" aria-label="Back to today. The workout stays open">&#8592;</a>
+    <h1 id="title">Load the bar, log the set</h1>
+    <span id="pos"></span>
+    <nav class="tabs" aria-label="Main">
+      <a href="#today" data-nav="today">Today</a><a href="#strength" data-nav="strength">Strength</a><a href="#log" data-nav="log">Log</a>
+    </nav>
+    <button class="line" id="card-btn" aria-expanded="false" aria-controls="card">Card</button>
+    <button class="line" id="set-btn" data-act="settings">Settings</button>
+  </header>
+  <p id="nosave" hidden>This browser is not saving anything. You can train, but closing this tab loses the log. <button class="link" data-act="export">Save a copy</button></p>
+  <main id="main" tabindex="-1">
+    <section id="today" aria-label="Today and this week">
+      <p class="lead">Pulse is a strength-training log for use between sets. Drag plates on to the bar, tap once to log, and rest until the clock says go.</p>
+      <div class="bigbar still"><svg class="mini" width="219" height="120" viewBox="0 0 219.4 120" aria-hidden="true"><defs><linearGradient id="m120" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".22" stop-color="#fff" stop-opacity=".28"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient><linearGradient id="m120s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a8488"/><stop offset=".25" stop-color="#f0f3f4"/><stop offset=".7" stop-color="#737d81"/><stop offset="1" stop-color="#939da0"/></linearGradient></defs><rect x="0" y="55.13513513513514" width="55.13513513513514" height="9.72972972972973" fill="url(#m120s)"/><rect x="43.78378378378378" y="43.78378378378378" width="9.72972972972973" height="32.432432432432435" rx="1" fill="url(#m120s)"/><rect x="55.13513513513514" y="51.08108108108108" width="164.2" height="17.83783783783784" fill="url(#m120s)"/><rect x="55.1" y="1.0" width="40.3" height="118.0" rx="3.9" fill="#c5202b"/><rect x="55.1" y="1.0" width="40.3" height="118.0" rx="3.9" fill="url(#m120)"/><text transform="translate(75.3 60.0) rotate(90)" text-anchor="middle" dominant-baseline="central" font-size="37.1" fill="#fff">25</text><rect x="96.4" y="1.0" width="40.3" height="118.0" rx="3.9" fill="#c5202b"/><rect x="96.4" y="1.0" width="40.3" height="118.0" rx="3.9" fill="url(#m120)"/><text transform="translate(116.6 60.0) rotate(90)" text-anchor="middle" dominant-baseline="central" font-size="37.1" fill="#fff">25</text><rect x="137.7" y="24.6" width="28.3" height="70.8" rx="3.9" fill="#f2f1ea"/><rect x="137.7" y="24.6" width="28.3" height="70.8" rx="3.9" fill="url(#m120)"/><text transform="translate(151.9 60.0) rotate(90)" text-anchor="middle" dominant-baseline="central" font-size="26.1" fill="#1b1a12">5</text><rect x="167.0" y="30.5" width="25.4" height="59.0" rx="3.9" fill="#26282a"/><rect x="167.0" y="30.5" width="25.4" height="59.0" rx="3.9" fill="url(#m120)"/><text transform="translate(179.7 60.0) rotate(90)" text-anchor="middle" dominant-baseline="central" font-size="23.3" fill="#fff">2.5</text></svg></div>
+      <noscript><p class="lead">The log runs in your browser, so it needs JavaScript. Nothing you enter leaves this device.</p></noscript>
+    </section>
+    <section id="strength" aria-label="Strength over time" hidden></section>
+    <section id="log-view" aria-label="Training log" hidden></section>
+    <section id="summary" aria-label="Workout summary" hidden></section>
+    <section id="lift" aria-label="Workout" hidden>
+      <div class="work" id="board" data-state="call">
+        <div id="clock" hidden><p id="clock-label">Rest</p><div class="clock"><b role="timer"></b></div><div class="clock lit" aria-hidden="true"><b></b></div></div>
+        <div id="call"></div>
+        <ol id="lamps" aria-label="Sets"></ol>
+        <div id="rest-btns" hidden><button class="line" id="rest-less" aria-label="15 seconds less rest">&#8722;15 s</button><button class="line" id="rest-skip">Skip rest</button><button class="line" id="rest-more" aria-label="15 seconds more rest">+15 s</button></div>
+        <p id="note"></p>
+      </div>
+      <div class="work" id="stage" role="group" tabindex="0" aria-label="The bar. Number keys add plates, Shift and a number takes one off, up and down arrows change the weight, Enter logs the set.">
+        <canvas id="bar" aria-hidden="true"></canvas>
+        <button class="line" id="strip">Strip bar</button>
+        <div id="rack"></div>
+      </div>
+      <div class="work" id="controls">
+        <div class="ctl" id="weight-box"><p id="each"></p><button class="st" id="w-dn" aria-label="Less weight">&#8722;</button><span class="num"><input id="w" aria-label="Weight" inputmode="decimal" autocomplete="off" enterkeyhint="done"><i id="w-unit" aria-hidden="true">kg</i></span><button class="st" id="w-up" aria-label="More weight">+</button></div>
+        <div class="ctl"><label for="r">Reps</label><button class="st" id="r-dn" aria-label="Fewer reps">&#8722;</button><input id="r" inputmode="numeric" autocomplete="off" enterkeyhint="done"><button class="st" id="r-up" aria-label="More reps">+</button></div>
+        <button class="go" id="log">Log set</button>
+      </div>
+      <div id="card-scrim" hidden></div>
+      <aside id="card" aria-label="Training card">
+        <div id="card-grip"><button id="card-toggle" aria-expanded="false" aria-controls="card-body"><span class="t">Training card</span><span id="card-sum"></span></button></div>
+        <div id="card-body"><ol id="card-list"></ol><div class="card-f"><button class="line" id="card-undo">Undo</button><button class="line" id="card-finish">Finish workout</button><button class="line" id="card-discard">Discard</button></div></div>
+      </aside>
+    </section>
+  </main>
+  <footer class="foot"><a href="../../index.html#demos">Demo index</a><span>A fictional product. Not medical advice.</span></footer>
+  <div id="strip-rest" hidden><span id="strip-text"></span><a class="line" href="#lift">Return</a></div>
+  <div id="toast" hidden><span id="toast-text" role="status"></span><button id="toast-btn"></button><button id="toast-x" aria-label="Dismiss">&#215;</button></div>
+  <p id="live" class="sr" aria-live="polite"></p>
+  <div class="modal" id="modal" hidden>
+    <div id="scrim"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div id="sheet-grip"><h2 id="sheet-title" tabindex="-1"></h2><button class="sq" id="sheet-x" data-nodrag aria-label="Close">&#215;</button></div>
+      <div id="sheet-body"></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

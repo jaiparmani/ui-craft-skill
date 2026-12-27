@@ -1,0 +1,140 @@
+<!doctype html>
+<!-- NOCTURNE brief
+Audience: someone awake at one in the morning who wants a record on, and the lights low.
+Template refused: near-black app, blurred artwork behind a centred rounded cover, thin pink progress bar.
+Material: a seventies receiver. Back-lit tuning glass, weighted flywheel, printed sleeve under a lamp.
+Departures: structure (the running order is one long tuning scale and leads the screen); colour (the room is
+painted from the sleeve, light or dark, every pair checked by calculation); type (wide faceplate letters that
+stretch to fill the line).
+Signature: "tune the flywheel". Drag the scale and the real recording is heard under the needle, it has weight,
+catches at each section of the piece, and runs through static into the next station.
+Input map: drag, flick or tap the glass; turn the knob; wheel; arrows, Shift+arrows, Home/End on the slider;
+previous/next and section buttons. Feel: heavy, damped, precise. -->
+<html lang="en" data-size="desk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nocturne, a record player for late listening</title>
+<meta name="description" content="Eight original pieces on three releases, played on a tuning dial. Installs, works offline.">
+<meta name="theme-color" content="#0f4642">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Nocturne">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icons/favicon.png"><link rel="apple-touch-icon" href="assets/icons/apple-180.png">
+<link rel="preload" href="fonts/anybody-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem('nocturne.room');if(t)document.documentElement.style.cssText=t}catch(e){}document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<svg hidden><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.2v15.6L20 12z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M4 5v14l11-7zM17 5h3v14h-3z"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M20 5v14L9 12zM4 5h3v14H4z"/></symbol>
+<symbol id="i-shuffle" viewBox="0 0 24 24"><path class="s" d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18.5 4 21.5 7l-3 3M18.5 14l3 3-3 3"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><path class="s" d="M4 11V9a3 3 0 0 1 3-3h13M17 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H4M7 21l-3-3 3-3"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path class="s f" d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M4 10.5h3v3H4zM10.5 10.5h3v3h-3zM17 10.5h3v3h-3z"/></symbol>
+<symbol id="i-grip" viewBox="0 0 24 24"><path class="s" d="M5 9h14M5 15h14"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path class="s" d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path class="s" d="M5 9l7 7 7-7"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path class="s" d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path class="s" d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5 20 20"/></symbol>
+<symbol id="i-queue" viewBox="0 0 24 24"><path class="s" d="M4 6h16M4 12h16M4 18h9"/></symbol>
+<symbol id="i-shelf" viewBox="0 0 24 24"><path class="s" d="M5 4v16M9.5 4v16M13.5 4.5 19 19.5M3 20.5h18"/></symbol>
+<symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="s w" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path class="s" d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path class="s" d="M12 5v14M5 12h14"/></symbol>
+</defs></svg>
+<a class="skip" href="#page">Skip to the library</a>
+
+<header class="brand">
+  <h1>Nocturne</h1>
+  <p>Eight pieces for late listening</p>
+  <a class="demo" href="../../index.html#demos">Demo index</a>
+</header>
+
+<div class="player" id="player" role="region" aria-label="Player">
+  <section class="dial" aria-label="Tuning dial">
+    <div class="glass" id="glass" role="slider" tabindex="0" aria-label="Position in the piece" aria-valuemin="0" aria-valuemax="62" aria-valuenow="0" aria-valuetext="Loading"><canvas id="scale" aria-hidden="true"></canvas>
+      <div class="ghost" id="ghost" hidden aria-hidden="true"><span></span></div></div>
+  </section>
+  <div class="knob-well" aria-hidden="true"><div class="knob" id="knob"><svg class="cap-still" viewBox="0 0 200 200"><circle cx="100" cy="100" r="97" class="skirt"/><circle cx="100" cy="100" r="80" fill="url(#lit)" class="cap"/><circle cx="100" cy="100" r="79" class="rim"/></svg><svg class="spin" viewBox="0 0 200 200"><defs><linearGradient id="lit" x1=".15" y1="0" x2=".8" y2="1"><stop offset="0" class="l1"/><stop offset="1" class="l2"/></linearGradient></defs><g id="knurl"></g><circle cx="100" cy="42" r="12" class="dimple"/></svg></div></div>
+
+  <div class="ctrl" role="group" aria-label="Playback">
+    <div class="read"><b id="r-time">0:00</b><span class="sect"><button class="ic" id="s-prev" aria-label="Previous section" data-tip="Previous section (Shift ←)"><svg><use href="#i-back"/></svg></button><span id="r-sect"></span><button class="ic turn" id="s-next" aria-label="Next section" data-tip="Next section (Shift →)"><svg><use href="#i-back"/></svg></button></span><b id="r-left">0:00</b></div>
+    <div class="keys">
+      <button class="ic" id="shuffle" aria-pressed="false" aria-label="Shuffle" data-tip="Shuffle (S)"><svg><use href="#i-shuffle"/></svg></button>
+      <button class="ic" id="prev" aria-label="Previous" data-tip="Previous (P)"><svg><use href="#i-prev"/></svg></button>
+      <button class="go" id="play" aria-label="Play" data-tip="Play (Space)"><svg><use href="#i-play"/></svg></button>
+      <button class="ic" id="next" aria-label="Next" data-tip="Next (N)"><svg><use href="#i-next"/></svg></button>
+      <button class="ic" id="repeat" aria-label="Repeat: off" data-tip="Repeat (R)"><svg><use href="#i-repeat"/></svg><i></i></button>
+    </div>
+    <div class="extra">
+      <label class="sleep"><span>Sleep</span><select id="sleep" aria-label="Sleep timer"><option value="off">off</option><option value="piece">after this piece</option><option value="15">in 15 minutes</option><option value="30">in 30 minutes</option><option value="60">in an hour</option></select></label>
+      <div class="vol"><button class="ic" id="mute" aria-pressed="false" aria-label="Mute" data-tip="Mute (M)"><svg><use href="#i-vol"/></svg></button><input type="range" id="volume" min="0" max="100" aria-label="Volume"></div>
+      <a class="ic to-queue" href="#/queue" aria-label="Queue"><svg><use href="#i-queue"/></svg></a>
+      <button class="ic" id="settings" aria-label="Shortcuts and settings" data-tip="Shortcuts (?)"><svg><use href="#i-gear"/></svg></button>
+    </div>
+  </div>
+
+  <section class="now" aria-labelledby="t-title">
+    <button class="ic shut" id="shut" aria-label="Close player"><svg><use href="#i-down"/></svg></button>
+    <div class="sleeve" id="sleeve"><img id="art" src="assets/covers/last-tram-home.webp" width="1000" height="1000" alt="Sleeve of Last Tram Home: sodium street lamps recede towards a small lit tram"></div>
+    <div class="label">
+      <div class="names"><h2 id="t-title">Platform Lights</h2><p><span id="t-artist">The Night Depot</span>, <a id="t-release" href="#/r/last-tram-home">Last Tram Home</a></p></div>
+      <button class="ic" id="like" aria-pressed="false" aria-label="Like" data-tip="Like (F)"><svg><use href="#i-heart"/></svg></button>
+      <button class="ic" id="now-more" aria-haspopup="menu" aria-label="More for this piece"><svg><use href="#i-more"/></svg></button>
+    </div>
+    <div class="fault" id="fault" role="alert" hidden></div>
+    <ol class="sections" id="sections" aria-label="Sections of this piece"></ol>
+  </section>
+
+  <div class="mini" id="mini">
+    <button class="mini-open" id="mini-open" aria-label="Open player"><span class="slot"></span><span class="mt"><b id="m-title">Platform Lights</b><small id="m-sub">The Night Depot</small></span></button>
+    <button class="ic" id="m-play" aria-label="Play"><svg><use href="#i-play"/></svg></button>
+    <button class="ic" id="m-next" aria-label="Next"><svg><use href="#i-next"/></svg></button>
+    <span class="mini-line" aria-hidden="true"></span>
+  </div>
+</div>
+
+<main>
+  <section class="lib" id="lib" aria-label="Library">
+    <form class="find" id="find" role="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Title, artist or instrument" aria-label="Search"></form>
+    <div id="page" tabindex="-1">
+      <noscript><p>The dial needs JavaScript. The music does not:</p>
+        <h2>Last Tram Home, The Night Depot</h2><p>Platform Lights</p><audio controls preload="none" src="assets/audio/platform-lights.mp3"></audio><p>Depot Cat</p><audio controls preload="none" src="assets/audio/depot-cat.mp3"></audio><p>Terminus</p><audio controls preload="none" src="assets/audio/terminus.mp3"></audio>
+        <h2>Moth Hours, Ilse Marrow</h2><p>Paper Wings</p><audio controls preload="none" src="assets/audio/paper-wings.mp3"></audio><p>Lampshade in Five</p><audio controls preload="none" src="assets/audio/lampshade.mp3"></audio><p>Window, 3 a.m.</p><audio controls preload="none" src="assets/audio/window-3am.mp3"></audio>
+        <h2>Signal Station, Low Water</h2><p>Fog Signals</p><audio controls preload="none" src="assets/audio/fog-signals.mp3"></audio><p>Nine Fathoms</p><audio controls preload="none" src="assets/audio/nine-fathoms.mp3"></audio></noscript>
+    </div>
+  </section>
+  <section class="queue" id="queue" aria-label="Queue"></section>
+</main>
+
+<nav class="tabs" aria-label="Main">
+  <a href="#/" data-tab="home"><svg><use href="#i-shelf"/></svg>Library</a>
+  <a href="#/search" data-tab="search"><svg><use href="#i-search"/></svg>Search</a>
+  <a href="#/queue" data-tab="queue"><svg><use href="#i-queue"/></svg>Queue</a>
+</nav>
+
+<div class="menu" id="menu" role="menu" hidden></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="sr" id="say" aria-live="polite"></div>
+<div class="tip" id="tip" aria-hidden="true" hidden></div>
+
+<dialog id="help" aria-labelledby="help-t">
+  <form method="dialog"><h2 id="help-t">Shortcuts and settings</h2><button class="ic" aria-label="Close"><svg><use href="#i-close"/></svg></button></form>
+  <dl>
+    <div><dt><kbd>Space</kbd></dt><dd>Play or pause</dd></div><div><dt><kbd>N</kbd> <kbd>P</kbd></dt><dd>Next, previous</dd></div>
+    <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Back or on 5 seconds</dd></div><div><dt><kbd>Shift</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous or next section</dd></div>
+    <div><dt><kbd>-</kbd> <kbd>+</kbd></dt><dd>Volume</dd></div><div><dt><kbd>M</kbd></dt><dd>Mute</dd></div>
+    <div><dt><kbd>S</kbd> <kbd>R</kbd></dt><dd>Shuffle, repeat</dd></div><div><dt><kbd>F</kbd></dt><dd>Like this piece</dd></div>
+    <div><dt><kbd>/</kbd></dt><dd>Search</dd></div><div><dt><kbd>Q</kbd></dt><dd>Go to the queue</dd></div>
+    <div><dt><kbd>Ctrl</kbd> or <kbd>⌘</kbd> <kbd>Z</kbd></dt><dd>Undo</dd></div><div><dt><kbd>?</kbd></dt><dd>This sheet</dd></div>
+  </dl>
+  <p class="hint">In the queue, focus a handle and press the up or down arrow to move a piece.</p>
+  <label class="check"><input type="checkbox" id="tunesound"> Hear the recording and static while tuning</label>
+  <div id="install"></div>
+</dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>

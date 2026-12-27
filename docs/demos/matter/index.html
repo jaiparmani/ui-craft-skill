@@ -1,0 +1,91 @@
+<!doctype html>
+<!--
+MATTER. Brief.
+Audience: anyone with a minute to spare, and the person they show it to.
+Template refused: black page, additive neon particles, a noise shader on a loop, "drag to interact".
+Material: a specimen on a glass slide under a polarising microscope, with an engraved thermometer beside it.
+Three departures:
+  Structure: the page is one slide (frosted label end, glass cell, thermometer). No hero, no sections.
+  Colour: nothing is coloured by a palette. Between polarisers, only ordered or strained matter shows colour,
+          so freezing is a burst of colour, a hot finger leaves stress fringes, and a gas is only a shadow on the plate.
+  Voice: readings, not narration. The state word and the kelvin number are the only commentary.
+Signature: melt a hole in a crystal with a finger, let go, and watch new grains close it.
+Input map:
+  heat here     press            H on the focused plate       Heat button (hold)
+  cool here     two fingers      C, or Shift + press          Cool button (hold)
+  stir          drag             arrow keys move the probe    Shake button
+  shock         flick, tap       Space                        Shake button
+  temperature   drag the scale   arrows, Page Up / Page Down  phase names on the scale
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matter: one substance, four states</title>
+<meta name="description" content="Heat, cool, stir and shake a simulated substance and watch the same particles crystallise, flow, boil and ionise.">
+<meta name="theme-color" content="#cdd6d0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f3f5f2' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23d9682b' d='M16 3l11.3 6.5v13L16 29 4.7 22.5v-13z'/%3E%3Cpath fill='%236a3f9c' d='M16 10l5.2 3v6L16 22l-5.2-3v-6z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/gidole-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<main class="slide" id="slide">
+  <header class="label">
+    <h1>Matter</h1>
+    <p class="say">Heat it, cool it, stir it, shake it.</p>
+  </header>
+
+  <fieldset class="rack" id="rack">
+    <legend>Substance</legend>
+    <div class="row">
+      <label><input type="radio" name="substance" value="ostrel" checked><img src="assets/thumb-ostrel.webp" alt="" width="112" height="112"><span>Ostrel</span></label>
+      <label><input type="radio" name="substance" value="kessin"><img src="assets/thumb-kessin.webp" alt="" width="112" height="112"><span>Kessin</span></label>
+      <label><input type="radio" name="substance" value="ambrel"><img src="assets/thumb-ambrel.webp" alt="" width="112" height="112"><span>Ambrel</span></label>
+      <label><input type="radio" name="substance" value="sylphe"><img src="assets/thumb-sylphe.webp" alt="" width="112" height="112"><span>Sylphe</span></label>
+    </div>
+    <p class="note" id="note">Runs like water. Freezes in six-sided branches.</p>
+  </fieldset>
+
+  <section class="cell" id="cell" aria-label="Specimen">
+    <img class="still" id="still" src="assets/ostrel-solid.webp" width="1200" height="740" alt="Six-sided crystals packed together under polarised light, each a different colour, with sharp boundaries where they met.">
+    <canvas id="plate" tabindex="0" role="application" aria-label="Specimen plate" aria-describedby="keys"></canvas>
+    <p id="keys" class="sr">Arrow keys move the probe and stir. Hold H to heat, hold C to cool, Space to shake.</p>
+    <div class="probe" id="probe" aria-hidden="true"><svg viewBox="0 0 56 56" width="56" height="56"><circle cx="28" cy="28" r="17"/><path d="M28 3v13M28 40v13M3 28h13M40 28h13"/></svg><i></i></div>
+    <p class="hint" id="hint" hidden>Press and hold</p>
+    <div class="plain" id="plain">
+      <p>These are stills from a live simulation. The same particles sit in a lattice when cold, flow when melted, spread as vapour when boiled, and gather into discharge channels when ionised. Between polarisers, only ordered matter shows colour.</p>
+    </div>
+  </section>
+
+  <section class="heat" aria-label="Temperature">
+    <p class="reading"><output id="kelvin">200 K</output><span id="state">Solid</span></p>
+    <div class="scale" id="scale">
+      <div class="names" id="names"></div>
+      <div class="rule" id="rule" role="slider" tabindex="0" aria-label="Temperature" aria-valuemin="100" aria-valuemax="10000" aria-valuenow="200"></div>
+    </div>
+  </section>
+
+  <div class="hand" id="hand" role="group" aria-label="Act at the probe">
+    <button type="button" id="bHeat" class="hot">Heat</button>
+    <button type="button" id="bCool" class="cold">Cool</button>
+    <button type="button" id="bShake">Shake</button>
+    <button type="button" id="bMore" class="more" aria-expanded="false" aria-controls="tools">More</button>
+  </div>
+
+  <div class="tools" id="tools" role="group" aria-label="Instrument">
+    <button type="button" id="bPause" aria-pressed="false">Pause</button>
+    <button type="button" id="bReset">Reset</button>
+    <button type="button" id="bSave">Save still</button>
+    <button type="button" id="bSound" aria-pressed="false">Sound</button>
+    <button type="button" id="bTilt" aria-pressed="false" hidden>Tilt</button>
+    <label class="dial"><span>Polariser</span><input type="range" id="polar" min="0" max="90" step="1" value="20"></label>
+    <label class="quality"><span id="qNow">Quality</span>
+      <select id="quality"><option value="auto">Automatic</option><option value="full">Full</option><option value="balanced">Balanced</option><option value="light">Light</option><option value="reduced">Reduced motion</option><option value="static">Static</option></select></label>
+    <a href="../../index.html#demos">Demo index</a>
+  </div>
+  <p class="sr" id="live" role="status" aria-live="polite"></p>
+</main>
+</body>
+</html>

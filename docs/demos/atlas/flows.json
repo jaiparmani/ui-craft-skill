@@ -1,0 +1,47 @@
+{
+  "pull the diamond, undo, redo, survive reload": [
+    {"eval": "if(innerWidth<700)document.querySelector('[data-view=map]').click(); true"},
+    {"wait": 300}, {"focus": "#stage"}, {"press": "ArrowRight"}, {"press": "Enter"}, {"wait": 200},
+    {"changes": ["[data-what=value]", {"drag": [".hh", {"dx": 30, "dy": 30}]}]},
+    {"eval": "__atlas.changed() && Math.abs(__atlas.w.reduce((a,b)=>a+b,0)-1)<1e-9"},
+    {"click": "#undo"}, {"wait": 150}, {"eval": "!__atlas.changed()"},
+    {"click": "#redo"}, {"wait": 150}, {"eval": "__atlas.changed()"},
+    {"reload": true}, {"eval": "__atlas.changed()"}
+  ],
+  "keyboard only: find a holding, change its weight, name and save the mix": [
+    {"press": "Control+k"}, {"expect": "#palQ"}, {"fill": ["#palQ", "orvane"]}, {"press": "Enter"}, {"wait": 300},
+    {"focus": "#stage"}, {"press": "+"}, {"press": "+"}, {"wait": 200}, {"eval": "__atlas.changed()"},
+    {"press": "Control+z"}, {"press": "Control+z"}, {"wait": 200}, {"eval": "!__atlas.changed()"}, {"press": "Control+Shift+z"}, {"wait": 200},
+    {"press": "Control+k"}, {"fill": ["#palQ", "name and save"]}, {"press": "Enter"}, {"wait": 400},
+    {"fill": ["#scnName", "More lithography"]}, {"press": "Enter"}, {"text": ["#compare", "More lithography"]},
+    {"reload": true}, {"text": ["#compare", "More lithography"]}, {"click": "[data-del]"}, {"wait": 200}, {"eval": "!document.querySelector('[data-del]')"}, {"click": ".toast button"}, {"text": ["#compare", "More lithography"]}
+  ],
+  "deepen the shock with the gauge, choose another shock": [
+    {"eval": "document.querySelector(innerWidth<700?'[data-view=check]':'#t-shocks').click(); true"}, {"wait": 200},
+    {"changes": ["#answer", {"click": "#shockList li:nth-child(4) button"}]}, {"expect": "#answer .link"}, {"click": "#answer .link"}, {"wait": 200}, {"gone": "#answer .link"},
+    {"eval": "if(innerWidth<700)document.querySelector('[data-view=map]').click(); true"}, {"wait": 300},
+    {"changes": ["#gaugeKnob", {"drag": ["#gaugeKnob", {"dx": 40, "dy": 40}]}]}, {"changes": ["#gaugeKnob", {"press": "ArrowDown"}]}, {"press": "Home"}, {"wait": 200}, {"eval": "Object.keys(__atlas.S.sizes).length===0"}
+  ],
+  "period drives every view": [
+    {"eval": "document.querySelector(innerWidth<700?'[data-view=time]':'#t-contrib').click(); true"}, {"wait": 300},
+    {"changes": ["#timeSum", {"click": "[data-p='1y']"}]}, {"text": ["#timeSub", "24 Dec 2025"]},
+    {"changes": ["#conSub", {"drag": ["#hA", {"dx": -60}]}]}, {"changes": ["#hB", {"press": "Tab"}]}
+  ],
+  "table: filter, bad term, empty, sort, currency": [
+    {"eval": "document.querySelector(innerWidth<700?'[data-view=holdings]':'#t-holdings').click(); true"}, {"wait": 300},
+    {"fill": ["#query", "sector:bank weight>1"]}, {"text": ["#gridCount", "of 30"]}, {"fill": ["#query", "colour:red"]}, {"text": ["#queryBad", "colour"]},
+    {"fill": ["#query", "zzz"]}, {"expect": "#gridEmpty"}, {"click": "[data-act=clearq]"}, {"text": ["#gridCount", "30 holdings"]},
+    {"eval": "document.querySelector('[data-act=csv]').click(); __atlas.lastCsv.split('\\r\\n').length===32"},
+    {"eval": "__atlas.P.pos.reduce((a,p)=>a+p.value,0)===__atlas.P.total"}
+  ],
+  "missing price source: retry": [
+    {"expect": "#notice"}, {"text": ["#notice", "London"]}, {"click": "#notice [data-act=retry]"}, {"wait": 1900}, {"gone": "#notice"}, {"reload": true}, {"gone": "#notice"}
+  ],
+  "large sample and back": [
+    {"eval": "document.querySelector(innerWidth<700?'[data-view=holdings]':'#t-holdings').click(); true"}, {"wait": 200},
+    {"click": "#sampleBtn"}, {"wait": 3500}, {"text": ["#gridCount", "500 holdings"]}, {"eval": "document.querySelectorAll('#gridBody tr').length<80"}, {"click": "#sampleBtn"}, {"wait": 900}, {"text": ["#gridCount", "30 holdings"]}
+  ],
+  "theme and display currency persist": [
+    {"click": "[data-act=theme]"}, {"press": "Control+k"}, {"fill": ["#palQ", "japanese yen"]}, {"press": "Enter"}, {"wait": 400}, {"text": ["#statusText", "¥"]}, {"reload": true}, {"text": ["#statusText", "¥"]}, {"eval": "document.documentElement.dataset.theme==='night'"}
+  ]
+}

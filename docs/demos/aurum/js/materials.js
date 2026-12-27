@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 export const METALS = {
-  yellow: { name: 'Yellow gold', color: [1.0, 0.735, 0.33] },
+  yellow: { name: 'Yellow gold', color: [1.0, 0.735, 0.335] },
   red: { name: 'Red gold', color: [1.0, 0.60, 0.42] },
   steel: { name: 'Steel', color: [0.77, 0.775, 0.785] },
 };
@@ -35,7 +35,7 @@ const FINISH = {
   pol: `t = vec3(p.xy*uCrown, 0.);`,
   circ: `
     float r=length(p.xy); vec3 er=vec3(p.xy/max(r,1e-4),0.); float a=atan(p.x,-p.y);
-    if(abs(n.z)>.6){ d=er; t=er*brush(r,a*r,70.)*.10; } else { d=vec3(0.,0.,1.); t=d*brush(p.z,a*1.9,70.)*.10; }
+    if(abs(n.z)>.6){ d=er; t=er*brush(r,a*r*.12,70.)*.09; } else { d=vec3(0.,0.,1.); t=d*brush(p.z,a*1.9,70.)*.10; }
     ani=.72; ro=.27;`,
   liny: `d=vec3(1.,0.,0.); t=d*brush(p.x,p.y,70.)*.10; ani=.72; ro=.27;`,
   linz: `vec3 g=normalize(cross(n,vec3(1.,0.,0.))+1e-5); d=cross(g,n); t=d*brush(dot(p,vec3(0.,.35,1.)),p.y,80.)*.08; ani=.65; ro=.27;`,
@@ -64,7 +64,7 @@ const FINISH = {
       vec2 du=normalize(et+er*1.15), dv2=normalize(et-er*1.15);
       float w=min(fwidth(u),2.)+min(fwidth(v),2.); if(w>3.) w=.1; float f=1.-smoothstep(.45,1.3,w); f*=smoothstep(.10,.2,r);
       float su=clamp(sin(6.28318*u)*1.7,-1.,1.), sv=clamp(sin(6.28318*v)*1.7,-1.,1.);
-      t=vec3(du*su+dv2*sv,0.)*.15*f; d=vec3(et,0.); ani=.35; ro=mix(.36,.2,f);
+      t=vec3(du*su+dv2*sv,0.)*.115*f; d=vec3(et,0.); ani=.35; ro=mix(.36,.2,f);
       float cut=max(abs(cos(3.14159*u)),abs(cos(3.14159*v))); oc*=1.-.30*f*smoothstep(.93,1.,cut);
     }
     else if(r<1.415){ d=vec3(et,0.); t=d*brush(a*1.25,r*.5,42.)*.085; ani=.86; ro=.25; }
@@ -73,7 +73,7 @@ const FINISH = {
     if(cd<0.&&sr>.42){ d=vec3(0.,1.,0.); t=d*brush(p.y,p.x,60.)*.05; ani=.6; ro=.30; oc=1.; }
     float cw=fwidth(cd)+1e-4; oc*=1.-.45*(1.-smoothstep(.002,.006+cw,abs(cd)));
     float px=fwidth(r)+1e-4, sp=fwidth(sr)+1e-4;
-    float line=min(abs(r-.965),abs(r-1.415)); line=min(line,abs(sr-.42)); oc*=1.-.5*(1.-smoothstep(.002,.006+px,line));
+    float line=min(abs(r-.965),abs(r-1.415)); if(sr<.42) line=1.; line=min(line,abs(sr-.42)); oc*=1.-.5*(1.-smoothstep(.002,.006+px,line));
     // soft occlusion: rehaut, markers, hands
     oc*=mix(.42,1.,smoothstep(1.64,1.40,r));
     float ma=6.28318/12., am=mod(a+ma*.5,ma)-ma*.5; vec2 mp=vec2(sin(am),cos(am))*r; float md=lin(mp,vec2(.012,1.06),vec2(.012,1.36)); if(sr>.45) oc*=mix(.45,1.,smoothstep(.02,.115,md));
@@ -83,11 +83,11 @@ const FINISH = {
     float shade=mix(.5,1.,smoothstep(.0,.13,hh-.02))*mix(.58,1.,smoothstep(.0,.13,hm-.012))*(sr<.42?mix(.6,1.,smoothstep(.0,.045,hs)):1.);
     oc*=mix(1.,shade,uHandK);`,
   leather: `
-    vec2 q=vec2(p.x,p.y)*17.; q+=.6*vec2(n2(q*.6),n2(q*.6+7.)); vec2 id=floor(q); float d1=9.,d2=9.;
+    vec2 q=vec2(p.x,p.y)*38.; q+=.6*vec2(n2(q*.6),n2(q*.6+7.)); vec2 id=floor(q); float d1=9.,d2=9.;
     for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 o=id+vec2(float(i),float(j)); vec2 c=o+.2+.6*vec2(h2(o),h2(o+31.)); float l=length(q-c); if(l<d1){d2=d1;d1=l;} else if(l<d2) d2=l; }
     float e=smoothstep(.0,.28,d2-d1); vec2 gr=vec2(dFdx(e),dFdy(e)); float w=fwidth(q.y);
-    vec3 dx=dFdx(vObj),dy=dFdy(vObj); vec3 g3=dx*gr.x/max(dot(dx,dx),1e-9)+dy*gr.y/max(dot(dy,dy),1e-9); t=clamp(g3*.012,vec3(-.5),vec3(.5))*(1.-smoothstep(.3,1.,w));
-    float mott=n2(p.xy*3.1)*.6+n2(p.xy*9.)*.4; col*=mix(.74,1.12,mott)*mix(.72,1.,e); ro=mix(.62,.50,e);
+    vec3 dx=dFdx(vObj),dy=dFdy(vObj); vec3 g3=dx*gr.x/max(dot(dx,dx),1e-9)+dy*gr.y/max(dot(dy,dy),1e-9); t=clamp(g3*.0035,vec3(-.5),vec3(.5))*(1.-smoothstep(.3,1.,w));
+    float mott=n2(p.xy*3.1)*.6+n2(p.xy*9.)*.4; col*=mix(.78,1.10,mott)*mix(.80,1.,e); ro=mix(.62,.50,e);
     float edge=abs(p.x); oc*=mix(.35,1.,smoothstep(1.98,2.3,abs(p.y)));`,
 };
 
@@ -132,9 +132,9 @@ export function finish(kind, { color = [1, 1, 1], rough = 0.12, metal = 1, crown
 }
 
 // Sapphire without a transmission pass: black body plus added reflections, tinted violet-blue the way an anti-reflective coat is.
-export function glass({ k = 1 } = {}) {
+export function glass({ k = 0.20 } = {}) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0, metalness: 0, roughness: 0.02, ior: 1.77, specularIntensity: 1, transparent: true, depthWrite: false });
-  m.specularColor.setRGB(0.30 * k, 0.36 * k, 0.95 * k);
+  m.specularColor.setRGB(0.42 * k, 0.50 * k, 0.86 * k);
   m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneFactor; m.blendEquation = THREE.AddEquation;
   return m;
 }

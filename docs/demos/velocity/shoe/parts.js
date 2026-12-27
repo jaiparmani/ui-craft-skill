@@ -18,7 +18,8 @@ export function grid(nu, nv, fn, { wrapU = false, flip = false, uv } = {}) {
     let du = sub(P(i1, j), P(i0, j)), dv = sub(P(i, j1), P(i, j0));
     if (Math.hypot(...du) < 1e-4) du = sub(P(i1, j ? j - 1 : 1), P(i0, j ? j - 1 : 1));
     if (Math.hypot(...dv) < 1e-4) dv = sub(P(i, clamp(j + 2, 0, nv)), P(i, clamp(j - 2, 0, nv)));
-    const n = norm(cross(du, dv)); nor.set(flip ? n.map((v) => -v) : n, (j * W + i) * 3);
+    const c = cross(du, dv), at = (j * W + i) * 3; if (j && Math.hypot(...c) < 1e-5) { for (let a = 0; a < 3; a++) nor[at + a] = nor[at - W * 3 + a]; continue; } // collapsed end of a cap
+    const n = norm(c); nor.set(flip ? n.map((v) => -v) : n, at);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
@@ -69,7 +70,7 @@ export function buildShoe(q = 1) {
     const v = 1 - (b - 0.32) / 0.68, tt = lerp(2.4, t, smooth(0.35, 0.95, v)); return mad(upper(u, v), upperN(u, clamp(v, 0, 0.995)), -tt);
   }, { wrapU: true, uv: (u, b) => [u * 640, b * 110] });
   // --- sockliner
-  S.sock = grid(n(160), n(20), (u, b) => { const [x, z] = outline(u, -9), cx = clamp(x, 42, 262), k = b; return [lerp(x, cx, k), 47 - 3 * smooth(60, 200, x) + 3 * (1 - k) ** 3, lerp(z, -4 * smooth(180, 280, x), k)]; }, { wrapU: true, flip: true, uv: (u, b) => [u * 640, b * 40] });
+  S.sock = grid(n(160), n(20), (u, b) => { const [x, z] = outline(u, -9), cx = clamp(x, 42, 262), k = b; return [lerp(x, cx, k), 47 - 3 * smooth(60, 200, x) + 3 * (1 - k) ** 3, lerp(z, -4 * smooth(180, 280, x), k)]; }, { wrapU: true, uv: (u, b) => [u * 640, b * 40] });
 
   // --- tongue
   const crest = [F.spline([[0, 226], [0.18, 204], [0.45, 168], [0.72, 134], [0.88, 112], [1, 97]]), F.spline([[0, 66], [0.18, 78.5], [0.45, 93.5], [0.72, 111], [0.88, 125.5], [1, 144]])];
@@ -77,13 +78,13 @@ export function buildShoe(q = 1) {
   const cN = (t) => { const a = cAt(Math.max(0, t - 0.01)), b = cAt(Math.min(1, t + 0.01)), d = norm(sub(b, a)); return [d[1], -d[0], 0].map((v) => (d[0] < 0 ? v : -v)); };
   const endOf = (t) => Math.sqrt(clamp(1 - clamp((t - 0.9) / 0.1) ** 2.4));
   const tongueAt = (t, w, lift = 0) => { // w -1..1 across, lift along the normal
-    const hw = lerp(17, 25, smooth(0, 0.6, t)) * (0.72 + 0.28 * endOf(t)), p = cAt(t), m = cN(t), z = Math.sin(w * 1.15) / Math.sin(1.15) * hw;
-    return F.bend(mad([p[0], p[1], z], m, lift - 23 * (1 - Math.cos(w * 1.15))));
+    const hw = lerp(19, 26, smooth(0, 0.6, t)) * (0.72 + 0.28 * endOf(t)), p = cAt(t), m = cN(t), z = Math.sin(w * 1.15) / Math.sin(1.15) * hw;
+    return F.bend(mad([p[0], p[1], z], m, lift - 19 * (1 - Math.cos(w * 1.15)) * (hw / 25) ** 2));
   };
   S.tongueN = cN;
   const pad = (t) => 2.2 + 3.8 * smooth(0.72, 0.93, t);
   S.tongue = grid(n(40), n(90), (a, b0) => { const b = lerp(b0, 1 - (1 - b0) ** 2, smooth(0.4, 0.9, b0)); // closed section: over the top, round the side, back underneath
-    const th = a * Math.PI * 2, w = Math.cos(th), s = Math.sin(th), end = endOf(b) ** 0.6, T = pad(b) * Math.max(0.06, end);
+    const th = a * Math.PI * 2, w = Math.cos(th), s = Math.sin(th), end = endOf(b), T = pad(b) * Math.max(0.06, end);
     return tongueAt(b, clamp(Math.sign(w) * Math.abs(w) ** 0.72, -1, 1), Math.sign(s) * Math.abs(s) ** 0.55 * T / 2 - 1);
   }, { wrapU: true, flip: true, uv: (a, b) => [a * 110, b * 150] });
 

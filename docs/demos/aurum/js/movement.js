@@ -15,12 +15,12 @@ const mesh0 = (a, b, za, zb) => { const f = dirA(a, b); return f + Math.PI - Mat
 export function buildMovement(q) {
   const g = new THREE.Group(), L = { plate: new THREE.Group(), train: new THREE.Group(), balance: new THREE.Group(), bridges: new THREE.Group() };
   Object.values(L).forEach((x) => g.add(x));
-  const silver = [0.80, 0.77, 0.70], gilt = [0.98, 0.76, 0.42], steel = [0.76, 0.77, 0.79];
+  const silver = [0.80, 0.77, 0.70], gilt = [0.96, 0.66, 0.30], steel = [0.76, 0.77, 0.79];
   const M = {
-    perl: finish('perlage', { color: silver, ao: 1 }), circ: finish('circ', { color: silver, ao: 0.8 }), stripe: finish('geneva', { color: [0.83, 0.80, 0.73], ao: -0.85 }),
-    angl: finish('pol', { color: [0.92, 0.89, 0.82], rough: 0.10 }), side: finish('pol', { color: silver, rough: 0.34, ao: 0.6 }),
-    gilt: finish('circ', { color: gilt, ao: 0.75 }), giltPol: finish('pol', { color: gilt, rough: 0.13, ao: 0.5 }), gold: finish('pol', { color: [1, 0.74, 0.36], rough: 0.09 }),
-    steel: finish('pol', { color: steel, rough: 0.12, ao: 0.4 }), snail: finish('snail', { color: steel }), blk: finish('pol', { color: steel, rough: 0.10, crown: 0.25 }),
+    perl: finish('perlage', { color: silver, ao: 1, env: 0.44 }), circ: finish('circ', { color: silver, ao: 0.8 }), stripe: finish('geneva', { color: [0.83, 0.80, 0.73], ao: -0.85, env: 0.60 }),
+    angl: finish('pol', { color: [0.92, 0.89, 0.82], rough: 0.10 }), side: finish('pol', { color: silver, rough: 0.34, ao: 0.6, env: 0.55 }),
+    gilt: finish('circ', { color: gilt, ao: 0.75, env: 0.72 }), giltPol: finish('pol', { color: gilt, rough: 0.13, ao: 0.5 }), gold: finish('pol', { color: [1, 0.74, 0.36], rough: 0.09 }),
+    steel: finish('pol', { color: steel, rough: 0.12, ao: 0.4 }), snail: finish('snail', { color: steel, env: 0.60 }), blk: finish('pol', { color: steel, rough: 0.10, crown: 0.25 }),
     blued: finish('pol', { color: [0.055, 0.12, 0.46], rough: 0.15, crown: 1.2, env: 1.6 }), slot: new THREE.MeshBasicMaterial({ color: 0x05070c }),
     ruby: new THREE.MeshPhysicalMaterial({ color: 0xb3062f, roughness: 0.06, ior: 1.77, metalness: 0, emissive: 0x5c0014, emissiveIntensity: 0.55, clearcoat: 1, clearcoatRoughness: 0.03 }),
     spring: finish('pol', { color: [0.30, 0.40, 0.66], rough: 0.2, env: 1.3 }),
@@ -79,7 +79,7 @@ export function buildMovement(q) {
 
   // ---- bridges
   const rimCut = (px, py) => Math.hypot(px, py) - 1.455, feet = (px, py) => 1.265 - Math.hypot(px, py);
-  const fBarrel = sd.cut(0.03, sd.union(0.10, sd.circle(...B, 0.63), sd.circle(...K, 0.40), sd.circle(...PR, 0.36), sd.limb(-0.2, 0.25, 0.2, 0, 0, 0.135), sd.limb(-1.25, 0.35, 0.25, -0.5, 1.25, 0.3)), (x, y) => -rimCut(x, y));
+  const fBarrel = sd.cut(0.03, sd.union(0.10, sd.circle(...B, 0.63), sd.circle(...K, 0.40), sd.circle(...PR, 0.36), sd.limb(-0.35, 1.15, 0.26, ...PR, 0.33), sd.limb(-0.35, 1.2, 0.3, 0.2, 1.17, 0.3), sd.limb(-0.2, 0.25, 0.2, 0, 0, 0.135), sd.limb(-1.25, 0.35, 0.25, -0.5, 1.25, 0.3)), (x, y) => -rimCut(x, y));
   const fTrain = sd.cut(0.03, sd.union(0.09, sd.limb(-1.18, -0.86, 0.22, T[0], T[1], 0.105), sd.limb(-0.28, -1.36, 0.2, F[0], F[1], 0.10), sd.limb(0.66, -1.24, 0.2, E[0], E[1], 0.092), sd.limb(-1.05, -1.02, 0.13, -0.28, -1.38, 0.13), sd.limb(-0.28, -1.38, 0.13, 0.66, -1.26, 0.13)), (x, y) => -rimCut(x, y));
   const fCock = sd.cut(0.03, sd.union(0.08, sd.limb(1.12, 0.60, 0.235, 0.97, 0.12, 0.13), sd.limb(0.97, 0.12, 0.13, W[0], W[1], 0.125)), (x, y) => -rimCut(x, y));
   const zB = 0.365, hB = 0.10, topZ = zB + hB;
@@ -95,7 +95,7 @@ export function buildMovement(q) {
     add(L.bridges, move(latheOne([[r * 1.04, z - 0.004, 0], [r * 0.9, z + 0.012, 0.012], [r * 0.42, z + 0.006, 0.01], [r * 0.16, z - 0.012, 0.004], [0.0001, z - 0.012]], { seg: 48, closed: false }), x, y), M.ruby);
     if (pivot) add(L.bridges, move(latheOne([[r * 0.15, z - 0.02, 0], [r * 0.15, z + 0.004, 0.004], [0.0001, z + 0.006]], { seg: 16, closed: false }), x, y), M.steel);
   };
-  jewel(...C, topZ, 0.05); jewel(...T, topZ - 0.01, 0.042); jewel(...F, topZ - 0.01, 0.042); jewel(...E, topZ - 0.01, 0.036); jewel(...W, topZ + 0.03, 0.05, false);
+  jewel(...C, topZ, 0.05); jewel(...T, topZ - 0.01, 0.042); jewel(...F, topZ - 0.01, 0.042); jewel(...E, topZ - 0.01, 0.036); jewel(...W, topZ + 0.066, 0.05);
   // blued screws
   const screw = (x, y, z, r, a) => {
     add(L.bridges, move(latheOne([[r * 1.35, z + 0.0005, 0, 'pol'], [r * 1.2, z + 0.004, 0.002], [r * 1.05, z - 0.002]], { seg: 32, closed: false }), x, y), M.angl);
@@ -103,7 +103,7 @@ export function buildMovement(q) {
     const s = new THREE.BoxGeometry(r * 1.86, r * 0.26, 0.004); const k = add(L.bridges, s, M.slot); k.position.set(x, y, z + 0.0185); k.rotation.z = a;
   };
   const finishClone = (m) => m;
-  [[-1.23, 0.52, 0.055, 0.4], [-0.62, 1.22, 0.055, 1.9], [0.78, 1.13, 0.05, 0.9], [-1.27, -0.63, 0.048, 2.2], [-0.62, -1.24, 0.048, 0.2], [0.24, -1.36, 0.045, 1.2], [0.86, -1.1, 0.045, 2.6]].forEach(([x, y, r, a]) => screw(x, y, topZ - (y < 0 ? 0.01 : 0), r, a));
+  [[-1.23, 0.52, 0.055, 0.4], [-0.60, 1.18, 0.055, 1.9], [0.34, 1.29, 0.05, 0.9], [-1.17, -0.80, 0.048, 2.2], [-0.62, -1.19, 0.048, 0.2], [0.18, -1.33, 0.045, 1.2], [0.67, -1.18, 0.045, 2.6]].forEach(([x, y, r, a]) => screw(x, y, topZ - (y < 0 ? 0.01 : 0), r, a));
   screw(1.17, 0.68, topZ + 0.03, 0.06, 0.7);
   // winding works on top of the barrel bridge
   const ratchet = new THREE.Group(), crownWheel = new THREE.Group(); ratchet.position.set(...B, 0); crownWheel.position.set(...K, 0); L.bridges.add(ratchet, crownWheel);
@@ -112,18 +112,18 @@ export function buildMovement(q) {
   gear(crownWheel, wheel(36, mw, topZ + 0.004, 0.042, { spokes: 0, bevel: 0.008 }), mesh0(B, K, 60, 36), M.snail, M.blk, true);
   const hubTop = (node, r) => { add(node, latheOne([[r, topZ + 0.04, 0], [r, topZ + 0.066, 0.01], [0.0001, topZ + 0.068]], { seg: 40, closed: false }), M.blued); const s = add(node, new THREE.BoxGeometry(r * 1.86, r * 0.22, 0.004), M.slot); s.position.z = topZ + 0.068; };
   hubTop(ratchet, 0.13); hubTop(crownWheel, 0.105);
-  const click = new THREE.Group(); { const a = 1.02, R = 60 * mw / 2; const x = B[0] + Math.cos(a) * (R + 0.105), y = B[1] + Math.sin(a) * (R + 0.105); click.position.set(x, y, 0); click.rotation.z = a - 1.95;
+  const click = new THREE.Group(); { const a = 1.02, R = 60 * mw / 2; const x = B[0] + Math.cos(a) * (R + 0.09), y = B[1] + Math.sin(a) * (R + 0.09); click.position.set(x, y, 0); click.rotation.z = 2.25;
     const p = plate(contour(sd.union(0.02, sd.circle(0, 0, 0.055), sd.limb(0, 0, 0.034, -0.02, 0.0, 0.03), sd.limb(0, 0, 0.032, 0.06, 0.115, 0.008)), { size: 0.2, n: 90, step: 0.01 }), { depth: 0.036, bevel: 0.007, seg: 2, z: topZ + 0.004 }); add(click, p.top, M.blk); add(click, merge([p.side, p.bevel]), M.blk);
     add(click, latheOne([[0.028, topZ + 0.03, 0], [0.028, topZ + 0.054, 0.006], [0.0001, topZ + 0.056]], { seg: 24, closed: false }), M.blued); L.bridges.add(click); }
   // swan-neck regulator on the cock
-  { const pts = [[1.20, 0.36], [1.245, 0.18], [1.20, 0.02], [1.10, -0.03], [1.055, 0.05], [1.085, 0.13]].map(([x, y]) => new THREE.Vector3(x - 0.04, y, topZ + 0.05)); const t = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.012, 8); t.deleteAttribute('uv'); add(L.bridges, t, M.blk);
+  { const pts = [[1.05, 0.56], [1.10, 0.46], [1.125, 0.32], [1.09, 0.17], [1.02, 0.09], [0.975, 0.07]].map(([x, y]) => new THREE.Vector3(x, y, topZ + 0.05)); const t = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.012, 8); t.deleteAttribute('uv'); add(L.bridges, t, M.blk);
     const idx = plate(contour(sd.union(0.02, sd.circle(0, 0, 0.098), sd.limb(0, 0, 0.03, 0.05, 0.36, 0.010)), { size: 0.42, n: 120, step: 0.012 }), { depth: 0.022, bevel: 0.005, seg: 2, z: topZ + 0.031 }); const h = new THREE.Group(); h.position.set(W[0], W[1], 0); add(h, idx.top, M.blk); add(h, merge([idx.side, idx.bevel]), M.blk); L.bridges.add(h); }
   // reserve hand
   const reserve = new THREE.Group(); reserve.position.set(PR[0], PR[1] - 0.10, topZ + 0.012); L.bridges.add(reserve);
   add(reserve, plateOne(new THREE.Shape([[-0.016, -0.05], [0.016, -0.05], [0.009, 0.16], [0, 0.235], [-0.009, 0.16]].map((p) => new THREE.Vector2(...p))), { depth: 0.014, bevel: 0.003, seg: 1 }), M.blued);
   add(reserve, latheOne([[0.036, 0, 0], [0.036, 0.024, 0.006], [0.0001, 0.026]], { seg: 28, closed: false }), M.blued);
-  // engraving, filled with gold
-  const eng = engraving(q); const em = finish('pol', { color: [0.62, 0.40, 0.13], rough: 0.34 }); em.map = null; em.alphaMap = eng; em.transparent = true; em.depthWrite = false; em.polygonOffset = true; em.polygonOffsetFactor = -2; em.alphaTest = 0.02;
+  // engraving, filled with dark lacquer
+  const eng = engraving(q); const em = new THREE.MeshStandardMaterial({ color: 0x14202e, roughness: 0.4, metalness: 0, alphaMap: eng, transparent: true, depthWrite: false }); em.polygonOffset = true; em.polygonOffsetFactor = -2; em.alphaTest = 0.02;
   const ep = new THREE.PlaneGeometry(3, 3); const em1 = add(L.bridges, ep, em); em1.position.z = topZ + 0.0015;
 
   // ---- crown on its stem, turning about x
@@ -142,7 +142,7 @@ export function buildMovement(q) {
 
   const off0 = {};
   return {
-    group: g, layers: L, mats: M, crown, crownMeshes: caseMesh, W, crownX: -2.15,
+    group: g, setApart(e, tall) { crown.position.y = tall ? 0 : 2.15 * e; }, layers: L, mats: M, crown, crownMeshes: caseMesh, W, crownX: -2.15,
     // ph: balance phase in radians, amp: amplitude in radians, wind: crown turns in radians, power 0..1
     set({ ph, amp, wind, power }) {
       const th = amp * Math.sin(ph), k = Math.round(ph / Math.PI), d = Math.sin(ph - k * Math.PI) * amp / 0.45;
@@ -183,7 +183,7 @@ function engraving() {
   const S = 2048, cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d'), u = S / 3, X = (x) => S / 2 + x * u, Y = (y) => S / 2 - y * u;
   c.fillStyle = '#000'; c.fillRect(0, 0, S, S); c.fillStyle = c.strokeStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
   const arc = (text, r, mid, size, track, weight = 500) => { c.font = `${weight} ${size * u}px "Ysabeau Office", sans-serif`; const w = [...text].map((ch) => c.measureText(ch).width / u + track), tot = w.reduce((a, b) => a + b, 0); let a = mid + tot / 2 / r; [...text].forEach((ch, i) => { a -= w[i] / 2 / r; c.save(); c.translate(X(Math.cos(a) * r), Y(Math.sin(a) * r)); c.rotate(-(a - Math.PI / 2)); c.fillText(ch, 0, 0); c.restore(); a -= w[i] / 2 / r; }); };
-  arc('AURUM', 1.335, 2.20, 0.105, 0.034, 600); arc('CALIBRE 79', 1.35, 1.63, 0.062, 0.016, 600);
+  arc('AURUM', 1.33, 2.41, 0.105, 0.034, 600); arc('CALIBRE 79', 1.34, 1.72, 0.062, 0.016, 600);
   const flat = (t, x, y, s, w = 600) => { c.font = `${w} ${s * u}px "Ysabeau Office", sans-serif`; c.fillText(t, X(x), Y(y)); };
   // reserve scale
   const px = PR[0], py = PR[1] - 0.10; c.lineWidth = 0.008 * u; c.beginPath(); c.arc(X(px), Y(py), 0.262 * u, -Math.PI / 2 - 1.15, -Math.PI / 2 + 1.15); c.stroke();

@@ -45,9 +45,9 @@ function shape(e, x, cs, ox, oy) {
   if (e.tagName === 'line') { p.moveTo(g('x1'), g('y1')); p.lineTo(g('x2'), g('y2')); } else if (e.tagName === 'circle') p.arc(g('cx'), g('cy'), g('r'), 0, 7); else if (e.tagName === 'rect') p.rect(g('x'), g('y'), g('width'), g('height'));
   else if (e.tagName === 'text') { const r = e.getBoundingClientRect(); font(x, cs); x.fillStyle = cs.fill; x.textAlign = 'center'; const k = m.a; x.font = `${cs.fontWeight} ${num(cs.fontSize) * k}px ${cs.fontFamily}`; line(x, e.textContent, { left: r.left + r.width / 2, top: r.top, height: r.height }, ox, oy); x.textAlign = 'left'; return; }
   else if (e.tagName !== 'path') return;
-  x.save(); x.transform(m.a, m.b, m.c, m.d, m.e - ox, m.f - oy);
+  const M = new DOMMatrix([m.a, m.b, m.c, m.d, m.e - ox, m.f - oy]), q = new Path2D(); q.addPath(p, M); p = q; x.save(); const k = cs.vectorEffect === 'non-scaling-stroke' ? 1 : Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));
   if (cs.fill !== 'none' && solid(cs.fill)) { x.fillStyle = cs.fill; x.fill(p); }
-  if (cs.stroke !== 'none' && solid(cs.stroke)) { x.strokeStyle = cs.stroke; x.lineWidth = num(cs.strokeWidth); x.lineCap = cs.strokeLinecap; x.lineJoin = cs.strokeLinejoin; x.stroke(p); }
+  if (cs.stroke !== 'none' && solid(cs.stroke)) { x.strokeStyle = cs.stroke; x.lineWidth = num(cs.strokeWidth) * k; x.lineCap = cs.strokeLinecap; x.lineJoin = cs.strokeLinejoin; x.stroke(p); }
   x.restore();
 }
 

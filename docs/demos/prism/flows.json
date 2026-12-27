@@ -1,0 +1,632 @@
+{
+ "rake-the-light-and-reload": [
+  {
+   "eval": "!document.documentElement.classList.contains('night')"
+  },
+  {
+   "drag": [
+    "#sun",
+    {
+     "dx": -30,
+     "dy": 300,
+     "steps": 16,
+     "hold": "rake"
+    }
+   ]
+  },
+  {
+   "wait": 900
+  },
+  {
+   "eval": "document.documentElement.classList.contains('night')"
+  },
+  {
+   "eval": "+document.querySelector('#sun').getAttribute('aria-valuenow')<0"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "reload": true
+  },
+  {
+   "eval": "document.documentElement.classList.contains('night')"
+  },
+  {
+   "click": "#light-b"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "eval": "document.querySelector('#sun').getAttribute('aria-valuetext').length>4"
+  }
+ ],
+ "sun-by-keyboard": [
+  {
+   "focus": "#sun"
+  },
+  {
+   "press": "PageDown"
+  },
+  {
+   "press": "PageDown"
+  },
+  {
+   "press": "PageDown"
+  },
+  {
+   "press": "ArrowLeft"
+  },
+  {
+   "wait": 400
+  },
+  {
+   "eval": "document.documentElement.classList.contains('night')"
+  },
+  {
+   "press": "PageUp"
+  },
+  {
+   "press": "PageUp"
+  },
+  {
+   "press": "PageUp"
+  },
+  {
+   "wait": 400
+  },
+  {
+   "eval": "!document.documentElement.classList.contains('night')"
+  }
+ ],
+ "notes-keep-and-undo": [
+  {
+   "eval": "(document.querySelector('#notes').classList.contains('away') && document.querySelector(innerWidth<900?'#p-notes':'#w-notes').click(), true)"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "click": "#new-note"
+  },
+  {
+   "fill": [
+    "#notes textarea",
+    "Measure the pane\nTwice"
+   ]
+  },
+  {
+   "wait": 300
+  },
+  {
+   "reload": true
+  },
+  {
+   "eval": "(document.querySelector('#notes').classList.contains('away') && document.querySelector(innerWidth<900?'#p-notes':'#w-notes').click(), true)"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "eval": "document.querySelector('#notes textarea').value.startsWith('Measure the pane')"
+  },
+  {
+   "click": "#del-note"
+  },
+  {
+   "eval": "!document.querySelector('#notes textarea').value.startsWith('Measure')"
+  },
+  {
+   "click": "#toast .btn"
+  },
+  {
+   "eval": "document.querySelector('#notes textarea').value.startsWith('Measure')"
+  }
+ ],
+ "sums-by-keyboard-and-key": [
+  {
+   "eval": "(document.querySelector('#sums').classList.contains('away') && document.querySelector(innerWidth<900?'#p-sums':'#w-sums').click(), true)"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "press": "1"
+  },
+  {
+   "press": "2"
+  },
+  {
+   "press": "*"
+  },
+  {
+   "press": "8"
+  },
+  {
+   "press": "Enter"
+  },
+  {
+   "text": [
+    "#sums .now",
+    "96"
+   ]
+  },
+  {
+   "click": "#sums .key[aria-label=divide]"
+  },
+  {
+   "click": "#sums .key[aria-label='4']"
+  },
+  {
+   "click": "#sums .key[aria-label=equals]"
+  },
+  {
+   "text": [
+    "#sums .now",
+    "24"
+   ]
+  },
+  {
+   "press": "/"
+  },
+  {
+   "press": "0"
+  },
+  {
+   "press": "Enter"
+  },
+  {
+   "text": [
+    "#sums .past",
+    "Cannot divide by zero"
+   ]
+  }
+ ],
+ "clock-timer": [
+  {
+   "eval": "(document.querySelector('#clock').classList.contains('away') && document.querySelector(innerWidth<900?'#p-clock':'#w-clock').click(), true)"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "changes": [
+    "#clock .left",
+    {
+     "drag": [
+      "#clock .dial",
+      {
+       "dx": 60,
+       "dy": 60,
+       "steps": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "focus": "#clock .dial"
+  },
+  {
+   "press": "Home"
+  },
+  {
+   "press": "PageUp"
+  },
+  {
+   "text": [
+    "#clock .left",
+    "5:00"
+   ]
+  },
+  {
+   "click": "#timer-go"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "text": [
+    "#clock .left",
+    "4:5"
+   ]
+  },
+  {
+   "text": [
+    "#timer-go",
+    "Pause"
+   ]
+  },
+  {
+   "wait": 200
+  },
+  {
+   "reload": true
+  },
+  {
+   "eval": "(document.querySelector('#clock').classList.contains('away') && document.querySelector(innerWidth<900?'#p-clock':'#w-clock').click(), true)"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "text": [
+    "#timer-go",
+    "Pause"
+   ]
+  },
+  {
+   "click": "#timer-go"
+  },
+  {
+   "text": [
+    "#timer-go",
+    "Start"
+   ]
+  }
+ ],
+ "armonica-record-and-loop": [
+  {
+   "eval": "(document.querySelector('#armonica').classList.contains('away') && document.querySelector(innerWidth<900?'#p-armonica':'#w-armonica').click(), true)"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "click": "#rec"
+  },
+  {
+   "press": "d"
+  },
+  {
+   "press": "g"
+  },
+  {
+   "click": "#armonica .bar-g[data-i='5']"
+  },
+  {
+   "drag": [
+    "#armonica .bar-g[data-i='1']",
+    {
+     "dx": 90,
+     "dy": 0
+    }
+   ]
+  },
+  {
+   "click": "#rec"
+  },
+  {
+   "eval": "JSON.parse(localStorage.getItem('prism.v1.tape')).length>=8"
+  },
+  {
+   "click": "#loop"
+  },
+  {
+   "text": [
+    "#loop",
+    "Stop loop"
+   ]
+  },
+  {
+   "wait": 400
+  },
+  {
+   "click": "#loop"
+  },
+  {
+   "text": [
+    "#loop",
+    "Play loop"
+   ]
+  }
+ ],
+ "bench-changes-the-glass": [
+  {
+   "eval": "(document.querySelector('#bench').classList.contains('away') && document.querySelector(innerWidth<900?'#p-bench':'#w-bench').click(), true)"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "click": "#bench .seg button:nth-child(3)"
+  },
+  {
+   "text": [
+    "#bench output >> nth=0",
+    "1.72"
+   ]
+  },
+  {
+   "focus": "#bench input >> nth=2"
+  },
+  {
+   "press": "ArrowRight"
+  },
+  {
+   "press": "ArrowRight"
+  },
+  {
+   "text": [
+    "#bench output >> nth=2",
+    "14 px"
+   ]
+  },
+  {
+   "wait": 300
+  },
+  {
+   "reload": true
+  },
+  {
+   "eval": "(document.querySelector('#bench').classList.contains('away') && document.querySelector(innerWidth<900?'#p-bench':'#w-bench').click(), true)"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "text": [
+    "#bench output >> nth=0",
+    "1.72"
+   ]
+  },
+  {
+   "click": "#bench .foot .btn"
+  },
+  {
+   "text": [
+    "#bench output >> nth=0",
+    "1.52"
+   ]
+  }
+ ],
+ "find-by-keyboard": [
+  {
+   "press": "/"
+  },
+  {
+   "expect": "#find input"
+  },
+  {
+   "press": "n"
+  },
+  {
+   "press": "i"
+  },
+  {
+   "press": "g"
+  },
+  {
+   "press": "h"
+  },
+  {
+   "press": "t"
+  },
+  {
+   "press": "Enter"
+  },
+  {
+   "gone": "#find"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "document.documentElement.classList.contains('night')"
+  },
+  {
+   "click": "#find-b"
+  },
+  {
+   "fill": [
+    "#find input",
+    "12*8"
+   ]
+  },
+  {
+   "text": [
+    "#find li",
+    "96"
+   ]
+  },
+  {
+   "press": "Escape"
+  },
+  {
+   "gone": "#find"
+  },
+  {
+   "click": "#find-b"
+  },
+  {
+   "fill": [
+    "#find input",
+    "putty"
+   ]
+  },
+  {
+   "press": "Enter"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "expect": "#notes textarea"
+  }
+ ],
+ "move-a-pane-or-swipe-the-rod": [
+  {
+   "eval": "(document.querySelector('#notes').classList.contains('away') && document.querySelector(innerWidth<900?'#p-notes':'#w-notes').click(), true)"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "eval": "(window.a=document.querySelector('#notes').getBoundingClientRect().left, true)"
+  },
+  {
+   "drag": [
+    "#notes .grip:visible, #prev-b:visible",
+    {
+     "dx": 190,
+     "dy": -20,
+     "steps": 14,
+     "hold": "drag"
+    }
+   ]
+  },
+  {
+   "wait": 900
+  },
+  {
+   "eval": "innerWidth<900 ? !document.querySelector('#bench').classList.contains('away') && document.querySelector('#notes').classList.contains('away') : document.querySelector('#notes').getBoundingClientRect().left > a+150"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "reload": true
+  },
+  {
+   "eval": "innerWidth<900 ? !document.querySelector('#bench').classList.contains('away') : document.querySelector('#notes').getBoundingClientRect().left > a+150"
+  }
+ ],
+ "panes-by-keyboard-only": [
+  {
+   "press": "2"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "eval": "!document.querySelector('#notes').classList.contains('away')"
+  },
+  {
+   "press": "["
+  },
+  {
+   "wait": 900
+  },
+  {
+   "eval": "innerWidth<900 || document.querySelector('#notes').getBoundingClientRect().height > innerHeight*.7"
+  },
+  {
+   "press": "["
+  },
+  {
+   "wait": 900
+  },
+  {
+   "eval": "innerWidth<900 || document.querySelector('#notes').getBoundingClientRect().height < innerHeight*.5"
+  },
+  {
+   "press": "z"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "eval": "innerWidth<900 || document.querySelector('#notes').getBoundingClientRect().width > innerWidth*.9"
+  },
+  {
+   "press": "z"
+  },
+  {
+   "press": "ArrowRight"
+  },
+  {
+   "press": "m"
+  },
+  {
+   "press": "Escape"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "eval": "document.querySelector('#notes').classList.contains('away')"
+  }
+ ],
+ "dock-by-drag-or-step": [
+  {
+   "eval": "(document.querySelector('#notes').classList.contains('away') && document.querySelector(innerWidth<900?'#p-notes':'#w-notes').click(), true)"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "drag": [
+    "#notes .grip:visible, #next-b:visible",
+    {
+     "dx": -900,
+     "dy": 0,
+     "steps": 24,
+     "hold": "dock"
+    }
+   ]
+  },
+  {
+   "wait": 900
+  },
+  {
+   "eval": "innerWidth<900 ? !document.querySelector('#sums').classList.contains('away') : Math.abs(document.querySelector('#notes').getBoundingClientRect().width - (innerWidth-36)/2) < 3"
+  },
+  {
+   "click": "#notes .tool:visible, #next-b:visible"
+  },
+  {
+   "click": ".places [data-snap=br], #next-b:visible"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "eval": "innerWidth<900 ? !document.querySelector('#armonica').classList.contains('away') : document.querySelector('#notes').getBoundingClientRect().top > innerHeight*.4"
+  }
+ ],
+ "resize-or-flick-to-deck": [
+  {
+   "eval": "(document.querySelector('#notes').classList.contains('away') && document.querySelector(innerWidth<900?'#p-notes':'#w-notes').click(), true)"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "eval": "(window.b=document.querySelector('#notes').getBoundingClientRect().width, true)"
+  },
+  {
+   "drag": [
+    "#notes .edge[data-e=nw]:visible, #all-b:visible",
+    {
+     "dx": -40,
+     "dy": -180,
+     "steps": 12
+    }
+   ]
+  },
+  {
+   "wait": 900
+  },
+  {
+   "eval": "innerWidth<900 ? document.querySelector('#notes').classList.contains('away') : document.querySelector('#notes').getBoundingClientRect().width > b+30"
+  }
+ ],
+ "clear-to-solid": [
+  {
+   "click": "#solid-b:visible, #solid input:visible"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "eval": "(window.s=JSON.parse(localStorage.getItem('prism.v1.desk')).solid, s>=.4)"
+  },
+  {
+   "reload": true
+  },
+  {
+   "eval": "JSON.parse(localStorage.getItem('prism.v1.desk')).solid===parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--solid'))"
+  }
+ ]
+}

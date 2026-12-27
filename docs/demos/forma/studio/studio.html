@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><title>Forma studio: offline renderer</title><style>body{margin:0;background:#222}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../../../vendor/three.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { PathTracer } from '../js/pt.js'; import { triangles, slice } from '../js/solid.js'; import { light, cutPlane, pageSolid, aim, PAGE, buildings } from '../js/scene.js';
+const cache = {}; let r, pt, key;
+window.render = async (o) => { // { b, shot, w, h, ms, spp, cut, hour, board, passes, q }
+  const B = cache[o.b] ??= await buildings[o.b](); const Z = B.Z ?? B.build(), S = { ...(typeof o.shot === 'string' ? B.shots[o.shot] : o.shot), ...o.over };
+  if (!r) { r = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); r.outputColorSpace = THREE.LinearSRGBColorSpace; document.body.append(r.domElement); pt = new PathTracer(r); }
+  r.setPixelRatio(1); r.setSize(o.w, o.h); pt.size(o.w, o.h); const u = pt.u, board = S.board, cut = o.cut != null ? cutPlane(B, o.cut) : null;
+  const k = [o.b, o.cut, !!board].join(); if (k !== key) { const T = triangles([...Z.solids, ...(board ? [pageSolid(B)] : Z.env)], cut); pt.geometry(T); key = k; window.tris = T.count; }
+  const L = light(B, o.hour ?? S.hour, S); u.skyTex.value = L.tex; u.sunDir.value.set(...L.dir); u.sunCol.value.set(...L.sun); u.groundCol.value.set(...L.ground); u.cloudAmt.value = S.clouds ?? B.clouds ?? 0; u.sunSize.value = S.soft ?? 0.0055; u.fog.value = S.fog ?? 0; u.haze.value = board ? 0 : (B.hazeK ?? 0.0006);
+  { const q = L.tex.image, m = [0, 0, 0]; for (let i = 0; i < q.width; i++) for (let c = 0; c < 3; c++) m[c] += q.data[(5 * q.width + i) * 4 + c] / q.width; u.hazeCol.value.set(...m); }
+  u.maxB.value = S.maxB ?? 8; u.clampL.value = S.clamp ?? 8; const la = S.lamps ? Z.lamps : []; u.nLamp.value = la.length; la.forEach((q, i) => u.lamps.value[i].set(...q)); u.lampGain.value = S.lamps || 0; u.probeN.value.set(0, 0, 0, 0);
+  aim(u, S, o.w / o.h); const p = pt.p; p.ev.value = S.ev ?? 1; p.wb.value.set(...(S.wb ?? [1, 1, 1])); p.page.value.set(...PAGE); p.pageRef.value = L.page; p.vig.value = S.vig ?? 0;
+  pt.seed = o.seed || 0; pt.reset(); const gl = r.getContext(), t0 = performance.now(), px = new Float32Array(4), tile = o.tile ?? 480; let n = 0;
+  while (n < (o.spp ?? 1e9) && performance.now() - t0 < o.ms) { for (let y = 0; y < o.h; y += tile) for (let x = 0; x < o.w; x += tile) { pt.sample([x, y, tile, tile]); r.setRenderTarget(pt.rt); gl.readBuffer(gl.COLOR_ATTACHMENT0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, px); } pt.n = ++n; if (n % 4 === 0) await new Promise((q) => setTimeout(q)); }
+  pt.show(null, o.passes ?? 3, o.sig ?? 0.3); const url = await new Promise((res) => r.domElement.toBlob((bl) => { const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(bl); }, o.type ?? 'image/webp', o.q ?? 0.8));
+  return { url, spp: n, ms: performance.now() - t0, tris: window.tris, gl: gl.getError() };
+};
+window.probes = async (o) => { // six-axis light volume for one hour, as an image: sqrt-encoded, solid probes filled from their neighbours
+  const B = cache[o.b] ??= await buildings[o.b](), Z = B.build(), V = B.volume, N = [0, 1, 2].map((k) => Math.round((V.max[k] - V.min[k]) / V.step[k])); if (!r) { r = new THREE.WebGLRenderer(); pt = new PathTracer(r); }
+  const W = N[0] * 6, H = N[1] * N[2]; pt.size(W, H); const u = pt.u; if (key !== o.b + 'probe') { pt.geometry(triangles([...Z.solids, ...Z.env.filter((s) => !s.tuft)])); key = o.b + 'probe'; }
+  const L = light(B, o.hour); u.skyTex.value = L.tex; u.sunDir.value.set(...L.dir); u.sunCol.value.set(...L.sun); u.groundCol.value.set(...L.ground); u.cloudAmt.value = 0; u.fog.value = 0; u.haze.value = 0; u.maxB.value = 6; u.clampL.value = 6; u.nLamp.value = 0; u.lampGain.value = 0;
+  u.probe0.value.set(...V.min, 0); u.probe1.value.set(...V.step, 0); u.probeN.value.set(...N, 1); pt.reset(); const gl = r.getContext(), t0 = performance.now(), px = new Float32Array(4); let n = 0;
+  while (performance.now() - t0 < o.ms && n < 3000) { pt.sample(); r.setRenderTarget(pt.rt); gl.readBuffer(gl.COLOR_ATTACHMENT0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, px); pt.n = ++n; if (n % 4 === 0) await new Promise((q) => setTimeout(q)); }
+  const A = new Float32Array(W * H * 4), I = new Float32Array(W * H * 4); r.setRenderTarget(pt.rt); gl.readBuffer(gl.COLOR_ATTACHMENT0); gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, A); gl.readBuffer(gl.COLOR_ATTACHMENT1); gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, I);
+  const [nx, ny, nz] = N, at = (f, x, y, z) => ((y * nz + z) * W + f * nx + x) * 4, bad = new Uint8Array(nx * ny * nz), id = (x, y, z) => (y * nz + z) * nx + x; let nb = 0;
+  for (let y = 0; y < ny; y++) for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) { let s = 0; for (let f = 0; f < 6; f++) s += I[at(f, x, y, z)] / n; if (s / 6 > 0.35) { bad[id(x, y, z)] = 1; nb++; } }
+  for (let it = 0; it < 4; it++) { const fix = []; for (let y = 0; y < ny; y++) for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) if (bad[id(x, y, z)]) { let c = 0; const s = new Float64Array(18); for (const [a, b, d] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) { const X = x + a, Y = y + b, Q = z + d; if (X < 0 || Y < 0 || Q < 0 || X >= nx || Y >= ny || Q >= nz || bad[id(X, Y, Q)]) continue; c++; for (let f = 0; f < 6; f++) for (let k = 0; k < 3; k++) s[f * 3 + k] += A[at(f, X, Y, Q) + k]; } if (c) fix.push([x, y, z, s, c]); }
+    for (const [x, y, z, s, c] of fix) { bad[id(x, y, z)] = 0; for (let f = 0; f < 6; f++) for (let k = 0; k < 3; k++) A[at(f, x, y, z) + k] = s[f * 3 + k] / c; } }
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), D = g.createImageData(W, H); const scale = L.up.reduce((a, b) => a + b) / 3 * 1.3;
+  for (let i = 0; i < W * H; i++) { for (let k = 0; k < 3; k++) D.data[i * 4 + k] = Math.min(255, Math.round(Math.sqrt(Math.max(0, A[i * 4 + k] / n / scale)) * 255)); D.data[i * 4 + 3] = 255; } g.putImageData(D, 0, 0);
+  u.probeN.value.set(0, 0, 0, 0); return { url: c.toDataURL('image/webp', o.q ?? 0.86), spp: n, bad: nb, of: nx * ny * nz, N };
+};
+window.ready = true;
+</script>

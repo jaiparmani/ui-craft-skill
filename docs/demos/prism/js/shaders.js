@@ -15,7 +15,7 @@ float lum(vec3 c){ return dot(c, vec3(.2126,.7152,.0722)); }
 
 // ---------------------------------------------------------------- wallpaper: an engraved coast
 export const SCENE = HEAD + COMMON + `
-uniform vec2 uRes; uniform vec4 uSun; /* x, y, radius, altitude -1..1 */ uniform float uHor, uTime, uPitch;
+uniform vec2 uRes; uniform vec4 uSun; /* x, y, radius, altitude -1..1 */ uniform float uHor, uTime, uPitch, uHill;
 uniform vec3 uPaperA, uPaperB, uSea, uInkSky, uInkFar, uInkMid, uInkNear, uInkSea, uSunC, uGlow;
 uniform vec4 uRip[8];
 float vnoise(float x){ float i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(hash(vec2(i,1.7)),hash(vec2(i+1.,1.7)),f); }
@@ -40,19 +40,19 @@ void main(){
     float cloud = smoothstep(.46,.66, vn2(vec2(p.x/330.+uTime*.006, p.y/34.))*.7+vn2(vec2(p.x/120.,p.y/15.))*.3);
     float tone = mix(.20,.10,k); tone = mix(tone,.075,near); tone *= 1.-cloud;
     float wob = 1.6*sin(p.x/170.+p.y/60.)+.8*sin(p.x/61.);
-    c = mix(c, uInkSky, rule((flow+wob)/uPitch, tone));
+    c = mix(c, uInkSky, rule((flow+wob*smoothstep(R*1.5,R*4.,r))/uPitch, tone)*smoothstep(R*1.50,R*1.62,r));
     c = mix(c, uSunC, clamp((R-r)*uScale+.5,0.,1.));
     float ring = abs(r-R*1.22); c = mix(c, uSunC, clamp((.9-ring)*uScale+.5,0.,1.)*.9);
     // Three ranges, each with its own cutting direction.
     for (int i=0;i<3;i++){
       float fi=float(i); float unit = 420.-fi*70.; float s = 3.1+fi*8.37;
-      float amp = H*(.40-.10*fi); float base = H*(.035-.0*fi);
+      float amp = H*(.40-.10*fi)*uHill; float base = H*(.035-.0*fi);
       float mask = i==0 ? 1. : i==1 ? smoothstep(.15,.6,abs(p.x/uRes.x-.42)*2.) : smoothstep(.34,.95,abs(p.x/uRes.x-.55)*2.);
       float x = p.x/unit; float h = base*mask*1.2 + amp*mask*pow(ridge(x,s),1.6);
       float e=.012; float dh = (pow(ridge(x+e,s),1.6)-pow(ridge(x-e,s),1.6))*amp*mask/(2.*e*unit);
       float y = H-h; float inside = clamp((p.y-y)*uScale/sqrt(1.+dh*dh)+.5,0.,1.);
       if (inside>0. && h>1.) {
-        float lit = clamp(.5 + dh*sign(p.x-uSun.x)*.9*day,0.,1.);
+        float lit = clamp(.5 + dh*clamp((p.x-uSun.x)/160.,-1.,1.)*.9*day,0.,1.);
         vec3 pap = mix(uPaperB, i==0?uInkFar: i==1?uInkMid:uInkNear, .10+.10*fi);
         vec3 ink = i==0?uInkFar: i==1?uInkMid:uInkNear;
         float depth = (p.y-y);
