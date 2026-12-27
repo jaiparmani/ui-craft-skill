@@ -202,12 +202,16 @@
     .toast, .tool, .step-btn, .needle, .caption, .more summary::after { transition: none; }
     .more::details-content { transition: none; }
   }
+  h1.mark { margin: 0; line-height: inherit; }
+  .scrub { padding-block: 3px; }
+  .blk[data-hands="1"] { background-color: color-mix(in oklab, var(--crust) 96%, black); }
+  @media (max-width: 480px) { .howto, .more summary { min-height: 44px; min-width: 44px; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <span class="mark">Proof</span>
+    <h1 class="mark">Proof</h1>
     <span class="formula-no">Formula 14 · Country loaf, 20% levain</span>
     <div class="tools">
       <button class="tool" id="undoBtn" aria-label="Undo (Command Z)" title="Undo  ⌘Z">
