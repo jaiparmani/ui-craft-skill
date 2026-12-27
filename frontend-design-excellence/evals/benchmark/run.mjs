@@ -34,7 +34,10 @@ async function one({ p, arm }) {
   const timer = setTimeout(() => child.kill('SIGTERM'), Number(a.minutes || 25) * 6e4);
   const code = await new Promise((r) => child.on('close', r)); clearTimeout(timer);
   let r = {}; try { r = JSON.parse(so); } catch { r = { parse_error: so.slice(-400) }; }
-  const made = !!await stat(join(work, p.entry || 'index.html')).catch(() => null);
+  const text = (f) => readFile(f, 'utf8').catch(() => null), entry = p.entry || 'index.html', result = await text(join(work, entry));
+  if (/not logged in|\/login/i.test(r.result || '') && r.is_error !== false) { console.error('The claude CLI is not logged in. Run `claude` once in a terminal, sign in, then start again.'); process.exit(4); }
+  // An untouched fixture or a run that ended in an error is not an output.
+  const made = !!result && !r.parse_error && r.is_error !== true && (!p.files || result !== await text(join(here, 'fixtures', entry)));
   await writeFile(join(dir, 'run.json'), JSON.stringify({ id: p.id, arm, model, exit: code, made, seconds: Math.round((Date.now() - t0) / 1000), usd: r.total_cost_usd, turns: r.num_turns, usage: r.usage, subtype: r.subtype, result: r.result, parse_error: r.parse_error, stderr: se.slice(-400) }, null, 1));
   console.log(made ? 'made' : 'MISSING', p.id, arm, Math.round((Date.now() - t0) / 1000) + 's', r.total_cost_usd?.toFixed?.(2));
 }
