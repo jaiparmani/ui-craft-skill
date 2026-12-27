@@ -27,7 +27,8 @@ for (const file of files) {
     // Paths in backticks are how SKILL.md routes; they are resolved from the skill root as well.
     for (const m of src.matchAll(/`((?:references|examples|assets|scripts|evals)\/[\w./-]+\.\w+)`/g)) links.add('~' + m[1]);
   }
-  for (const m of src.matchAll(/<(?!base)[a-z][^>]*?\s(?:href|src|poster)\s*=\s*["']([^"'${}]+)["']/gi)) links.add(m[1]);
+  const tags = md ? src.replace(/`[^`\n]*`/g, '') : src;   // HTML inside inline code is an example, not a link
+  for (const m of tags.matchAll(/<(?!base)[a-z][^>]*?\s(?:href|src|poster)\s*=\s*["']([^"'${}]+)["']/gi)) links.add(m[1]);
   for (const m of src.matchAll(/<use[^>]*href=["'](#[^"']+)/g)) links.delete(m[1]);
   for (let link of links) {
     count++;

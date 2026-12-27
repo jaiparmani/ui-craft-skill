@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas><script type=module>
+import {createRenderer} from './js/gl.js'; import {mood} from './js/light.js';
+const q=new URLSearchParams(location.search), n=(k,d)=>+(q.get(k)??d);
+const c=document.getElementById('c'), R=createRenderer(c); const w=innerWidth,h=innerHeight; R.resize(w,h,n('dpr',2));
+const alt=n('alt',.55), hor=h*.62; const sun={x:w*n('sx',.68),y:alt>=0?hor-alt*hor*.9:hor-alt*(h-hor)*.8,r:44,alt}; const m=mood(alt); const mul=(a,k)=>a.map(v=>v*k);
+const night=alt<0; const ink=document.createElement('canvas'); ink.width=1500;ink.height=460; const x=ink.getContext('2d'); x.scale(2,2); x.font='800 230px "National Park",sans-serif'; x.fillStyle=night?'#e8efe2':'#123c3c'; x.fillText('PRISM',0,200);
+const F={scene:{sun,horizon:hor,time:3,pitch:7,colors:m,ripples:[{x:400,y:700,radius:90,amp:5}]},light:{x:sun.x,y:sun.y,z:260,color:mul(m.light,m.k),sky:m.sky,ground:m.ground,tint:[.1,.5,.4],shadow:m.shadow,caustic:m.caustic},
+glass:{ior:n('ior',1.52),disp:n('disp',.03),frost:n('frost',12),solid:n('solid',0),depth:n('depth',1),round:n('round',.0),absorb:[.20,.035,.085]},surface:night?[.02,.045,.045]:[.8,.84,.78],etchTint:night?[.01,.03,.03]:[.9,.93,.86],milk:.12,band:night?[.012,.09]:[.52,.93],
+layers:[{id:'desk',bare:1,x:70,y:90,w:750,h:230,ink:{canvas:ink,version:1}},
+{id:'a',x:120,y:430,w:420,h:300,r:10,bevel:18,depth:16,lift:34,etch:{x:28,y:28,w:364,h:244,r:4}},
+{id:'b',x:460,y:180,w:400,h:420,r:10,bevel:18,depth:16,lift:46,etch:{x:28,y:28,w:344,h:364,r:4},hole:{x:44,y:40,w:312,h:320,r:4},beads:[{x:110,y:50,w:180,h:180,r:90,bevel:90,depth:30,lens:1,lift:10,gap:46},...[0,1,2,3].map(i=>({x:60+i*72,y:280,w:62,h:52,r:8,bevel:10,depth:13,lift:12,gap:16,etch:{x:13,y:13,w:36,h:26,r:2}}))]},
+{id:'c',x:930,y:380,w:380,h:230,r:10,bevel:18,depth:16,lift:34},
+{id:'rod',x:24,y:h-84,w:w-48,h:56,r:28,bevel:28,depth:12,round:1,gap:5,lift:18,etch:{x:20,y:14,w:w-88,h:28,r:14}}]};
+document.fonts.load('800 230px "National Park"').catch(()=>{}).finally(()=>{R.render(F,0);window.done=1; let t=performance.now();for(let i=0;i<20;i++){R.touchScene();R.render(F,0)};});
+</script>
