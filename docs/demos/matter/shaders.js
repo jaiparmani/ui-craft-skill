@@ -48,8 +48,8 @@ void main(){ vec2 c=floor(gl_FragCoord.xy);
  o0=vec4(a*vV.x,b*vV.y,a,b); o1=vec4(m,m*vA.x,m*vA.y,m*vA.z); }`;
 
 export const BLUR_FS = HEAD + `
-uniform sampler2D uT; uniform vec2 uD; out vec4 o;
-void main(){ vec2 s=1./vec2(textureSize(uT,0)), u=gl_FragCoord.xy*s; vec2 d=uD*s;
+uniform sampler2D uT; uniform vec2 uD,uOut; out vec4 o;
+void main(){ vec2 s=1./vec2(textureSize(uT,0)), u=gl_FragCoord.xy/uOut; vec2 d=uD*s;
  o=texture(uT,u)*.2270270+(texture(uT,u+d*1.3846154)+texture(uT,u-d*1.3846154))*.3162162+(texture(uT,u+d*3.2307692)+texture(uT,u-d*3.2307692))*.0702703; }`;
 
 // Cell classification: density, solid flag, fluid flag, target divergence.
@@ -136,7 +136,7 @@ ivec2 cl(ivec2 c){ return clamp(c,ivec2(0),ivec2(uP)-1); }
 void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec2 x=(vec2(c)+.5)*.5; // in mass cells
  vec4 n[9]; int k=0; for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++) n[k++]=texelFetch(uF,cl(c+ivec2(i,j)),0);
  vec4 C=n[4], Me=texelFetch(uM,c,0); float p=C.x,T=C.y;
- vec4 A=texture(uAux,(vec2(c)+.5)/uP); float mass=smoothstep(.3,.62,A.x), gas=A.y/max(A.x,1e-3);
+ vec4 A=texture(uAux,(vec2(c)+.5)/uP); float mass=smoothstep(.10,.34,A.x), gas=A.y/max(A.x,1e-3);
  float lapP=(4.*(n[1].x+n[3].x+n[5].x+n[7].x)+n[0].x+n[2].x+n[6].x+n[8].x-20.*p)/6.;
  float lapT=(4.*(n[1].y+n[3].y+n[5].y+n[7].y)+n[0].y+n[2].y+n[6].y+n[8].y-20.*T)/6.;
  float px=(n[5].x-n[3].x)*.5, py=(n[7].x-n[1].x)*.5, pxx=n[5].x+n[3].x-2.*p, pyy=n[7].x+n[1].x-2.*p, pxy=(n[8].x+n[0].x-n[2].x-n[6].x)*.25;
@@ -156,7 +156,7 @@ void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec2 x=(vec2(c)+.5)*.5; // in mass 
  // superheated solid lets go everywhere, and earliest along grain boundaries
  float edge=0.; for(int i=0;i<9;i++) if(i!=4&&n[i].x>.4&&abs(n[i].w-C.w)>1e-4) edge+=.125;
  dp-=p*(.03*smoothstep(1.05,1.35,T)+edge*.05*smoothstep(.985,1.06,T));
- dp-=p*.03*(1.-smoothstep(.12,.3,A.x));
+ dp-=p*.03*(1.-smoothstep(.03,.12,A.x));
  float shock=0.; for(int i=0;i<4;i++){ vec4 q=uSh[i]; if(q.w<=0.) continue; float r=length(x-q.xy), d=(r-q.z*190.)/6.; shock=max(shock,exp(-d*d)*q.w*exp(-q.z*2.4));
   if(r<11.*q.w&&q.z<.05&&hu(uint(c.x/2+c.y/2*4096)+uint(uFrame))>.55) dp-=p*.16; }
  // nucleation: rare near the melting point, sudden in a quench, certain when an undercooled melt is struck
@@ -164,7 +164,7 @@ void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec2 x=(vec2(c)+.5)*.5; // in mass 
   bool wall=c.x<6||c.y<6||c.x>int(uP.x)-7;
   float pr=uNuc*(6e-7*smoothstep(.1,.22,und)+1.6e-5*smoothstep(.3,.55,und)+5e-4*smoothstep(.62,.95,und))*(wall?9.:1.)+shock*.012*smoothstep(.02,.08,und)*uNuc;
   for(int i=0;i<5;i++) if(uPtb[i].x<0.&&length(x-uPtr[i].xy)<2.5) pr+=.006*smoothstep(.03,.12,und);
-  vec2 ctr=(vec2(bk)+.5)*4.; if(r<pr&&length(vec2(c)+.5-ctr)<2.3){ p=1.; dp=0.; C.z=hu(sd+77u)*6.2831853/uFold; C.w=.02+.98*hu(sd+991u); Me=vec4(T,uClock,ctr); } }
+  vec2 ctr=(vec2(bk)+.5)*4.; if(r<pr&&length(vec2(c)+.5-ctr)<2.3){ p=1.; dp=0.; C.z=hu(sd+77u)*6.2831853/uFold; C.w=.02+.98*hu(sd+991u); Me=vec4(.95,uClock,ctr); } }
  // annealing: ragged boundaries straighten, small grains are eaten
  if(uAnn>0.&&p>.9&&T>.55&&uFirst==1){ int same=0,b=-1; for(int i=0;i<9;i++) if(i!=4){ if(abs(n[i].w-C.w)<1e-4) same++; else if(n[i].x>.9) b=i; }
   if(b>=0&&same<=3&&hu(uint(c.x+c.y*4096)+uint(uFrame)*7919u)<uAnn*smoothstep(.55,.98,T)){ C.zw=n[b].zw; Me.zw=texelFetch(uM,cl(c+ivec2(b%3-1,b/3-1)),0).zw; } }
@@ -287,7 +287,7 @@ void main(){ vec2 uv=gl_FragCoord.xy/uRes, x=1.+uv*(uG-2.); vec2 t=1./vec2(textu
  int bi=4; float b1=-1.,b2=0.; for(int i=0;i<9;i++){ float s=0.; for(int j=0;j<9;j++) if(abs(Fs[i].w-Fs[j].w)<1e-4) s+=ws[j]; if(s>b1+1e-5){ if(abs(Fs[i].w-Fs[bi].w)>1e-4) b2=b1; b1=s; bi=i; } else if(abs(Fs[i].w-Fs[bi].w)>1e-4) b2=max(b2,s); }
  vec4 F=Fs[bi]; vec4 M=texelFetch(uM,clamp(c0+ivec2(bi%3-1,bi/3-1),ivec2(0),lim),0);
  float bound=b2>0.?1.-smoothstep(0.,.34,b1-b2):0.;
- float aw=max(fwidth(sol),.02); float mS=smoothstep(.5-aw,.5+aw,sol)*smoothstep(.12,.3,D.x);
+ float aw=max(fwidth(sol),.02); float mS=smoothstep(.5-aw,.5+aw,sol)*smoothstep(.40,.40+max(fwidth(D.x),.03)*1.5,D.x);
  // ---- liquid
  float liqD=max(D.x-D.y,0.); float la=max(fwidth(liqD),.02); float mL=smoothstep(.46-la,.46+la,liqD)*(1.-mS);
  vec2 gn=vec2(texture(uD,uv+vec2(t.x,0.)).x-texture(uD,uv-vec2(t.x,0.)).x,texture(uD,uv+vec2(0.,t.y)).x-texture(uD,uv-vec2(0.,t.y)).x);
@@ -315,10 +315,10 @@ void main(){ vec2 uv=gl_FragCoord.xy/uRes, x=1.+uv*(uG-2.); vec2 t=1./vec2(textu
   col=mix(col,lc,mL); }
  // crystal
  if(mS>0.){ vec2 nuc=M.zw*.5, d=x-nuc, r=rot(d,-F.z); float g=F.w, g2=fract(g*57.31), g3=fract(g*913.7); float ang=F.z, G, lum=1., gl=0.; float R=length(d);
-  float edgeD=0.; vec3 cc; float fz=clamp((.99-M.x)*3.,0.,1.);
+  float edgeD=0.; vec3 cc; float fz=Fs[bi].x>.6?clamp((.99-M.x)*3.,0.,1.):0.;
   if(uKind==0.){ float a=atan(r.y,r.x), sec=floor(a/1.0471976+.5)*1.0471976; float hd=dot(r,vec2(cos(sec),sin(sec))); 
    float st=hd/5.2+g2; float ter=floor(st), fe=fract(st); float arm=abs(a-sec)/.5235988;
-   G=uGam.x*(.42+.9*g)+uGam.y*(.55*fz)+46.*sin(ter*1.7+g3*9.)+hd*1.9*(g2-.35)+38.*cos(3.*(a-sec))*0.;
+   G=uGam.x*(.42+.9*g)+uGam.y*(.16*fz)+46.*sin(ter*1.7+g3*9.)+hd*1.9*(g2-.35)+38.*cos(3.*(a-sec))*0.;
    float la2=sec+F.z-2.2; lum=1.+.115*cos(la2)+.05*(h1(ter+g*31.)-.5); float seam=line((1.-arm)*R*.52,.34,px); gl=line(min(fe,1.-fe)*5.2,.26,px)*.5+seam*.6; ang+=.10*cos(la2); }
   else if(uKind==1.){ vec2 ar=abs(r); float hd=max(ar.x,ar.y); float sx=ar.x>ar.y?(r.x>0.?0.:2.):(r.y>0.?1.:3.); float W0=3.4+2.6*g2; float st=hd/W0; float ter=floor(st), fe=fract(st); 
    float la2=F.z+sx*1.5707963-2.2; G=uGam.x+uGam.y*(.15+.85*fract(g3+ter*.071+.06*sin(ter)))+60.*fz+22.*fe; 

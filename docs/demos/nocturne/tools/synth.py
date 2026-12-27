@@ -68,7 +68,7 @@ def rhodes(f, d, v=.7):
     body = np.sin(TAU * f * t + i * np.sin(TAU * f * t))
     tine = np.sin(TAU * f * 7.02 * t) * np.exp(-t * 16) * .16 * v
     x = (body + .3 * np.sin(TAU * f * 1.0025 * t)) * e + tine
-    x[int(d * SR):] *= np.exp(-T(.5)[:len(x) - int(d * SR)] * 9)
+    i = int(d * SR); x[i:] *= np.exp(-np.arange(len(x) - i) / SR * 9)
     trem = .22 * np.sin(TAU * 4.3 * t)
     x = fade(x) * v
     return np.stack([x * (1 + trem), x * (1 - trem)], 1) * .5
@@ -233,8 +233,7 @@ def terminus():
     mel = ['F5:1.5 D5:.5 C5:1', 'A#4:2 C5:1', 'D5:1 G5:1.5 F5:.5', 'D#5:1 D5:.5 C5:1.5', 'E5:1 C5:.5 A4:1.5', 'B4:1 D5:1 F5:1', 'D#5:1.5 D5:.5 G4:1', 'A4:2.5 r:.5']
     for i in range(bars):
         t0 = i * bar; root, v = ch[0] if i >= 19 else ch[i % 8]; v = v.split()
-        if i == bars - 1: 
-            continue
+        if i == bars - 1: continue
         for j, n in enumerate(v): m.add('pad', t0, pad(hz(n), bar * (2 if i == 19 else 1), 620), .15)
         for j, n in enumerate([v[0], v[2], v[3], v[1], v[3], v[2]] if i < 19 else v): m.add('keys', t0 + j * b / 2 + hum(.006), rhodes(hz(n), b * 1.6, .46 + .1 * (j == 0)), .4)
         if i >= 2: m.add('bass', t0 + .01, upright(hz(root) * (1 if hz(root) > 45 else 2), b * 2.3, .8), .6); 
@@ -242,7 +241,7 @@ def terminus():
         if 6 <= i < 18:
             m.add('drum', t0 + b, brush(.4, .34, 1200, 6000), .42); m.add('drum', t0 + 2 * b, brush(.5, .3, 1200, 6000), .42); m.add('drum', t0, kick(.4), .55)
         if 3 <= i < 11:
-            for bt, n, l in line(mel[(i - 3) % 8] if False else mel[i % 8]): m.add('lead', t0 + bt * b + hum(), reed(hz(n) / 2, l * b * .97, .62), .5, .15)
+            for bt, n, l in line(mel[i % 8]): m.add('lead', t0 + bt * b + hum(), reed(hz(n) / 2, l * b * .97, .62), .5, .15)
         if 11 <= i < 14:
             for bt, n, l in line(mel[i % 8]): m.add('vib', t0 + bt * b, vibes(hz(n), l * b, .5), .55, -.3)
         if 14 <= i < 20:
@@ -258,9 +257,8 @@ def paper_wings():
     B = [('F2', 'F3 A3 E4'), ('G2', 'F3 G3 D4'), ('E2', 'E3 G3 D4'), ('A2', 'E3 G3 C4'), ('D2', 'F3 A3 C4'), ('B1', 'F3 A3 D4'), ('E2', 'E3 B3 D4'), ('E2', 'E3 G#3 D4')]
     a = ['E5:2 C5:1', 'A4:2 B4:1', 'C5:1 D5:1 E5:1', 'D5:3', 'C5:2 E5:1', 'F5:1.5 E5:.5 D5:1', 'B4:1 C5:1 D5:1', 'C5:3']
     bb = ['A5:1.5 G5:.5 E5:1', 'F5:1 D5:1 B4:1', 'G5:1.5 F5:.5 D5:1', 'E5:3', 'F5:1 E5:1 D5:1', 'D5:1.5 C5:.5 A4:1', 'B4:2 E5:1', 'D5:1 B4:1 G#4:1']
-    seq_ = [(A, None)] * 1
     for i in range(bars):
-        rub = 1; t0 = i * bar
+        t0 = i * bar
         if i < 4: C, M, k = A, None, i
         elif i < 12: C, M, k = A, a, i - 4
         elif i < 20: C, M, k = B, bb, i - 12
@@ -322,9 +320,7 @@ def window():
                 if r and j == 0: continue
                 m.add('pno', t0 + (r * 2 + j / 3) * b + hum(.01), felt(hz(n), b * (2 if j == 0 else 1.1), .5 if j == 0 else .3), .62, -.3 + j * .06)
         if i >= 2:
-            j = (i - 2) % 8 if i < 10 else (i - 10)
-            j = k
-            for bt, n, l in line(M[j]):
+            for bt, n, l in line(M[k]):
                 m.add('pno', t0 + bt * b + .02 + hum(.012), felt(hz(n), l * b * 1.25, .78), .78, .2)
                 if i >= 10 and l >= 1: m.add('pno', t0 + bt * b + .03, felt(hz(n) / 2, l * b, .42), .5, .1)
         if 6 <= i < 14:

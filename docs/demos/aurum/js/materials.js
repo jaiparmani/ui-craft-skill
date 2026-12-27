@@ -69,6 +69,9 @@ const FINISH = {
     }
     else if(r<1.415){ d=vec3(et,0.); t=d*brush(a*1.25,r*.5,42.)*.085; ani=.86; ro=.25; }
     else { d=vec3(er,0.); t=d*brush(r,a*r,90.)*.06; ani=.6; ro=.33; }
+    vec2 cq=vec2(max(abs(p.x)-.27,0.),p.y-.585); float cd=length(cq)-.098;
+    if(cd<0.&&sr>.42){ d=vec3(0.,1.,0.); t=d*brush(p.y,p.x,60.)*.05; ani=.6; ro=.30; oc=1.; }
+    float cw=fwidth(cd)+1e-4; oc*=1.-.45*(1.-smoothstep(.002,.006+cw,abs(cd)));
     float px=fwidth(r)+1e-4, sp=fwidth(sr)+1e-4;
     float line=min(abs(r-.965),abs(r-1.415)); line=min(line,abs(sr-.42)); oc*=1.-.5*(1.-smoothstep(.002,.006+px,line));
     // soft occlusion: rehaut, markers, hands

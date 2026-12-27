@@ -7,8 +7,8 @@ export const SUBSTANCES = [
     id: 'ostrel', name: 'Ostrel', note: 'Runs like water. Freezes in six-sided branches.',
     melt: 390, boil: 1150, ionise: 4200,
     kind: 0, fold: 6, aniso: 0.03, mobility: [1, 1], latent: 1.05, growth: 0.9, nucleate: 1, annealing: 0.5,
-    flip: 0.965, visc: 0, drag: 0.25, cohesion: 300, spacing: 1.55,
-    gamma: [430, 420], flowOrder: 0.35, tint: [0.16, 0.05, 0.035], metal: 0,
+    flip: 0.965, visc: 0, drag: 0.25, cohesion: 300, spacing: 1.3,
+    gamma: [620, 420], flowOrder: 0.35, tint: [0.16, 0.05, 0.035], metal: 0,
     ink: [0.20, 0.13, 0.42], halo: [0.78, 0.36, 0.52], vapour: [0.10, 0.045, 0.03],
   },
   {

@@ -81,6 +81,7 @@ export class Matter {
 
   run(name, out, uni = {}, points = 0, blend = false) {
     const gl = this.gl, q = this.progs[name]; gl.useProgram(q.p);
+    if (q.u.uOut) gl.uniform2f(q.u.uOut.loc, out.w, out.h);
     for (const k in q.u) {
       const u = q.u[k], v = uni[k] ?? this.common[k]; if (v === undefined) continue;
       if (u.unit >= 0) { gl.activeTexture(gl.TEXTURE0 + u.unit); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(u.loc, u.unit); } else if (u.type === gl.INT) gl.uniform1i(u.loc, v);

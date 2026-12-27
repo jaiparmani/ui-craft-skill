@@ -152,8 +152,8 @@ A set of tiles whose sizes express importance and whose edges line up. It works 
 - **Make or break: areas by name, contents by container.**
 
 ```css
-.tray { display: grid; gap: 12px; grid-template: "map map map now" 1fr "map map map dose" 1fr "log rain rain dose" 1fr / repeat(4, minmax(0, 1fr)); min-height: 80svh; }
-.tray > * { container-type: size; border-radius: 6px; overflow: clip; }
+.tray { display: grid; gap: 12px; grid-template: "map map map now" 1fr "map map map dose" 1fr "log rain rain dose" 1fr / 1fr 1fr 1fr 1fr; min-height: 80svh; }
+.tray > * { min-width: 0; container-type: size; border-radius: 6px; overflow: clip; }
 .map { grid-area: map } .now { grid-area: now } .dose { grid-area: dose } .log { grid-area: log } .rain { grid-area: rain }
 .now b { font-size: min(34cqi, 60cqb); line-height: 1; }
 @media (max-width: 700px) { .tray { grid-template: "map map" 46svh "now dose" 180px "rain rain" 140px "log log" auto / 1fr 1fr; } .log { container-type: inline-size; } }
