@@ -6,7 +6,7 @@ The rules in this skill are drawn from these. When you need more depth, or the u
 
 | Source | What to take from it |
 |---|---|
-| **Refactoring UI** — Adam Wathan & Steve Schoger (refactoringui.com) | The most practical source for developers: hierarchy through de-emphasis, spacing scales, "start with too much whitespace", color ramps, shadows, fewer borders. Most of `principles.md` §1–5 comes from here. Schoger's "UI tips" threads show before/after fixes. |
+| **Refactoring UI** — Adam Wathan & Steve Schoger (refactoringui.com) | The most practical source for developers: hierarchy through de-emphasis, spacing scales, "start with too much whitespace", color ramps, shadows, fewer borders. Most of `references/foundations/principles.md` §1–5 comes from here. Schoger's "UI tips" threads show before/after fixes. |
 | **Practical Typography** — Matthew Butterick (practicaltypography.com) | Line length, line spacing, point size, font choice, the case against system-font defaults. Free online. |
 | **Laws of UX** — Jon Yablonski (lawsofux.com) | Psychology-backed heuristics: Hick, Fitts, Jakob, Miller, Doherty, aesthetic-usability. |
 | **Don't Make Me Think** — Steve Krug | Clarity, conventions, scanning behavior. |
@@ -46,7 +46,7 @@ The rules in this skill are drawn from these. When you need more depth, or the u
 | **Apple product pages** (apple.com) | Cinematic scale, typographic hierarchy, imagery. |
 | **Things 3** | Calm native app polish, spacing, micro-interactions. |
 
-## Studios & award-level sites (study principles; see `expressive.md` for what to take from each)
+## Studios & award-level sites (study principles; see `references/art-direction/expressive.md` for what to take from each)
 
 | Site | Known for |
 |---|---|

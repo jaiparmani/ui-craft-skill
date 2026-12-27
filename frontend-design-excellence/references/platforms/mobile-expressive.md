@@ -1,6 +1,6 @@
 # Expressive Mobile: "Crazy" UI That Is Native to the Phone
 
-Read this when a phone app or mobile site should be unforgettable: "make it crazy", "insane animations", "feel alive", "award-level app", "like a game", "wow factor", a campaign or launch app, a portfolio app, or any Expressive-mode work that targets a phone. Read `mobile.md` first (platform stance, ergonomics, springs, haptics, the mobile template) and `expressive.md` for concept-first thinking. This file is what to do once the basics are right.
+Read this when a phone app or mobile site should be unforgettable: "make it crazy", "insane animations", "feel alive", "award-level app", "like a game", "wow factor", a campaign or launch app, a portfolio app, or any Expressive-mode work that targets a phone. Read `references/platforms/mobile.md` first (platform stance, ergonomics, springs, haptics, the mobile template) and `references/art-direction/expressive.md` for concept-first thinking. This file is what to do once the basics are right.
 
 ## Contents
 1. What "crazy" means on a phone (and what it does not)
@@ -42,7 +42,7 @@ Fail two and it is decoration. Cut or rethink it.
 
 ## 2. The concept-first mobile brief
 
-Do the normal brief (SKILL.md Step 1) and anti-template pass (`ai-tells.md` §4), then add:
+Do the normal brief (SKILL.md Step 1) and anti-template pass (`references/foundations/ai-tells.md` §4), then add:
 
 1. **Concept** — one sentence the app's feeling serves. "Every ticket is a physical souvenir." "The sea is under the glass." "Your budget is a jar of coins with real weight."
 2. **Material and physics** — what is this made of, and how does that material behave? Paper tears and curls; foil catches light; liquid sloshes and settles; rubber stretches and snaps back; metal clinks and is heavy; glass refracts. The material decides the springs, the haptics, the sounds and the shader.

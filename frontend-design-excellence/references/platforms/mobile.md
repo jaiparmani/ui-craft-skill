@@ -1,6 +1,6 @@
 # Mobile: Native Apps and Mobile Web
 
-Read this for any phone or tablet interface: iOS (SwiftUI/UIKit), Android (Jetpack Compose), React Native/Expo, Flutter, PWAs, and the mobile layout of any website. Everything in `ai-tells.md` applies here too; mobile has its own template (§8).
+Read this for any phone or tablet interface: iOS (SwiftUI/UIKit), Android (Jetpack Compose), React Native/Expo, Flutter, PWAs, and the mobile layout of any website. Everything in `references/foundations/ai-tells.md` applies here too; mobile has its own template (§8). Also read `references/platforms/pwa.md` for installable or offline web apps, `references/platforms/web.md` for web layout, keyboard and history, and `references/platforms/form-factors.md` for tablets, foldables and landscape. Version claims checked 2026-12-27.
 
 The target is not "looks fine on a phone". It is the feeling of the best apps: Apple Weather, Flighty, Things, Arc Search, Duolingo, Revolut. They feel **physical**: things follow your finger, settle with weight, answer with a haptic tick, and move from one screen to the next as the same object. That feeling is mostly craft in motion, touch and layout, not decoration.
 
@@ -18,7 +18,7 @@ The target is not "looks fine on a phone". It is the feeling of the best apps: A
 11. Mobile web and PWAs
 12. How to review mobile work
 
-For expressive, "crazy" phone UI (tilt, tear, fling, shaders, haptic choreography), continue with `mobile-expressive.md` once this file's basics are right.
+For expressive, "crazy" phone UI (tilt, tear, fling, shaders, haptic choreography), continue with `references/platforms/mobile-expressive.md` once this file's basics are right.
 
 ---
 
@@ -39,13 +39,25 @@ Read the platform guides when unsure: Apple Human Interface Guidelines (develope
 - **Targets.** iOS minimum 44×44pt, Android 48×48dp, web 44×44px. The visible element can be smaller if the hit area isn't. Space adjacent targets at least 8pt apart. This includes *text* buttons — "Edit", "See all", a tappable habit or contact name — which are the ones that usually end up 20–30pt tall: pad them, use `hitSlop` (RN) / `.contentShape` (SwiftUI) / `minimumInteractiveComponentSize` (Compose), or make the whole row the target.
 - **Grid.** 8pt spacing (4pt for fine adjustment). Screen side margins 16pt (iPhone default), 20–24pt for airy layouts.
 - **Safe areas.** Respect the status bar, Dynamic Island, home indicator and Android gesture bar. Backgrounds and images bleed edge-to-edge; content and controls stay inside the safe area.
-- **Keyboard.** Fields scroll into view above the keyboard; the primary button rides on top of the keyboard (`.toolbar(.keyboard)`, `KeyboardAvoidingView`/`react-native-keyboard-controller`, `imePadding()`); return key types match the field (next, search, done).
+- **Keyboard.** Fields scroll into view above the keyboard; the primary button rides on top of the keyboard (SwiftUI `safeAreaInset`/`ToolbarItemGroup(placement: .keyboard)`, UIKit `view.keyboardLayoutGuide`, `KeyboardAvoidingView`/`react-native-keyboard-controller`, `imePadding()`); return key types match the field (next, search, done).
 - **Sizes to check.** Small: iPhone SE / 375×667pt. Standard: 390–402×844–874pt. Large: 430–440×932–956pt. Android: 360×800dp and 412×915dp. Tablets get their own layout, not a stretched phone.
+- **Sizes are not fixed.** iPhone apps built with the iOS 27 SDK are resizable (iPhone Mirroring, iPad), and iPhone Duo adds a wide, short outer display and a regular-width inner one. Lay out from size classes and safe areas, never from idiom, orientation or `UIScreen.main`. Details: `references/platforms/form-factors.md` §3 and §4.
 
 ## 3. Navigation and structure
 
 - **Tab bar / navigation bar** for 3–5 top-level destinations people switch between. Labels always (icons alone are ambiguous). The middle "+" tab is a tell unless creating is truly the core action.
 - **Stack navigation** for drilling in. iOS large title that collapses on scroll; Android top app bar. Swipe-from-edge back must always work; never hide the back affordance.
+- **Android predictive back** previews the destination while the user is still swiping, and can be abandoned. It is on by default for apps targeting API 36 on Android 16+, where `onBackPressed` and `KEYCODE_BACK` are no longer delivered ([behavior changes](https://developer.android.com/about/versions/16/behavior-changes-16)). Enable a callback only while there is something to intercept (dirty form, open overlay); an always-on or logging callback kills the system animation ([guide](https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture)). For custom motion use `PredictiveBackHandler` (`activity-compose` 1.8+), not run here:
+```kotlin
+PredictiveBackHandler(enabled = sheetOpen) { progress ->
+  try {
+    progress.collect { event -> back = event.progress }   // follow the finger
+    sheetOpen = false                                     // committed
+  } catch (e: CancellationException) {
+    throw e                                               // abandoned
+  } finally { back = 0f }
+}
+```
 - **Sheets** for focused, interruptible tasks with detents (medium/large on iOS; bottom sheets on Android). Not for everything: a full flow belongs in a pushed screen.
 - **Modals (full-screen covers)** only for self-contained tasks with a clear Done/Cancel.
 - **No hamburger menus** on phone apps; they hide navigation. On mobile web they're acceptable for secondary links only if the primary action stays visible.
@@ -61,11 +73,30 @@ Read the platform guides when unsure: Apple Human Interface Guidelines (develope
 
 ## 5. Color, materials and platform look
 
-- **iOS 26 Liquid Glass.** System bars, tab bars, toolbars, sheets and controls float on a translucent, refracting glass layer that reacts to content beneath it. Get it by using system components (`TabView`, `NavigationStack`, `.toolbar`, `.sheet`, `.glassEffect()` for custom controls) rather than faking frosted rectangles. Keep glass for the navigation/control layer; content stays solid and legible. Don't stack glass on glass.
-- **Material 3 Expressive.** Springier motion, shape morphing (buttons and indicators change shape on press/selection), bolder type and color emphasis, dynamic color from the wallpaper. Use the expressive components (button groups, floating toolbars, loading indicators) instead of rebuilding them.
+- **Liquid Glass (iOS 26, 27).** Bars, tab bars, sheets and controls form a translucent functional layer above content. Get it from system components (`TabView`, `NavigationStack`, `.toolbar`, `.sheet`; UIKit and AppKit equivalents) and remove custom bar backgrounds; use `.glassEffect()` / `UIGlassEffect` sparingly for custom controls, never on content, never stacked ([Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)). The `UIDesignRequiresCompatibility` opt-out is ignored when building for iOS 27 or later ([key reference](https://developer.apple.com/documentation/bundleresources/information-property-list/uidesignrequirescompatibility)), so design for glass rather than around it. People can choose its appearance and reduce transparency or motion: test custom elements in each.
+- **Material 3 Expressive.** Springier motion (`MotionScheme`), shape morphing, stronger type and color, dynamic color (Android 12+). Compose `material3` 1.5.0 (Nov 2026) made expressive buttons, button groups, split buttons, FAB menus, toggle buttons and flexible app bars stable ([release notes](https://developer.android.com/jetpack/androidx/releases/compose-material3)); use them and `MaterialExpressiveTheme` instead of rebuilding. Some APIs may still require opt-in: trust the compiler. Android 16 targets cannot opt out of edge-to-edge: handle insets.
 - **Dark mode** is required on mobile. Elevated surfaces get lighter, not shadowed. Pure black (#000) only for OLED-focused media apps; otherwise use near-black system backgrounds.
 - **Brand color** on interactive elements and one signature surface; system grays elsewhere. Respect the platform tint for controls unless the brand is strong enough to replace it everywhere consistently.
-- **Images and material.** The best apps use the subject's real material: flight paths and airport codes (Flighty), sky and weather data rendered as atmosphere (Apple Weather), paper and checkboxes (Things). Run the anti-template pass from `ai-tells.md` §4 for mobile too.
+- **Images and material.** The best apps use the subject's real material: flight paths and airport codes (Flighty), sky and weather data rendered as atmosphere (Apple Weather), paper and checkboxes (Things). Run the anti-template pass from `references/foundations/ai-tells.md` §4 for mobile too.
+
+**Settings the user changed.** Honour them and test each:
+
+| Setting | SwiftUI | UIKit | Android |
+|---|---|---|---|
+| Text size | text styles; `dynamicTypeSize.isAccessibilitySize` to stack rows; `@ScaledMetric` for icons | `UIFontMetrics`, `adjustsFontForContentSizeCategory`, `registerForTraitChanges` | `sp`; scaling to 200% is non-linear, so give containers no fixed height |
+| Reduce transparency | `accessibilityReduceTransparency` | `UIAccessibility.isReduceTransparencyEnabled` + its change notification | no standard equivalent; keep blur decorative |
+| Reduce motion | `accessibilityReduceMotion` | `UIAccessibility.isReduceMotionEnabled` | animator duration scale 0 |
+| Contrast, bold | `colorSchemeContrast`, `legibilityWeight` | `traitCollection.accessibilityContrast` | high-contrast text; theme color roles |
+
+```swift
+@Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+@Environment(\.dynamicTypeSize) private var typeSize
+// ...
+let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+layout { Image(systemName: "bell"); Text("Alerts") }
+  .padding()
+  .background(reduceTransparency ? AnyShapeStyle(Color(.secondarySystemBackground)) : AnyShapeStyle(.regularMaterial), in: .capsule)
+```
 
 ## 6. Motion, gestures and haptics — where "crazy good" comes from
 
@@ -77,11 +108,11 @@ Mobile motion has rules web motion doesn't:
 4. **Continuity (shared elements).** A tapped thumbnail becomes the detail header; a list row expands into its screen; a tab's icon morphs into the next. iOS `matchedGeometryEffect` / zoom navigation transition (`.navigationTransition(.zoom(sourceID:in:))`), Compose `SharedTransitionLayout`, Expo Router / Reanimated shared element transitions, Flutter `Hero`.
 5. **Haptics with meaning.** Selection tick when a picker or slider crosses a value; light impact when something snaps into place; success/warning/error notifications for outcomes. Never on every tap, never on scroll. (iOS `.sensoryFeedback`, `UIImpactFeedbackGenerator`; Android `performHapticFeedback(HapticFeedbackConstants.CONFIRM)`; Expo `expo-haptics`; Flutter `HapticFeedback`.)
 6. **Reduce Motion.** Replace movement with cross-fades and instant state changes (`@Environment(\.accessibilityReduceMotion)`, `AccessibilityInfo.isReduceMotionEnabled`, `MediaQuery.disableAnimations`). Keep haptics.
-7. **Budget.** Same as web: every animation has a user cause (`ai-tells.md` §2 motion). Launch gets at most one moment, and it must not delay content (no long splash animations; show cached content immediately).
+7. **Budget.** Same as web: every animation has a user cause (`references/foundations/ai-tells.md` §2 motion). Launch gets at most one moment, and it must not delay content (no long splash animations; show cached content immediately).
 
 ## 7. Signature moments for mobile, and apps to study
 
-Pick **one** per app; make it impeccable. For the full catalog of expressive moments (foil, tear, liquid, flick deck, shader ripples, gravity particles, charge-and-release) with input → physics → haptic for each, and recipes, see `mobile-expressive.md` §4 and §9.
+Pick **one** per app; make it impeccable. For the full catalog of expressive moments (foil, tear, liquid, flick deck, shader ripples, gravity particles, charge-and-release) with input → physics → haptic for each, and recipes, see `references/platforms/mobile-expressive.md` §4 and §9.
 
 | Moment | What it is | Build with |
 |---|---|---|
@@ -135,7 +166,7 @@ Instead: content-first screens, platform navigation, one dominant element per sc
 
 ## 10. Framework recipes
 
-### SwiftUI (iOS 17–26)
+### SwiftUI (iOS 17–27)
 ```swift
 // Spring + haptic on a meaningful change
 @State private var saved = false
@@ -155,6 +186,30 @@ TripDetail(trip).navigationTransition(.zoom(sourceID: trip.id, in: ns))
 ScrollView { content }.onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y } action: { _, y in offset = y }
 ```
 Use SF Symbols with `symbolEffect` for animated icons; `.glassEffect()` for custom glass controls on iOS 26; `@Environment(\.accessibilityReduceMotion)`.
+
+### UIKit
+API use type-checked for the iOS 26 simulator target (Xcode 27.2):
+```swift
+// Dynamic Type with a custom weight
+label.font = UIFontMetrics(forTextStyle: .body).scaledFont(for: .systemFont(ofSize: 17, weight: .medium))
+label.adjustsFontForContentSizeCategory = true
+label.numberOfLines = 0
+registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (vc: Self, _) in vc.view.setNeedsLayout() }
+// Keyboard
+view.keyboardLayoutGuide.topAnchor.constraint(greaterThanOrEqualTo: label.bottomAnchor, constant: 8).isActive = true
+// Sheet with detents
+sheet.sheetPresentationController?.detents = [.medium(), .large()]
+sheet.sheetPresentationController?.prefersGrabberVisible = true
+present(sheet, animated: !UIAccessibility.isReduceMotionEnabled)
+// Zoom transition (iOS 18+)
+detail.preferredTransition = .zoom { _ in cell }
+navigationController?.pushViewController(detail, animated: true)
+// Glass and haptics (iOS 26)
+let glass = UIVisualEffectView(effect: UIGlassEffect())
+var config = UIButton.Configuration.prominentGlass()
+let feedback = UISelectionFeedbackGenerator(); feedback.selectionChanged()
+```
+Lists: `UICollectionView` with compositional layout and a diffable data source; adaptivity: `UISplitViewController`, `UITabBarController`, trait size classes.
 
 ### Jetpack Compose (Material 3 / Expressive)
 ```kotlin
@@ -195,27 +250,26 @@ Use `Cupertino*` widgets on iOS and Material 3 on Android (or `.adaptive` constr
 
 ## 11. Mobile web and PWAs
 
-Most visitors see a website on a phone first. Design the 390px layout as a first-class composition, not a squashed desktop.
+Most visitors see a website on a phone first. Design the 390px layout as a first-class composition, not a squashed desktop. Viewport units, keyboard, history and Safari/Chrome specifics: `references/platforms/web.md` §4, §5, §9. Install, offline and service workers: `references/platforms/pwa.md`.
 
-- `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`; pad fixed UI with `env(safe-area-inset-*)`. Never disable zoom.
-- Use `100dvh`/`100svh` instead of `100vh` (mobile browser bars change height). Put sticky CTAs and bottom nav above `env(safe-area-inset-bottom)`.
+- `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`; pad fixed UI with `env(safe-area-inset-*)`. Never disable zoom. Add `interactive-widget=resizes-content` for bottom composers.
+- Use `100dvh`/`100svh` instead of `100vh` (mobile browser bars change height).
 - Inputs at least 16px font-size (smaller triggers iOS zoom); correct `type`, `inputmode`, `autocomplete`, `enterkeyhint`.
-- Hover effects only inside `@media (hover: hover) and (pointer: fine)`; touch gets `:active` feedback instead. Remove the gray tap flash with `-webkit-tap-highlight-color: transparent` and provide your own pressed state.
+- Hover effects only inside `@media (hover: hover) and (pointer: fine)`; touch gets `:active` feedback instead. If you remove the tap flash with `-webkit-tap-highlight-color: transparent`, provide your own pressed state.
 - `touch-action: manipulation` on controls; `overscroll-behavior: contain` on inner scrollers and sheets.
 - Thumb-first layout: primary CTA sticky at the bottom on long pages; bottom nav for web apps with 3–5 sections.
 - Expressive motion on phones: swap hover/cursor effects for scroll, tap and swipe; simplify or unpin GSAP pins under ~860px; check `prefers-reduced-motion`.
 - Performance is design on mobile: LCP image `fetchpriority="high"`, responsive `srcset`/AVIF, fonts subset and `font-display: swap`, no 2MB hero video on cellular (`preload="none"`, poster image).
-- PWA: `manifest.json` with icons and `theme-color`; standalone display must still offer back navigation; View Transitions for page changes.
 
 ## 12. How to review mobile work
 
 Screenshots are still the truth. Get them from the real platform when you can:
 
-- **iOS Simulator:** build and run, then `xcrun simctl io booted screenshot shot.png`. Toggle appearance `xcrun simctl ui booted appearance dark`; set the largest text size `xcrun simctl ui booted content_size accessibility-extra-extra-extra-large`. If a simulator tool is available in this session, use it to tap, swipe and screenshot.
+- **iOS Simulator:** build and run, then `xcrun simctl io booted screenshot shot.png`. Toggle appearance `xcrun simctl ui booted appearance dark`; set the largest text size `xcrun simctl ui booted content_size accessibility-extra-extra-extra-large`; `xcrun simctl ui booted increase_contrast enabled`. Reduce Transparency and Reduce Motion are toggled in the simulator's Settings app. If a simulator tool is available in this session, use it to tap, swipe and screenshot.
 - **Android Emulator:** `adb exec-out screencap -p > shot.png`; dark mode `adb shell cmd uimode night yes`; font scale `adb shell settings put system font_scale 1.6`.
 - **Expo / React Native:** run on a simulator as above; `expo start --web` only as a rough layout check (it is not the native look).
 - **Flutter:** simulator screenshots, plus golden tests for regression.
-- **Mobile web / HTML prototypes:** browser pane with the mobile preset (375×812), headless Chrome via a 390px iframe wrapper (see `review-checklist.md`), or Playwright with an iPhone device profile.
+- **Mobile web / HTML prototypes:** browser pane with the mobile preset (375×812), headless Chrome via a 390px iframe wrapper (see `references/quality-assurance/review-checklist.md`), or Playwright with an iPhone device profile.
 
 Check, in screenshots:
 - [ ] Thumb test: the primary action is reachable one-handed (bottom half of the screen).

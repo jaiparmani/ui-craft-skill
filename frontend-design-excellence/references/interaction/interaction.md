@@ -74,7 +74,7 @@ Pick patterns whose verb fits the material. Use a few deeply, not all shallowly.
 - **Throw / flick** cards into piles to file, archive or dismiss — with a button for each destination.
 - **Pinch / wheel to zoom** a canvas or timeline, anchored at the pointer.
 - **Spatial canvas**: pan by drag or space+drag, zoom at cursor, select by marquee.
-- **Peel, tear, fold, stamp**: material verbs for completing, splitting or confirming (see `mobile-expressive.md` §4 for the phone versions).
+- **Peel, tear, fold, stamp**: material verbs for completing, splitting or confirming (see `references/platforms/mobile-expressive.md` §4 for the phone versions).
 
 **Lists and data**
 - **Live filtering** with result counts on each filter *before* you click; filters as chips you can drag off to remove.
@@ -124,7 +124,7 @@ Layer feedback by importance. Most actions get one layer; the threshold moment o
 |---|---|---|
 | Visual | Every action | The object itself changes, not a spinner elsewhere |
 | Text | State changes | `aria-live="polite"` region announces the result ("Hydration 72%, 360 g water") |
-| Haptic | Thresholds, detents, success/fail | `navigator.vibrate` (Android web only; iOS Safari ignores it — design so it's a bonus). Native: see `mobile.md` §8 |
+| Haptic | Thresholds, detents, success/fail | `navigator.vibrate` (Android web only; iOS Safari ignores it — design so it's a bonus). Native: see `references/platforms/mobile.md` §6 |
 | Sound | Signature moment, physical toggles | Off by default or very quiet; Web Audio clicks (5–20ms) not mp3 jingles; a visible mute; respect the user's choice once |
 
 ## 8. Keyboard and power-user interaction

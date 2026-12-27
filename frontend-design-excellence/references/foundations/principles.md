@@ -1,6 +1,6 @@
 # Design Principles
 
-Distilled mainly from *Refactoring UI* (Wathan & Schoger), *Practical Typography* (Butterick), Laws of UX (Yablonski), and the public guidance of Apple HIG, Material 3, and Vercel Geist. See `sources.md`.
+Distilled mainly from *Refactoring UI* (Wathan & Schoger), *Practical Typography* (Butterick), Laws of UX (Yablonski), and the public guidance of Apple HIG, Material 3, and Vercel Geist. See `references/maintenance/sources.md`.
 
 ## Contents
 1. Hierarchy

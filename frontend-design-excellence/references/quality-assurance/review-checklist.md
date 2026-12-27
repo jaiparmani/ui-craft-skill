@@ -74,4 +74,4 @@ Use it, don't just look at it: drag, scrub and press keys with the browser tools
 - [ ] No "interactive" template: cursor follower, tilt on every card, magnetic everything, confetti on every click.
 
 ## Output
-Write down the three to five problems that matter most, fix them, look again. If originality fails, the fix is structural (`ai-tells.md` §7), not more polish on the same template.
+Write down the three to five problems that matter most, fix them, look again. If originality fails, the fix is structural (`references/foundations/ai-tells.md` §7), not more polish on the same template.
