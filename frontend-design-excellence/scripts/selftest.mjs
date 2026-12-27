@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Proves the detectors detect: audits a page with planted defects and a clean page. Run after changing any script.
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { HERE } from './lib.mjs';
 
 const dir = await mkdtemp(join(tmpdir(), 'fde-'));
-const run = (s, ...x) => { const r = spawnSync(process.execPath, [join(HERE, s), ...x], { encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr }; };
+const run = (s, ...x) => new Promise((done) => { let out = ''; const c = spawn(process.execPath, [join(HERE, s), ...x]); c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { out += d; }); c.on('close', (code) => done({ code, out })); });
 await writeFile(join(dir, 'bad.html'), `<!doctype html><html><head><meta name="viewport" content="width=device-width,user-scalable=no"><style>
   h1{visibility:hidden}.js h1{visibility:visible} button:focus{outline:none} #w{width:1800px;height:9px;background:red} #s{width:14px;height:14px;padding:0;border:0} p{color:#bbb;background:#fff}
   @keyframes x{to{transform:translateX(90px)}} #l{width:20px;height:20px;background:blue;animation:x 1s infinite}</style></head>
@@ -20,16 +20,19 @@ await writeFile(join(dir, 'no.json'), JSON.stringify([{ changes: ['h1', { click:
 await writeFile(join(dir, 'l.md'), '# A b\n[x](#a-b) [y](gone.md) [z](good.html)');
 
 const t = [], ok = (name, pass, info = '') => t.push([pass, name, info]);
-const bad = run('audit.mjs', join(dir, 'bad.html'), '--sizes', '390x844,1440x900');
+const f = (n) => join(dir, n);
+// Independent checks run together, at most four browsers at once.
+const [bad, good, links, pass, fail] = await Promise.all([
+  run('audit.mjs', f('bad.html'), '--sizes', '390x844,1440x900'), run('audit.mjs', f('good.html'), '--sizes', '390x844'), run('check-links.mjs', f('l.md')),
+  run('flow.mjs', f('good.html'), f('ok.json')), run('flow.mjs', f('good.html'), f('no.json'))]);
+await Promise.all([run('shots.mjs', f('good.html'), '--sizes', '390x844', '--out', f('a')), run('shots.mjs', f('bad.html'), '--sizes', '390x844', '--out', f('b'))]);
+const [same, changed] = await Promise.all([run('diff.mjs', f('a'), f('a'), '--out', f('d1')), run('diff.mjs', f('a'), f('b'), '--out', f('d2'))]);
 for (const c of ['page-overflow', 'broken-asset', 'broken-image', 'script-error', 'target-under-24', 'field-under-16px', 'zoom-disabled', 'no-lang', 'no-title', 'focus-invisible', 'no-js-blank', 'reduced-motion-loop', 'emoji', 'axe:color-contrast', 'axe:button-name'])
   ok('audit finds ' + c, bad.out.includes(' ' + c + ' '), bad.out.includes('axe-missing') ? 'axe-core missing' : '');
-const good = run('audit.mjs', join(dir, 'good.html'), '--sizes', '390x844'); ok('audit passes a clean page', good.code === 0, good.out);
-ok('flow passes', run('flow.mjs', join(dir, 'good.html'), join(dir, 'ok.json')).code === 0);
-ok('flow fails when nothing changes', run('flow.mjs', join(dir, 'good.html'), join(dir, 'no.json')).code === 1);
-run('shots.mjs', join(dir, 'good.html'), '--sizes', '390x844', '--out', join(dir, 'a')); run('shots.mjs', join(dir, 'bad.html'), '--sizes', '390x844', '--out', join(dir, 'b'));
-ok('diff: same is same', run('diff.mjs', join(dir, 'a'), join(dir, 'a'), '--out', join(dir, 'd')).code === 0);
-ok('diff: changed is caught', run('diff.mjs', join(dir, 'a'), join(dir, 'b'), '--out', join(dir, 'd')).code === 1);
-const links = run('check-links.mjs', join(dir, 'l.md')); ok('links: finds exactly the one broken link', /1 broken/.test(links.out) && links.out.includes('gone.md'), links.out);
+ok('audit passes a clean page', good.code === 0, good.out);
+ok('flow passes', pass.code === 0, pass.out); ok('flow fails when nothing changes', fail.code === 1, fail.out);
+ok('diff: same is same', same.code === 0, same.out); ok('diff: changed is caught', changed.code === 1, changed.out);
+ok('links: finds exactly the one broken link', /1 broken/.test(links.out) && links.out.includes('gone.md'), links.out);
 await rm(dir, { recursive: true });
 for (const [p, n, i] of t) console.log(p ? 'ok  ' : 'FAIL', n, p ? '' : i);
 process.exit(t.every((x) => x[0]) ? 0 : 1);
