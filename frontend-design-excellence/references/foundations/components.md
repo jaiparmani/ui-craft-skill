@@ -1,96 +1,70 @@
-# Component & Page Patterns
+# Components and page starting points
+
+Values here are defaults for a new product with no system of its own; an existing design system wins. Page recipes start from the user's question, not a section list; check them against `references/foundations/ai-tells.md`. States and copy: `references/foundations/states.md`. Product specifics: `references/product-patterns/`.
 
 ## Contents
-- Buttons
-- Form fields
-- Tables
-- Navigation (sidebar, top bar, tabs)
-- Cards & lists
-- Stats / KPI tiles
-- Empty, loading, error states
-- Modals, popovers, toasts
-- Page recipes: app shell, dashboard, settings, landing, auth, pricing
-
----
+- Buttons, form fields, tables
+- Navigation, cards and lists, figures
+- Overlays
+- Page starting points
 
 ## Buttons
-- Sizes: 32 / 36 / 44px tall. Padding-x ≈ 1.25–1.5× the height's padding-y ratio — e.g. 36px tall → `padding: 0 14px`.
-- Variants: **primary** (accent fill, `--accent-fg` text), **secondary** (surface + 1px border + shadow-xs), **ghost** (no border, hover fill `--surface-2`), **destructive** (red; usually in confirmations).
-- Label: verb-first, specific ("Create project", not "Submit"). Weight 500.
-- Icon + label gap 6–8px; icon 16px.
-- Loading: keep width, swap label for spinner + "Saving…", disable.
-- Hover: darken fill one ramp step; press: translateY(0.5px) or one more step. Transition 120ms.
-- Group order: primary on the right in dialogs/forms (or left in left-aligned page headers — be consistent).
+- Heights 32 / 36 / 44px: 36 for pointer-dense apps, 44 for touch and primary actions. Horizontal padding about 14px at 36.
+- Primary (accent fill), secondary (surface and 1px border), ghost, destructive (usually only in the confirmation). One primary per view so it means something.
+- Verb-first label naming the object ("Create project").
+- Loading: keep width, "Saving…" or spinner, block repeat clicks with `aria-disabled` rather than `disabled` so focus stays.
+- Hover one ramp step darker; press one more. About 120ms.
+- Dialog order follows the platform; be consistent within the product.
 
 ## Form fields
-- Label above input, 13–14px weight 500, 6px gap. Optional fields marked "(optional)" rather than required ones starred — or the reverse, consistently.
-- Help text below in `--text-muted` 13px; error text replaces/augments it in danger color with an icon.
-- Input: 36–40px tall, 1px `--border-strong`, radius matches buttons, `--surface` bg, inner shadow-xs optional. Focus: border → accent + 3px ring at accent/20%.
-- Width matches expected content (zip code field shouldn't be 600px).
-- Group related fields in sections with a heading and a one-line description; two-column layout (description left, fields right) works well for settings pages.
-- Validate on blur, not on every keystroke. Keep the submit enabled and show errors on submit rather than a mysteriously disabled button.
-- Checkbox/radio: label clickable, 16px control, 8px gap. Toggles for instant-apply settings; checkboxes for settings saved with a button.
+- Label above, 13–14px/500, 6px gap; scanning is fastest and it survives translation. Mark the rarer of optional or required.
+- Help below in muted 13px; error text adds an icon and words, not colour alone.
+- 36–40px tall (16px text on iOS web, or focusing zooms the page). Visible boundary at 3:1 where the boundary is what identifies the field. Focus ring that survives forced colours (`references/accessibility/accessibility.md`).
+- Width suggests the expected content.
+- Settings groups: description column plus fields column works; collapse to one column on narrow screens.
+- Toggle applies immediately; checkbox applies on save.
 
 ## Tables
-- Left-align text, right-align numbers, `tabular-nums`. Header 12px weight 500 `--text-muted`, optionally uppercase with tracking.
-- Row height 40–48px (comfortable) or 32–36px (dense). Horizontal dividers only — no vertical grid lines.
-- Primary column (name) gets weight 500 and `--text`; others `--text-muted` unless they're the key value.
-- Status as soft badges with a dot. Actions in a trailing `⋯` menu, revealed or always visible (don't hide critical actions on hover only for touch users).
-- Sticky header for long tables; truncate long text with ellipsis + `title`.
-- Include: sort indicators, an empty state, pagination or "Load more", selected-row bulk-action bar.
+- Text left, numbers right, `tabular-nums`. Header 12px/500 muted.
+- Rows 40–48px, or 32–36px for daily expert use. Horizontal rules only, until cells get misread across columns.
+- The identifying column is strongest and stays visible when scrolling sideways. Wrap a wide table in its own scroll region (focusable, labelled), or restack on phones only if rows are read one at a time.
+- Status as text, with shape or icon; a badge only where status is what people scan for.
+- Sort state in `aria-sort`; empty, no-result and error states; bulk bar on selection. Row actions visible on touch.
 
 ## Navigation
-- **Sidebar (apps):** 240–272px, `--surface` or `--bg` with right border. Items 32–36px, 16px icon + 14px label, active state = `--surface-2` fill + `--text` color + optional accent icon; inactive = `--text-muted`. Group with small overline headings. Workspace/user switcher at top or bottom.
-- **Top bar (marketing):** 64–72px, logo left, 3–5 links center or left, CTA right (one primary, one ghost "Sign in"). Sticky with backdrop blur + border appearing on scroll.
-- **Tabs:** underline style for page sections; segmented control for switching views of the same data.
-- **Breadcrumbs** for depth > 2.
-- **Command palette (⌘K)** is a strong touch for power tools.
+- Choose by the number of destinations and how often people switch: 2–5 peers on a phone, bottom tabs; 3–7 on desktop, a top bar; many grouped destinations used all day, a sidebar (240–272px). Default to the lightest that fits.
+- The current location is marked by more than colour and has `aria-current="page"`.
+- Sticky bars are opaque with a rule by default; blur only when content passing under carries meaning, with a solid fallback. A sticky bar must not hide focused elements (WCAG 2.4.11): set `scroll-padding-top`.
+- Tabs for sections of one object; segmented control for views of the same data. Breadcrumbs from depth 3. Command field for expert tools.
 
-## Cards & lists
-- Use cards for **independent, repeating** objects (projects, products). Don't card-ify page sections.
-- Card padding 16–24px; title 14–16px semibold; meta muted; one primary action or the whole card clickable (not both).
-- Lists of similar items: rows with dividers beat a grid of cards for scanability.
-- Hover on clickable cards: border-strong or shadow-sm → shadow-md, 150ms.
+## Cards and lists
+- A card is for an independent object that could be moved or compared. Sections of a page are not cards.
+- Lists of like items: rows with rules beat a card grid for scanning; grids when the image is what is chosen.
+- Lead a row with what tells it apart: the text, a real photo, a category icon that carries information. No letter tile just to fill the left edge; initials only when the row is a person without a photo.
+- Dots and badges mark an exception (unread, failed), not every row.
+- Whole card clickable or explicit actions, not nested clickables.
 
-## Stats / KPI tiles
-- Label (13px muted) → value (24–32px semibold, tabular) → delta (13px, green/red with ▲▼ or arrow icon, plus "vs last month" muted).
-- 3–4 per row max. Don't put icons in colored circles on every tile — it's noise.
-- A tiny sparkline is fine if the data is real-shaped.
+## Figures
+- A number needs period, comparison and what to do about it. Often one sentence or a table column says it better than a tile: "₹40,308 spent in August, ₹5,020 more than July, mostly bills."
+- Use a row of stat tiles only when several equally-weighted measures are monitored side by side and each has a target or baseline; then label, value, signed delta with words.
+- Sparklines only from real data.
 
-## Empty, loading, error states
-- **Empty:** short headline ("No invoices yet"), one sentence of why/what, one primary action, optional simple illustration or icon at muted color. Centered within its container is OK here.
-- **Loading:** skeleton blocks matching the final layout, shimmer subtle or none. Spinners only for short actions.
-- **Error:** what went wrong in plain language, what the user can do, a retry button. Never just "Error".
-- **First-run:** treat as onboarding — checklist or sample data.
+## Overlays
+- Modal only when the task must block: `<dialog>` with `showModal()`, 400–560px, titled, Esc closes, focus returns. Long or reference-needing forms go in a page or side panel. Full-screen sheet on phones.
+- Popovers: `popover` attribute where it fits; 32px items (44 on touch).
+- Toast: brief, non-essential or with undo, pauses on hover and focus, never the only record of an error (code in `references/foundations/states.md`).
 
-## Modals, popovers, toasts
-- Modal: 400–560px wide, radius 12px, shadow-lg, overlay at neutral-950/40–60%. Title 18px semibold, body muted, actions right-aligned at bottom. Esc closes, focus trapped, focus returns.
-- Prefer inline editing or side sheets over modals for complex forms.
-- Popover/dropdown: shadow-md, 1px border, 4–6px padding, items 32px.
-- Toast: bottom-right (desktop), short message + optional undo, 4–6s, don't stack more than 3.
+## Page starting points
+Each begins with a question. Write the answer as the first screen, then add only what the next question needs.
 
----
+**App home.** "What needs me now?" The queue, the document, the next event: the work itself, with its main action. Navigation and title stay small. Content width 1100–1200px for reading-scale work, full width for tables and canvases.
 
-## Page recipes
+**Dashboard.** "Is anything wrong or different, and why?" Lead with one dominant view of that answer (annotated chart, ranked table, exception list, sentence with numbers). Supporting detail hangs beside or below without its own box. Date range and filters where they are used. Skip tiles, donut and recent-activity table unless a question requires each.
 
-### App shell
-Sidebar (fixed) + main column. Main: page header (title 20–24px semibold, one-line description muted, actions right) → 24–32px gap → content. Content max-width ~1200px or full-bleed for tables.
+**Settings.** "Where do I change X, and did it save?" Grouped by user intent, searchable if long; either instant-apply or an explicit save bar, never a mix within a section; destructive actions separated and described.
 
-### Dashboard
-1. Page header with date range picker on the right.
-2. KPI row (3–4 tiles), single bordered container split by dividers OR separate tiles.
-3. One primary chart (2/3 width) + a supporting list (1/3), e.g. "Top customers".
-4. A table of recent activity.
-Avoid: 9 charts of random data, donut charts with 8 slices, gauges. Charts: muted gridlines, no chart borders, direct labels over legends where possible, one highlight color.
+**Landing.** "What is this, is it for me, why believe it, what next?" First screen: the claim in concrete words, the product doing the thing, one action. Then the objections in the order this buyer raises them, each answered with evidence (demo, number with source, named quote with permission, price). Stop when they are answered; there is no required section list, and no invented logos or testimonials.
 
-### Settings
-Left: section nav (General, Members, Billing, API keys). Right: sections with heading + description, fields grouped, a sticky bottom save bar that appears when there are unsaved changes. Danger zone at bottom, red border-left or outlined section.
+**Sign in / sign up.** "Get me in." The fastest method first (passkey, provider, email link), then the rest; allow paste and password managers (WCAG 3.3.8); one field step only if it removes work; keep the destination they were heading to. Ask for nothing not needed yet. Plain column on the page is enough; add a card or split panel only if it carries something the person needs.
 
-### Landing page
-1. Nav. 2. Hero: headline (specific benefit, ≤10 words), subhead (1–2 lines, muted), primary + secondary CTA, **a real product visual**. Left-aligned hero with the visual to the right or below often beats centered. 3. Logo strip (muted, grayscale). 4. 2–3 feature sections with alternating text/visual, or a bento grid with varying tile sizes — not three identical icon cards. 5. Testimonial with a real-feeling name/role/photo. 6. Pricing. 7. FAQ. 8. Final CTA. 9. Footer with columns.
-
-### Auth (sign in / sign up)
-Narrow centered card (360–400px) or split screen (form left, brand/testimonial right). Logo, title, social buttons, divider "or", fields, primary full-width button, small secondary link. That's it.
-
-### Pricing
-3 tiers max visible; highlight the recommended one with a border-accent and a small badge, not by making it huge. Monthly/annual toggle with savings shown. Feature list with check icons; the differentiating features listed first.
+**Pricing.** "What will I pay, and which plan is mine?" Prices for the visitor's real quantity (a seat or usage control), billing period and renewal price stated, differences first, shared features once. Recommend a plan only with a stated reason. Tax and currency visible.
