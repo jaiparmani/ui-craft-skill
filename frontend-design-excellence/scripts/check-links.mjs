@@ -37,7 +37,7 @@ for (const file of files) {
     const say = () => bad.push(`${relative(process.cwd(), file)} -> ${link.replace('~', '')}`);
     if (link.startsWith('~')) {
       let d = dirname(file), ok = false;
-      for (let i = 0; i < 6 && !ok; i++, d = dirname(d)) ok = await exists(join(d, link.slice(1))) || await exists(join(d, 'frontend-design-excellence', link.slice(1)));
+      for (let i = 0; i < 6 && !ok; i++, d = dirname(d)) ok = await exists(join(d, link.slice(1))) || await exists(join(d, 'references', link.slice(1))) || await exists(join(d, 'frontend-design-excellence', link.slice(1)));
       if (!ok) say(); continue;
     }
     const [path, hash] = link.split('#'); const clean = decodeURIComponent(path.split('?')[0]);
