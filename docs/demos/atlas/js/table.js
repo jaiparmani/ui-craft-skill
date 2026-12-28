@@ -3,8 +3,8 @@ import { $, $$, esc, num, pct, spct, money, smoney, SYM, say, shade, hatch } fro
 import { apportion } from './calc.js';
 
 export const COLS = [
-  ['name', 'Holding', 170], ['sector', 'Sector', 116], ['country', 'Country', 104], ['ccy', 'Ccy', 46], ['price', 'Price', 80], ['qty', 'Quantity', 76], ['value', 'Value', 86], ['weight', 'Weight', 64], ['what', 'What-if', 64],
-  ['day', 'Day', 56], ['ret', 'Return', 66], ['spark', 'Price trend', 92], ['contrib', 'Contribution', 88], ['vol', 'Volatility', 74], ['risk', 'Risk share', 78], ['move', 'Shock', 62], ['loss', 'Shock effect', 92], ['cost', 'Cost', 86], ['gain', 'Gain', 86], ['gainp', 'Gain %', 66], ['income', 'Dividends', 80],
+  ['name', 'Holding', 162], ['value', 'Value', 80], ['weight', 'Weight', 64], ['what', 'What-if', 64], ['ret', 'Return', 68], ['spark', 'Price trend', 92], ['loss', 'Shock effect', 90], ['move', 'Shock', 62], ['day', 'Day', 56],
+  ['contrib', 'Contribution', 92], ['vol', 'Volatility', 74], ['risk', 'Risk share', 78], ['sector', 'Sector', 124], ['country', 'Country', 112], ['ccy', 'Ccy', 46], ['price', 'Price', 80], ['qty', 'Quantity', 76], ['cost', 'Cost', 86], ['gain', 'Gain', 86], ['gainp', 'Gain %', 66], ['income', 'Dividends', 80],
 ].map(([k, label, w]) => ({ k, label, w, text: ['name', 'sector', 'country', 'ccy'].includes(k) }));
 export const DEFAULT_COLS = ['name', 'value', 'weight', 'what', 'ret', 'spark', 'loss', 'contrib', 'vol', 'sector', 'day'];
 const FIELDS = { sector: 'sector', country: 'country', ccy: 'ccy', currency: 'ccy', name: 'name', weight: 'weight', value: 'value', return: 'ret', ret: 'ret', vol: 'vol', volatility: 'vol', loss: 'loss', shock: 'move', move: 'move', gain: 'gain', day: 'day', risk: 'risk', contribution: 'contrib', contrib: 'contrib' };
@@ -25,7 +25,7 @@ export function parseQuery(q) {
 
 export function createTable(app) {
   const S = app.S, wrap = $('#gridWrap'), table = $('#grid'); let list = [], rows = [], focusId = null, raf = 0;
-  const cols = () => COLS.filter((c) => S.cols.includes(c.k)), rowH = () => (S.density === 'compact' ? 28 : S.phone ? 52 : 36), dp = () => (app.P.n > 100 ? 2 : 1);
+  const cols = () => COLS.filter((c) => S.cols.includes(c.k) && (c.k !== 'what' || app.changed())), rowH = () => (S.density === 'compact' ? 28 : 36), dp = () => (app.P.n > 100 ? 2 : 1);
   function data() {
     const P = app.P, W0 = apportion([...P.w0].map((x) => x * 100), 100, dp()), W1 = apportion([...app.w].map((x) => x * 100), 100, dp());
     const L = apportion([...app.w].map((x, i) => x * app.moves[i] * P.total), Math.round(app.loss * P.total), 0), C = app.contribShown;
@@ -64,7 +64,7 @@ export function createTable(app) {
     if (shown.length) { const t = total(shown, shown.length === rows.length ? 'Total' : `Total of ${shown.length}`); $('#gridFoot').innerHTML = `<tr>${cs.map((c, i) => i ? `<td class="${c.text ? 'tx' : ''}">${cell(c, t, shown.length === rows.length ? 2 : 1)}</td>` : `<th scope="row">${cell(c, t, 1)}</th>`).join('')}</tr>`; }
     table.setAttribute('aria-rowcount', list.length + 2); table.setAttribute('aria-colcount', cs.length); win(); }
   function win() {
-    const cs = cols(), h = rowH(), vh = wrap.clientHeight || 600, flat = getComputedStyle(wrap).overflowY === 'visible', top = flat ? 0 : wrap.scrollTop, all = flat && list.length <= 60, a = all ? 0 : Math.max(0, Math.floor(top / h) - 6), b = all ? list.length : Math.min(list.length, a + Math.ceil((flat ? innerHeight * 1.5 : vh) / h) + 14), sel = app.selSet();
+    const cs = cols(), h = rowH(), vh = wrap.clientHeight || 600, flat = getComputedStyle(wrap).overflowY === 'visible', top = flat ? 0 : wrap.scrollTop, all = list.length <= 60, a = all ? 0 : Math.max(0, Math.floor(top / h) - 6), b = all ? list.length : Math.min(list.length, a + Math.ceil((flat ? innerHeight * 1.5 : vh) / h) + 14), sel = app.selSet();
     const had = document.activeElement?.closest?.('#gridBody tr')?.dataset.id;
     if (!focusId || !list.some((r) => (r.id || 'g:' + r.group) === focusId)) focusId = list.length ? (list[0].id || 'g:' + list[0].group) : null; const vis = list.slice(a, b).some((r) => (r.id || 'g:' + r.group) === focusId);
     $('#gridBody').innerHTML = (a ? `<tr class="sp" aria-hidden="true" style="height:${a * h}px"><td colspan="${cs.length}"></td></tr>` : '') + list.slice(a, b).map((r, k) => {

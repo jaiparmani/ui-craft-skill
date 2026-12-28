@@ -26,7 +26,7 @@ export function createDial({ glass, canvas, knob, ghost, onTune }) {
   function size() { const r = glass.getBoundingClientRect(); if (!r.width) return; W = glass.clientWidth; H = glass.clientHeight; dpr = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); const phone = W < 620; pps = phone ? 7.5 : clamp(W / 165, 6, 9); nx = phone ? W * .42 : W * .27; dirty = true; wake(); }
 
   function draw(v) {
-    const X = (s) => nx + (s - v) * pps, small = H < 150, top = small ? 24 : 34, base = H - (small ? 40 : 58), tall = base - top - (small ? 10 : 16);
+    const X = (s) => nx + (s - v) * pps, small = H < 150, top = small ? 24 : 34, base = H - (small ? 42 : 58), tall = base - top - (small ? 10 : 16);
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1; g.fillStyle = col.glass; g.fillRect(0, 0, W, H);
     // the lamp sits behind the glass at the needle; its brightness is the music's own level
     const R = Math.min(W * .55, H * 2), lampA = .46 + light * .7, gr = g.createRadialGradient(nx, base - tall * .3, 0, nx, base - tall * .3, R);
@@ -43,13 +43,13 @@ export function createDial({ glass, canvas, knob, ghost, onTune }) {
       // section marks: a notch below the scale, names on two rows so neighbours never collide
       g.font = `500 ${small ? 12.5 : 14}px "Radio Canada", sans-serif`; g.textBaseline = 'alphabetic'; const nowK = s.i === cur.i ? cur.k : -1;
       s.t.sections.forEach(([a, name], k) => {
-        const x = X(s.at + a), row = k % 2, y = base + (small ? 17 : 22) + row * (small ? 15 : 20), nextSame = s.t.sections[k + 2] ? X(s.at + s.t.sections[k + 2][0]) : x1 + GAP * pps; if (x > W + 5 || nextSame < 0) return;
-        g.globalAlpha = 1; g.fillStyle = k === nowK ? col.ink : col.ink2; g.fillRect(x - .75, base + 3, 1.5, small ? 5 : 8); g.fillRect(x - .75, y - 10, 1.5, 11);
+        const x = X(s.at + a), row = k % 2, y = base + (small ? 20 : 22) + row * (small ? 15 : 20), nextSame = s.t.sections[k + 2] ? X(s.at + s.t.sections[k + 2][0]) : x1 + GAP * pps; if (x > W + 5 || nextSame < 0) return;
+        g.globalAlpha = 1; g.fillStyle = k === nowK ? col.ink : col.ink2; g.fillRect(x - .75, base + 3, 1.5, small ? 4 : 8); g.fillRect(x - .75, y - 10, 1.5, 11);
         const room = nextSame - x - 14; let label = name; while (label.length > 3 && g.measureText(label).width > room) label = label.slice(0, -2).trimEnd() + '\u2026'; if (room > 24) g.fillText(label, x + 6, y);
       });
       // station name sticks to the left edge while its station is on the glass
       const f = small ? 15 : 21; g.font = `750 ${f}px Anybody, sans-serif`; const tw = g.measureText(s.t.title).width, tx = Math.min(Math.max(x0 + 9, 16), x1 - tw); g.globalAlpha = 1; g.fillStyle = s.i === cur.i ? col.ink : col.ink2; if (tx > -tw) g.fillText(s.t.title, tx, top - (small ? 6 : 8));
-      if (lost) { g.font = `500 13px "Radio Canada", sans-serif`; g.fillStyle = col.ink2; g.fillText('Needs a connection', Math.min(Math.max(x0, 16), x1 - 120), base - 14); }
+      if (lost) { g.font = `500 13px "Radio Canada", sans-serif`; g.fillStyle = col.ink2; g.fillText('Needs a connection', Math.min(Math.max(x0 + 9, 16), x1 - 120), base - 14); }
     }
     // static between stations
     if (tune.on) for (let i = 1; i < line.length; i++) { const a = X(line[i].at - GAP), b = X(line[i].at); if (b < 0 || a > W) continue; g.fillStyle = col.ink2; for (let k = 0; k < 34; k++) { const h = Math.random() ** 2 * tall * .55; g.globalAlpha = .3 + Math.random() * .5; g.fillRect(a + 4 + Math.random() * (b - a - 8), base - Math.random() * tall * .4 - h, 1.5, h); } }

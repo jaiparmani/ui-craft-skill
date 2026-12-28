@@ -95,7 +95,7 @@ addEventListener('hashchange', navigate);
 // ---- mini player and full player ----
 let lastFocus = null;
 const sheet = createSheet({ root: $('#player'), sleeve: $('#sleeve'), mini: $('#mini'), slot: $('#mini .slot'), isPhone, onChange(open) { for (const e of [$('main'), $('.tabs'), $('.brand')]) e.inert = open; root.classList.toggle('sheet-open', open); } });
-function openPlayer() { if (!history.state?.player) history.pushState({ player: 1 }, ''); lastFocus = $('#mini-open'); sheet.to(1); setTimeout(() => sheet.open && $('#shut').focus({ preventScroll: true }), 60); }
+function openPlayer() { if (!history.state?.player) history.pushState({ player: 1 }, ''); lastFocus = $('#mini-open'); $('#toasts').textContent = ''; sheet.to(1); setTimeout(() => sheet.open && $('#shut').focus({ preventScroll: true }), 60); }
 function closePlayer() { if (history.state?.player) history.back(); else sheet.to(0); setTimeout(() => lastFocus?.focus({ preventScroll: true }), 60); }
 sheet.settle = (goal, vel) => { sheet.to(goal, vel); if (goal && !history.state?.player) history.pushState({ player: 1 }, ''); if (!goal && history.state?.player) history.back(); };
 sheet.drag($('#mini')); sheet.drag($('#sleeve')); sheet.drag($('.now .label'), (e) => !e.target.closest('button, a'));

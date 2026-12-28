@@ -60,8 +60,8 @@ Surf surface(int m,vec2 uv,float seed,vec3 p,vec3 n){
   else if(m==26){ vec2 b=bond(uv,vec2(.6,.3),.006,.5,.0); s.alb=vec3(.17,.18,.185)*(.7+.5*b.y)*(.7+.6*fbm(uv*6.))*mix(.6,1.,b.x); s.rough=.38; s.f0=.05; }
   else if(m==28){ float c=fbm(p.xz*.012),d=fbm(p.xz*.09); s.alb=mix(vec3(.38,.33,.185),vec3(.20,.215,.10),smoothstep(.38,.62,c*.65+d*.35)); s.alb*=.75+.5*vn(p.xz*.7); }
   else if(m==29){ float c=vn(uv*70.),d=vn(uv*33.+4.); s.alb=mix(vec3(.50,.50,.475),vec3(.20,.21,.21),smoothstep(.68,.72,c)); s.alb=mix(s.alb,vec3(.72,.70,.66),smoothstep(.76,.8,d)); s.rough=.3; s.f0=.045; }
-  else if(m==40){ s.alb=vec3(.40,.012,.035); } else if(m==41){ s.alb=vec3(.68,.33,.03); } else if(m==42){ s.alb=vec3(.05,.14,.33); }
-  else if(m==43){ float h=smoothstep(.36,.40,abs(fract((uv.x+uv.y)*1.6)-.5)); s.alb=mix(vec3(.19,.135,.085),vec3(.115,.08,.05),h); } else if(m==44){ s.alb=vec3(.25,.5,.5); } else if(m==45){ s.alb=vec3(.10,.27,.29); } else if(m==46){ s.alb=vec3(.42,.40,.36); }
+  else if(m==40){ s.alb=vec3(.135,.004,.012); } else if(m==41){ s.alb=vec3(.36,.15,.012); } else if(m==42){ s.alb=vec3(.018,.05,.13); }
+  else if(m==43){ float h=smoothstep(.36,.40,abs(fract((uv.x+uv.y)*1.6)-.5)); s.alb=mix(vec3(.125,.09,.058),vec3(.07,.05,.033),h); } else if(m==44){ s.alb=vec3(.25,.5,.5); } else if(m==45){ s.alb=vec3(.045,.13,.14); } else if(m==46){ s.alb=vec3(.2,.19,.17); }
   return s; }
 vec3 bump(int m,vec2 uv,vec3 n,vec3 t,vec3 b,float px){ if(m>=40) return n; float e=max(.0012,px); float h=relief(m,uv,px),dx=relief(m,uv+vec2(e,0),px)-h,dy=relief(m,uv+vec2(0,e),px)-h; float k=clamp(1.-px*22.,0.,1.); return normalize(n-(t*dx+b*dy)/e*k*.8); }
 float wave(vec2 p){ return fbm(p*1.3)*.5+fbm(p*4.1+3.)*.18; }

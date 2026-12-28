@@ -206,7 +206,7 @@ export function buildShoe(q = 1) {
   const T = 2.0, edgeTab = new Map(), H2 = (x, sd) => { const k = Math.round(x * 2) * sd; if (!edgeTab.has(k)) edgeTab.set(k, half(Math.round(x * 2) / 2, sd, 3.2)); return edgeTab.get(k); };
   const pads = [], pad3 = (x0, x1, z0, z1, m = 40, w = 24) => { // closed slab on the underside between z0(x) and z1(x)
     const f = (h) => (a, b) => { const x = lerp(typeof x0 === 'function' ? x0(a) : x0, typeof x1 === 'function' ? x1(a) : x1, 0.5 - 0.5 * Math.cos(Math.PI * b)), e = Math.min(1, Math.min(a, 1 - a) * 22, Math.min(b, 1 - b) * 40), lo = z0(x), hi = z1(x); return [x, yBottom(x) + 0.5 - (h ? (T + 0.5) * Math.sqrt(e) : 0), lerp(lo, hi, a)]; };
-    pads.push(grid(n(w), n(m), f(1), { uv: (a, b, p) => [p[0], p[2]] }));
+    pads.push(grid(n(w), n(m), f(1), { flip: true, uv: (a, b, p) => [p[0], p[2]] }));
   };
   const mid = (x) => spineZ(x) - 2;
   pad3((a) => 170 + 26 * bump(a, 0.5, 0.2) - 8 * a, 298.6, (x) => H2(x, -1), (x) => H2(x, 1), 90, 60);

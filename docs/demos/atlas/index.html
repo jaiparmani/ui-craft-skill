@@ -39,7 +39,7 @@ gauge / same / arrow keys / the list. Period: drag on the chart or its ends / sa
 <main id="main">
   <section class="q" data-v="check map" aria-labelledby="h1">
     <h1 id="h1">What would hurt me most?</h1>
-    <p id="answer"><!--ANSWER--></p>
+    <p id="answer"><b>Semiconductors</b> repeating their worst three months in five years (−38%) would take <b>€717,030</b> (−18.4%) off today’s €3,903,845.</p>
   </section>
 
   <section class="mapsec" data-v="map" aria-labelledby="mapH">
@@ -53,14 +53,13 @@ gauge / same / arrow keys / the list. Period: drag on the chart or its ends / sa
     </div>
     <div class="stagewrap" id="stagewrap">
       <div class="stage" id="stage" tabindex="0" role="application" aria-label="Exposure map. Each area is a holding and its size is its weight. Arrow keys move between holdings, Enter selects, plus and minus change the weight." aria-describedby="mapSum">
-        <img id="still" src="assets/plate.svg" alt="Map of the sample portfolio: each area is a holding, sized by weight and shaded by how far it falls in the shock" width="860" height="440">
+        <img id="still" src="assets/plate.svg" alt="Map of the sample portfolio: each area is a holding, sized by weight and shaded by how far it falls in the shock" width="743" height="437">
         <svg id="map" aria-hidden="true"></svg>
-        <div id="corner" class="corner" aria-hidden="true"></div>
-        <div id="legend" class="legend"></div>
       </div>
       <div class="gauge" id="gauge"><div class="rail" id="gaugeRail"><div id="gaugeTicks" aria-hidden="true"></div><span class="own" aria-hidden="true"></span><div class="knob" id="gaugeKnob" role="slider" tabindex="0" aria-label="Shock size" aria-orientation="vertical" aria-valuemin="-70" aria-valuemax="0" aria-valuenow="0"></div></div></div>
-      <div class="scroll" id="mapTable" hidden></div>
+      <div class="scroll" id="mapTable" tabindex="0" role="group" aria-label="Exposure table" hidden></div>
     </div>
+    <div id="legend" class="legend"></div>
     <p class="vh" id="mapSum"></p>
     <div class="inspect" id="inspect"></div>
   </section>
@@ -78,7 +77,7 @@ gauge / same / arrow keys / the list. Period: drag on the chart or its ends / sa
       <div class="rh mid" id="hMid" aria-hidden="true"></div>
       <div class="rh" id="hA" role="slider" tabindex="0" aria-label="Start of period"></div><div class="rh" id="hB" role="slider" tabindex="0" aria-label="End of period"></div>
     </div>
-    <div class="scroll" id="timeTable" hidden></div>
+    <div class="scroll" id="timeTable" tabindex="0" role="group" aria-label="Performance table" hidden></div>
   </section>
 
   <div class="split" id="split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the side panel" aria-valuemin="30" aria-valuemax="65" aria-valuenow="42"></div>
@@ -87,7 +86,7 @@ gauge / same / arrow keys / the list. Period: drag on the chart or its ends / sa
     <section class="read" data-v="check map" aria-labelledby="readH">
       <div class="bar"><h2 id="readH">This shock, today and what-if</h2>
         <div class="grp" role="group" aria-label="What-if history"><button type="button" class="btn ico" data-act="undo" id="undo" aria-label="Undo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3L2.5 6.5 6 10M3 6.5h6.5a3.5 3.5 0 010 7H7"/></svg></button><button type="button" class="btn ico" data-act="redo" id="redo" aria-label="Redo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3l3.5 3.5L10 10M13 6.5H6.500a3.500 3.500 0 000 7H9"/></svg></button><button type="button" class="btn" data-act="reset" id="reset">Reset</button></div></div>
-      <table class="rd"><thead><tr><td></td><th scope="col">Today</th><th scope="col">What-if</th><th scope="col">Change</th></tr></thead><tbody id="readBody"><!--READ--></tbody></table>
+      <table class="rd"><thead><tr><td></td><th scope="col">Today</th><th scope="col">What-if</th><th scope="col">Change</th></tr></thead><tbody id="readBody"><tr><th scope="row"><button type="button" class="term" data-term="value">Value after shock</button></th><td>€3,186,815</td><td class="same" data-what="value">same</td><td></td></tr><tr><th scope="row"><button type="button" class="term" data-term="loss">Shock effect</button></th><td>−18.4%</td><td class="same" data-what="loss">same</td><td></td></tr><tr><th scope="row"><button type="button" class="term" data-term="vol">Volatility a year</button></th><td>13.9%</td><td class="same" data-what="vol">same</td><td></td></tr><tr><th scope="row"><button type="button" class="term" data-term="dd">Deepest fall, this mix held</button></th><td>−20.1%</td><td class="same" data-what="dd">same</td><td></td></tr><tr><th scope="row"><button type="button" class="term" data-term="eff">Effective holdings</button></th><td>17.3</td><td class="same" data-what="eff">same</td><td></td></tr></tbody></table>
     </section>
     <div class="tabs" id="tabs" role="tablist" aria-label="Side panel"><button type="button" role="tab" id="t-shocks" aria-controls="p-shocks">Shocks</button><button type="button" role="tab" id="t-holdings" aria-controls="p-holdings">Holdings</button><button type="button" role="tab" id="t-contrib" aria-controls="p-contrib">Contribution</button><button type="button" role="tab" id="t-risk" aria-controls="p-risk">Risk</button><button type="button" role="tab" id="t-scen" aria-controls="p-scen">Scenarios</button></div>
     <section class="panel" id="p-shocks" data-v="check" aria-labelledby="shockSum">
@@ -110,7 +109,7 @@ gauge / same / arrow keys / the list. Period: drag on the chart or its ends / sa
     </section>
     <section class="panel" id="p-risk" data-v="time" aria-label="Risk">
       <div class="half"><div class="bar"><h2 id="scSum">Risk and return</h2><button type="button" class="tbl" data-table="sc" aria-pressed="false">Table</button></div><div id="scBody" class="body"></div></div>
-      <div class="half"><div class="bar"><h2 id="coSum">Correlation</h2></div><p class="sub">Correlation of daily returns, 1 is lockstep. Close neighbours on the map tend to score high.</p><div id="coBody" class="body"></div></div>
+      <div class="half"><div class="bar"><h2 id="coSum">Correlation</h2></div><p class="sub">Correlation of daily returns, 1 is lockstep.</p><div id="coBody" class="body"></div></div>
     </section>
     <section class="panel" id="p-scen" data-v="map" aria-labelledby="scnSum">
       <div class="bar"><h2 id="scnSum">Scenarios</h2></div>
@@ -122,7 +121,7 @@ gauge / same / arrow keys / the list. Period: drag on the chart or its ends / sa
 </main>
 <nav class="pnav" id="pnav" aria-label="Sections"><button type="button" data-view="check">Check</button><button type="button" data-view="map">Map</button><button type="button" data-view="holdings">Holdings</button><button type="button" data-view="time">Time</button></nav>
 <footer><p>Simulated prices, for demonstration. Nothing here is advice.</p><a href="../../index.html#demos">Demo index</a></footer>
-<noscript><p class="nojs">The map, the tables and the what-if need JavaScript. The figures above were worked out from the same sample data.</p></noscript>
+<noscript><p class="nojs">Pulling borders, the charts and the holdings table need JavaScript. This map and these figures were worked out from the same sample data.</p></noscript>
 
 <dialog id="palette" class="pal" aria-label="Commands"><input id="palQ" type="text" role="combobox" aria-expanded="true" aria-controls="palList" aria-autocomplete="list" aria-label="Find a command, holding or shock" placeholder="Find a command, holding or shock" autocomplete="off" spellcheck="false"><ul id="palList" role="listbox" aria-label="Results"></ul></dialog>
 <dialog id="help" aria-labelledby="helpH"><div class="dh"><h2 id="helpH">Shortcuts and definitions</h2><button type="button" class="btn" data-close>Close</button></div><div id="helpBody"></div></dialog>

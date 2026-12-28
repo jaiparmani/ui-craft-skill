@@ -123,7 +123,7 @@ html:not(.gl) #sun { background: radial-gradient(circle, var(--mark) 0 40px, tra
 #ghost { position: absolute; left: 0; top: 0; border: 2px solid var(--ink); border-radius: 10px; opacity: 0; pointer-events: none; } .gl #ghost { border-color: transparent; }
 
 /* text colour follows the glass within the same 240 ms as the shader's band */
-@media (prefers-reduced-motion: no-preference) { .etch, .etch *, h1 { transition: color .24s, background-color .24s, stroke .24s, border-color .24s; } }
+@media (prefers-reduced-motion: no-preference) { .etch, .etch * { transition: color .24s, background-color .24s, stroke .24s, border-color .24s; } }
 
 /* ------------------------------------------------ handheld: one pane at a time */
 .hand { --rim: 18px; --pad: 12px; }

@@ -34,8 +34,8 @@ const H = [
   ['BSLT', 'Basalt & Sohn', 8, 'DE', 1.4, .95, .9, .16, .04, .029, 62],
   ['HLCY', 'Halcyon Reef Property', 9, 'US', 1.6, .8, 1.1, .17, .01, .054, 24],
   ['STKR', 'Stadtkern Immobilien', 9, 'DE', 1.3, .75, 1.05, .18, -.01, .041, 38],
-  ['MEGB', 'Meridian Euro Government 7–10y', 10, 'DE', 7.2, .02, 1.0, .015, .012, .021, 104],
-  ['MUGB', 'Meridian US Government 3–7y', 10, 'US', 5.0, .01, .75, .012, .02, .03, 101],
+  ['MEGB', 'Meridian Euro Bonds 7–10y', 10, 'DE', 7.2, .02, 1.0, .015, .012, .021, 104],
+  ['MUGB', 'Meridian US Bonds 3–7y', 10, 'US', 5.0, .01, .75, .012, .02, .03, 101],
 ];
 // annual volatility of each sector factor, on top of the market
 const SVOL = [.165, .14, .15, .10, .08, .08, .19, .10, .13, .13, .055];

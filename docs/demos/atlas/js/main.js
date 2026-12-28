@@ -72,14 +72,13 @@ const touch = (what) => { dirty.add(what); if (!raf) raf = requestAnimationFrame
 function flush() {
   raf = 0; const d = dirty; dirty = new Set(); const all = d.has('all'), range = all || d.has('range'), mix = range || d.has('mix') || d.has('shock');
   if (rangeDirty) calcRange(); if (mixDirty || d.has('shock')) calcMix();
-  if (mix) { answer(); panels.readout(); }
+  if (all) chrome(); if (mix) { answer(); panels.readout(); }
   if (mix || d.has('map') || d.has('morph')) { map.render({ morph: d.has('morph') }); if (S.tables.map) mapTable(); mapSum(); } else if (d.has('hover') || d.has('select')) map.over();
   if (range || mix) shown('timesec') && time.render();
   if (mix || d.has('panel') || d.has('morph') || d.has('select')) renderPanels(d);
   if (d.has('hover')) { table.marks(); panels.hov(); markCon(); }
   if (d.has('select') || mix || d.has('hist')) { inspect(); if (d.has('select')) { table.marks(); if (reveal !== null) table.reveal(reveal); reveal = null; } }
   $('#undo').disabled = !undo.length; $('#redo').disabled = !redo.length; $('#reset').disabled = !app.changed() && !Object.keys(S.sizes).length;
-  if (all) chrome();
 }
 const vis = (id) => { const e = $('#' + id); return e && e.offsetParent !== null; }, shown = (c) => $('.' + c).offsetParent !== null;
 function renderPanels(d) {
@@ -101,8 +100,8 @@ function mapTable() {
 }
 let inspKey = '';
 function inspect() {
-  const el = $('#inspect'), s = S.sel, P = app.P; if (!s) { inspKey = ''; el.innerHTML = `<p class="hint">${S.phone ? 'Tap a holding, then pull its border' : 'Pull any border to try a different mix'}</p>${S.phone ? '' : groupsRow()}`; return; }
-  const m = app.members(s), w = m.reduce((a, i) => a + app.w[i], 0), w0 = m.reduce((a, i) => a + P.w0[i], 0), key = (s.i ?? s.key) + '|' + s.kind + S.size;
+  const el = $('#inspect'), s = S.sel, P = app.P; if (!s) { inspKey = ''; el.classList.remove('on'); el.innerHTML = `<p class="who corner"${S.phone ? '' : ' id="corner"'}><b>${S.phone ? 'Tap a holding, then pull its diamond' : 'Pull any border to try a different mix'}</b></p>${S.phone ? '' : groupsRow()}`; return; }
+  el.classList.add('on'); const m = app.members(s), w = m.reduce((a, i) => a + app.w[i], 0), w0 = m.reduce((a, i) => a + P.w0[i], 0), key = (s.i ?? s.key) + '|' + s.kind + S.size;
   if (key !== inspKey) {
     inspKey = key; const h = s.kind === 'holding' ? P.data.holdings[s.i] : null;
     el.innerHTML = `<p class="who"><b>${esc(app.selName())}</b> <span>${h ? `${esc(h.sector)}, ${esc(h.country)}` : `${m.length} holdings`}</span></p><div class="wt"><button type="button" class="btn ico" data-n="-.005" aria-label="Half a point less"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button><input type="range" id="wR" min="0" max="${Math.max(30, Math.ceil(w0 * 200))}" step="0.1" aria-label="Weight of ${esc(app.selName())}"><button type="button" class="btn ico" data-n=".005" aria-label="Half a point more"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button><label class="wn"><span class="vh">Weight, percent</span><input id="wN" type="text" inputmode="decimal" size="5"><span aria-hidden="true">%</span></label><span class="was" id="was"></span></div><div class="grp"><button type="button" class="btn" data-act="shockthis">Shock this</button>${h ? '<button type="button" class="btn" data-act="lots">Lots</button>' : ''}<button type="button" class="btn ico" data-act="deselect" aria-label="Clear selection"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>`;
@@ -122,7 +121,7 @@ function chrome() {
   $$('#ccy input').forEach((x) => { x.checked = x.value === S.ccy; }); for (const k of ['group', 'shade', 'ctab']) $$(`#${k} input`).forEach((x) => { x.checked = x.value === S[k]; });
   $('#tgroup').value = S.tgroup; $('#kind').value = S.kind; $('#psort').value = ['value', 'ret', 'loss', 'name'].includes(S.sort.k) ? S.sort.k : 'value'; $('#sampleBtn').textContent = S.size > 30 ? 'Back to 30 holdings' : 'Load large sample'; html.dataset.density = S.density; $('#densityBtn').setAttribute('aria-label', `Density: ${S.density}. Switch.`);
   document.body.dataset.view = S.view; $$('#pnav button').forEach((b) => b.dataset.view === S.view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); $('#side').style.setProperty('--n', 0); $('#main').style.setProperty('--split', S.split); $('#split').setAttribute('aria-valuenow', S.split);
-  const P = app.P, dl = P.total - P.prev; $('#statusText').innerHTML = `<b>${money(P.total, P.D)}</b> <span class="dl">${smoney(dl, P.D)} (${spct(P.total / P.prev - 1, 2)}) on 24 Dec</span>`;
+  const P = app.P, dl = P.total - P.prev; $('#statusText').innerHTML = `<b>${money(P.total, P.D)}</b> <span class="dl"><span class="amt">${smoney(dl, P.D)}, </span>${spct(P.total / P.prev - 1, 2)} on 24 Dec</span>`;
   const n = $('#notice'); n.hidden = !S.failed; if (S.failed && !app.loadingSource) n.innerHTML = `<p><b>London prices did not arrive.</b> ${P.pos.filter((p) => p.failed).length} holdings use the 23 Dec close, so the total is partial.</p><button type="button" class="btn" data-act="retry">Retry</button>`;
   tabs(); presets();
 }
@@ -238,4 +237,4 @@ $('#ccy').insertAdjacentHTML('beforeend', $('#ccy label') ? '' : CCYS.map((c) =>
 await (document.fonts?.load('600 14px Asap').catch(() => {}));
 prep(false); const m = store.get('mix', null); if (m && m.n === app.P.n) { app.w = app.fromSaved(m); app.touched = new Set(m.t); }
 calcRange(); if (!app.shocks.some((s) => s.id === S.shockId)) S.shockId = null; calcMix(); S.shockId ??= app.shock.id; chrome(); touch('all'); flush(); cancelAnimationFrame(raf); raf = 0; html.classList.add('ready');
-if (dirty.size) touch('all');
+

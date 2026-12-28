@@ -43,7 +43,7 @@ export function sofa(x, y, z, l, turn = 0, seed = 0.2) {
   return move(S, { x, y, z, turn });
 }
 export const stool = (x, y, z, m = M.oak) => [tube([x, y + 0.4, z], [x, y + 0.45, z], 0.17, 0.17, 20, m), ...[0, 2.1, 4.2].map((t) => tube([x + 0.15 * Math.cos(t), y, z + 0.15 * Math.sin(t)], [x + 0.09 * Math.cos(t), y + 0.4, z + 0.09 * Math.sin(t)], 0.013, 0.016, 8, m))];
-export const pendant = (x, y, z, top, r = 0.09) => [tube([x, y + r, z], [x, top, z], 0.005, 0.005, 5, M.steel, { nocut: true }), ball(x, y, z, r, M.lamp), tube([x, y + r * 0.5, z], [x, y + r * 1.5, z], r * 1.02, r * 0.5, 16, M.steel)];
+export const pendant = (x, y, z, top, r = 0.09) => [tube([x, y + r, z], [x, top, z], 0.005, 0.005, 5, M.steel), ball(x, y, z, r, M.lamp), tube([x, y + r * 0.5, z], [x, y + r * 1.5, z], r * 1.02, r * 0.5, 16, M.steel)];
 export function ball(x, y, z, r, m, n = 12) {
   const t = [], P = (i, j) => { const a = i / n * 6.2831853, b = (j / (n / 2) - 0.5) * 3.14159265; return [x + r * Math.cos(b) * Math.cos(a), y + r * Math.sin(b), z + r * Math.cos(b) * Math.sin(a)]; };
   for (let i = 0; i < n; i++) for (let j = 0; j < n / 2; j++) t.push(...P(i, j), ...P(i, j + 1), ...P(i + 1, j + 1), ...P(i, j), ...P(i + 1, j + 1), ...P(i + 1, j));

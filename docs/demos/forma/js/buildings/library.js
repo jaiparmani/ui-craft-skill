@@ -58,17 +58,21 @@ export function build() {
   const o = Q + W, gx = [...new Set([...steps(x0, -o, 1.9), ...steps(-o, o, 2.35), ...steps(o, x1, 1.55)])], gz = [...new Set([...steps(z0, -o, 1.55), ...steps(-o, o, 2.35), ...steps(o, z1, 1.7)])];
   put(terrain(gx, gz, ground, base, (x, z) => x > o && Math.abs(z) < 2 ? M.gravel : M.grass, (x, z) => Math.abs(x) < o && Math.abs(z) < o), box(-o, base, -o, o, -0.7, o, M.earth), box(-Q, -0.7, -Q, Q, -0.3, Q, M.earth));
   put(box(o, -0.2, -1.6, o + 1.8, 0.0, 1.6, M.granite));
-  const birch = (x, z, s) => olive(x, ground(x, z), z, { h: 7.4, r: 1.7, seed: s, leaves: 2200, size: 0.1 }); put(birch(-12.6, 9.2, 5), birch(12.0, 6.4, 17), birch(11.6, -8.6, 23));
+  const birch = (x, z, s) => olive(x, ground(x, z), z, { h: 7.4, r: 1.7, seed: s, leaves: 2200, size: 0.1 }); put(birch(-13.4, -9.4, 5), birch(12.0, 6.4, 17), birch(11.6, -8.6, 23));
   put(person(-3.9, 0, 0.4, 0.6, { seed: 0.31 }), person(3.3, 0, 3.75, Math.PI, { seed: 0.12, sit: true }), person(-2.15, 0, -3.35, 0, { seed: 0.7, sit: true }), person(5.2, 3.03, -7.5, 2.6, { seed: 0.52 }), person(-7.3, 3.03, 2.2, 1.2, { seed: 0.61, h: 1.8 }), person(12.4, 0, 0.5, -1.4, { seed: 0.22 }), person(12.3, 0, 1.2, -1.5, { seed: 0.8, child: true }));
-  E.push(horizon(ground, x0, z0, x1, z1, 3200), box(-3200, -9, -3200, -19, -6.2, 3200, M.sea, { nocut: true })); let k = 0;
+  E.push(horizon(ground, x0, z0, x1, z1, 3200, M.grass), box(-3200, -9, -3200, -19, -6.2, 3200, M.sea, { nocut: true })); let k = 0;
   for (let i = 0; i < 26; i++) { const a = i * 2.4, d = 22 + (i * 17 % 40), x = Math.abs(Math.cos(a) * d) + (i % 3 ? 4 : -14), z = Math.sin(a) * d; if (ground(x, z) < -5 || Math.hypot(x, z) < 18) continue; k++; E.push(...olive(x, ground(x, z), z, { h: 7.5 + k % 3, r: 1.9, seed: 80 + k, leaves: 800, size: 0.19 })); }
   E.push(grass(5500, -20, -26, 34, 30, ground, { seed: 4, tall: 0.22, ok: (x, z) => Math.abs(x) > 11 || Math.abs(z) > 10 }));
   return { solids: S, env: E, lamps: L, ground };
 }
 export const volume = { min: [-10.4, -0.4, -10.4], max: [10.4, 12.4, 10.4], step: [0.65, 0.8, 0.65] };
 export const shots = {
-  room: { pos: [-8.2, 1.6, 7.0], look: [5.5, 3.4, -4.5], fov: 72, hour: 13.2, ev: 2.6, lamps: 9 },
-  chimney: { pos: [-1.4, 1.3, 7.6], look: [-4.2, 7.6, 1.5], fov: 74, hour: 12.2, ev: 2.2, level: false, lamps: 9 },
+  room: { pos: [-5.2, 1.6, 7.3], look: [3.4, 4.1, -4.6], fov: 74, hour: 13.2, ev: 3.4, lamps: 9 },
+  chimney: { pos: [0.9, 1.35, 1.9], look: [-3.9, 7.6, -4.4], fov: 74, hour: 12.2, ev: 2.6, level: false, lamps: 9 },
   gallery: { pos: [7.9, 4.6, 7.9], look: [-6, 3.6, -5], fov: 64, hour: 12.8, ev: 2.6, lamps: 9 },
-  shore: { pos: [-30, -3.4, 15], look: [0, 2.6, 0], fov: 38, hour: 16.4, ev: 1.3 },
+  shore: { pos: [-20.5, 0.4, 17.5], look: [-1, 4.6, 0], fov: 46, hour: 15.6, ev: 1.2 },
 };
+export const portals = [-1, 1].flatMap((a) => [-1, 1].map((b) => { const c = [a * 4.45, b * 4.45], s = b > 0; return [[c[0] - 2.35, s ? 11.92 : 9.62, c[1] - (s ? 1.35 : 2.35)], [4.7, 0, 0], [0, s ? -2.35 : 2.35, 3.7]]; })).concat([[[-9.3, 0, -2.6], [0, 0, 5.2], [0, 2.7, 0]]]);
+export const model = { view: { pos: [-24, 21, 34], look: [-1.2, 1.9, -0.6], fov: 32, hour: 14.4, ev: 1.45 }, phone: { pos: [-23, 23, 35], look: [-1.2, 1.6, -0.6], fov: 48 } };
+// Ways between the viewpoints that go through doors, not walls.
+export const via = { hub: [1.6, 2.0, 3.2], room: [], chimney: [], gallery: [[5.4, 4.9, 5.6]], shore: [[-14, 1.6, 0.65], [-7.5, 1.7, 0.65]] };

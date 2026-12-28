@@ -1,5 +1,5 @@
 import * as D from './data.js';
-import { S, save, saving, onFail, checkpoint, undo, fresh } from './store.js';
+import { S, save, saving, onFail, checkpoint, undo, canUndo, fresh } from './store.js';
 import { miniBar } from './bar.js';
 import { buzz, canBuzz, clank, Spring, Velocity } from './feel.js';
 import { $, $$, say, toast, openSheet, closeSheet, sheetOpen, onPop, reorder, longPress, desk } from './ui.js';
@@ -108,7 +108,7 @@ function renderSummary(id) {
   const s = S.history.find((x) => x.id === id), el = $('#summary'); if (!s) { location.replace('#today'); return; }
   const b = sessionBody(s), n = b.recs.filter((r) => r.kinds.includes('est')).length;
   $('#title').textContent = `${s.name} logged`;
-  el.innerHTML = `<div class="lights ${n ? 'on' : ''}" aria-hidden="true"><i></i><i></i><i></i></div><p class="verdict">${n ? `${n} new ${n === 1 ? 'best' : 'bests'}` : 'Work done'}</p>${b.html}<div class="d-f"><a class="go" href="#today">Done</a><button class="line" data-act="undofinish">Reopen workout</button></div>`;
+  el.innerHTML = `<div class="lights ${n ? 'on' : ''}" aria-hidden="true"><i></i><i></i><i></i></div><p class="verdict">${n ? `${n} new ${n === 1 ? 'best' : 'bests'}` : 'Work done'}</p>${b.html}<div class="d-f"><a class="go" href="#today">Done</a>${canUndo() ? '<button class="line" data-act="undofinish">Reopen workout</button>' : ''}</div>`;
 }
 
 // --- sheets -------------------------------------------------------------------------

@@ -31,9 +31,9 @@ export function createStage(canvas, { lite = false, reduced = false, onLost, onR
 
   // --- the shoe
   const root = new THREE.Group(), roll = new THREE.Group(), shoe = new THREE.Group(); root.add(roll); roll.add(shoe); scene.add(root); shoe.position.set(-150, 4, 0);
-  const geo = buildShoe(lite ? 0.62 : 1), mesh = {}, depth = [depthMaterial(false), depthMaterial(true)];
+  const geo = buildShoe(lite ? 0.62 : 1), mesh = {}, depth = depthMaterial(true);
   for (const k in geo) if (geo[k].isBufferGeometry) {
-    const m = mesh[k] = new THREE.Mesh(geo[k]); m.name = k; m.castShadow = !['mark', 'thread', 'sock'].includes(k); m.receiveShadow = true; m.frustumCulled = false; m.customDepthMaterial = depth[+k.startsWith('foam')]; shoe.add(m);
+    const m = mesh[k] = new THREE.Mesh(geo[k]); m.name = k; m.castShadow = !['mark', 'thread', 'sock'].includes(k); m.receiveShadow = true; m.frustumCulled = false; m.customDepthMaterial = depth; shoe.add(m);
   }
   const probeGeo = buildShoe(0.3), probe = new THREE.Group(), probes = [];
   for (const k in probeGeo) if (probeGeo[k].isBufferGeometry) { if (['thread', 'sock', 'lining'].includes(k)) { probeGeo[k].dispose(); continue; } const m = new THREE.Mesh(probeGeo[k], new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.name = k; probes.push(m); probe.add(m); }
@@ -52,7 +52,7 @@ export function createStage(canvas, { lite = false, reduced = false, onLost, onR
         float g = n(q / 3.2) * .6 + n(q / 1.5) * .4, wear = n(q / 60.) * .5 + n(q / 17.) * .5, det = smoothstep(3.2, .6, fwidth(q.x) + fwidth(q.y));
         line *= smoothstep(.12, .34, g + wear * .5 - (1. - det) * -.2);
         float dark = (.5 - g) * .55 * det + (wear - .5) * .10; vec3 c = mix(dark > 0. ? vec3(.10,.0,.0) : vec3(1.,.72,.6), vec3(.97), line);
-        float a = max(line * .96, abs(dark) * .62); gl_FragColor = vec4(c, a * uO * smoothstep(3600., 1300., d)); }`,
+        float a = max(line * .96, abs(dark) * .62); gl_FragColor = vec4(c, a * uO * smoothstep(2900., 1100., d)); }`,
   }));
   lanes.rotation.set(-Math.PI / 2, 0, 0); const laneTurn = new THREE.Group(); laneTurn.add(lanes); laneTurn.rotation.y = -34 * RAD; scene.add(laneTurn);
   const blobTex = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'); x.shadowColor = '#000'; x.shadowOffsetX = 2000; for (const [blur, a, off] of [[46, 0.55, -4], [16, 0.75, 6], [6, 0.7, 9]]) { x.shadowBlur = blur; x.globalAlpha = a; x.beginPath(); for (let i = 0; i < 120; i++) { const [px, pz] = outline(i / 120, -off * -1 - 6); x[i ? 'lineTo' : 'moveTo']((px + 56) / 412 * 512 - 2000, (pz + 103) / 206 * 256); } x.fill(); } const t = new THREE.CanvasTexture(c); return t; })();
@@ -145,7 +145,7 @@ export function createStage(canvas, { lite = false, reduced = false, onLost, onR
     const p = h.object.worldToLocal(h.point.clone()), n = h.face.normal.clone(); if (h.face.normal.dot(ray.ray.direction.clone().transformDirection(h.object.matrixWorld.clone().invert())) > 0) n.negate();
     return { part: h.object.name, zone: zoneOf[h.object.name] ?? 0, p, n };
   }
-  const aim = (h) => { shared.uPress.value.set(h.p.x, h.p.y, h.p.z, press.depth); shared.uPressN.value.set(h.n.x, h.n.y, h.n.z, 17); };
+  const aim = (h) => { shared.uPress.value.set(h.p.x, h.p.y, h.p.z, press.depth); shared.uPressN.value.set(h.n.x, h.n.y, h.n.z, 20); };
   const api = {
     setFit, pulse, wake, hit, resize, user, views: VIEWS, zoneOf,
     set onFrame(f) { onFrame = f; },
@@ -158,7 +158,7 @@ export function createStage(canvas, { lite = false, reduced = false, onLost, onR
     move(dx, dy, vx, vy, free) { if (free) { user.yaw = wrapDeg(user.yaw + dx * 0.42); user.pitch = clamp(user.pitch + dy * 0.34, -78, 78); user.vy = vx * 0.42; user.vp = vy * 0.34; } else { nudge.d = clamp(nudge.d + dx * 0.2 / (1 + Math.abs(nudge.d) / 18), -50, 50); nudge.v = 0; } wake(); },
     drop() { drag = null; wake(); },
     pressAt(h, foam) { press.foam = foam; press.on = true; press.peak = 0; aim(h); wake(); }, pressMove(h) { aim(h); wake(); },
-    pressSpot(foam) { api.pressAt({ p: new THREE.Vector3(62, 38, 45.5), n: new THREE.Vector3(0.05, 0, 1).normalize() }, foam); },
+    pressSpot(foam) { api.pressAt({ p: new THREE.Vector3(70, 36, 43), n: new THREE.Vector3(0.05, 0, 1).normalize() }, foam); },
     release() { press.on = false; wake(); return press.peak; }, get pressing() { return press.on; },
     project(part, x, y, z) { mesh[part].updateWorldMatrix(true, false); const v = new THREE.Vector3(x, y, z).applyMatrix4(mesh[part].matrixWorld).project(cam); return [(v.x + 1) / 2 * vw, (1 - v.y) / 2 * vh]; },
     show(v) { visible = v; v ? wake() : (cancelAnimationFrame(raf), raf = 0); },

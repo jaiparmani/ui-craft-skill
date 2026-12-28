@@ -90,3 +90,7 @@ export const shots = {
   pool: { pos: [-19.0, 1.5, 8.6], look: [-7, 1.45, 2.6], fov: 48, hour: 16.9, ev: 0.8 },
   north: { pos: [2.2, 1.6, -7.4], look: [11, 2.0, -0.5], fov: 50, hour: 7.4, ev: 1.0 },
 };
+export const portals = [[[-7.3, 3.7, 0], [11.6, 0, 0], [0, 0, 0.8]], [[8.3, 3.7, 0], [9, 0, 0], [0, 0, 0.8]], [[-7.45, 0, 0.3], [0, 0, 5], [0, 2.5, 0]], [[-7.3, 0, 6.5], [11.6, 0, 0], [0, 2.9, 0]]];
+export const model = { view: { pos: [-27, 18.5, 24], look: [-1.6, -0.6, 2.2], fov: 34, hour: 14.8, ev: 1.25 }, phone: { pos: [-30, 24, 22], look: [-0.4, -0.4, 3], fov: 53 } };
+// Ways between the viewpoints that go through doors, not walls.
+export const via = { hub: [5.2, 1.6, 2.0], slot: [[-1.2, 1.4, 2.2], [3.5, 1.6, 2.0]], living: [[3.6, 1.6, 2.4]], pool: [[-5, 1.6, 7.7], [5.2, 1.6, 7.6]], north: [[5.6, 1.6, -2.6], [5.6, 1.6, 0.6]] };

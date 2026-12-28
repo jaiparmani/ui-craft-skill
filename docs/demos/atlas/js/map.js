@@ -52,37 +52,39 @@ export function createMap(app) {
     out += `<text x="${f.x.toFixed(1)}" y="${(y + sub * .95).toFixed(1)}" class="sd" font-size="${sub}"><tspan class="${ch ? 'ed' : ''}">${pct(w)}</tspan><tspan dx="6" class="mv">${second(i)}</tspan></text>`;
     return { box: [f.x - tw / 2, f.y, f.x + tw / 2, f.y + f.tot], html: out };
   }
-  function groupLabel(g, boxes, n) {                         // set along the inside of the longest clear border, as atlases do
+  const darkAt = (g, map, x, y) => { for (const i of g.members) { const c = map.cells.get(i); if (c && inside(c.pts, x, y)) return /l[45]/.test(shade(value(i), S.shade)); } return null; };
+  function groupLabel(g, boxes, n, map) {                         // set along the inside of the longest clear border, as atlases do
     const p = g.pts, runs = []; let run = null;
     for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], an = Math.atan2(b[1] - a[1], b[0] - a[0]), len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (run && Math.abs(Math.atan2(Math.sin(an - run.an), Math.cos(an - run.an))) < .16) { run.pts.push(b); run.len += len; run.an = an; } else runs.push(run = { pts: [a, b], an, len }); }
     const txt = (g.key.length === 3 && S.group === 'ccy' ? g.key : g.key.toUpperCase()), cands = [];
     for (const px of [11, 10]) { const tw = textW(txt, px, 600) * 1.02 + txt.length * px * .13; for (const r of runs) if (r.len > tw + 14) for (const at of [.5, (tw / 2 + 9) / r.len, 1 - (tw / 2 + 9) / r.len]) cands.push({ r, px, tw, at, sc: (Math.abs(r.pts.at(-1)[0] - r.pts[0][0]) / r.len > .5 ? 400 : 0) + r.len - (at === .5 ? 0 : 15) + px * 20 }); }
     cands.sort((a, b) => b.sc - a.sc);
-    for (const { r, px, tw, at } of cands) {
+    for (const strict of [true, false]) for (const { r, px, tw, at } of cands) {
       let pts = r.pts, u = at; const d = [pts.at(-1)[0] - pts[0][0], pts.at(-1)[1] - pts[0][1]]; if (d[0] < -1 || (Math.abs(d[0]) <= 1 && d[1] > 0)) { pts = [...pts].reverse(); u = 1 - at; d[0] *= -1; d[1] *= -1; }
       const l = Math.hypot(...d), up = [d[1] / l, -d[0] / l], m = pts[pts.length >> 1], into = (g.c[0] - m[0]) * up[0] + (g.c[1] - m[1]) * up[1] > 0, off = into ? 6 : -(6 + px * .74);
       const q = pts.map((z, k) => { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], e = [b[0] - a[0], b[1] - a[1]], n2 = Math.hypot(...e) || 1; return [z[0] + e[1] / n2 * off, z[1] - e[0] / n2 * off]; });
       const smp = []; { const L = []; let s = 0; for (let k = 0; k < q.length - 1; k++) { const v = Math.hypot(q[k + 1][0] - q[k][0], q[k + 1][1] - q[k][1]); L.push(v); s += v; } for (let k = 0; k <= 12; k++) { let want = s * u - tw / 2 + tw * k / 12, j = 0; while (j < L.length - 1 && want > L[j]) want -= L[j++]; const t = want / L[j]; smp.push([q[j][0] + (q[j + 1][0] - q[j][0]) * t + up[0] * px * .37, q[j][1] + (q[j + 1][1] - q[j][1]) * t + up[1] * px * .37]); } }
       if (smp.some(([x, y]) => boxes.some((b) => x > b[0] - 5 && x < b[2] + 5 && y > b[1] - 6 && y < b[3] + 5) || !inside(p, x, y))) continue;
+      const dk = smp.map(([x, y]) => darkAt(g, map, x, y)).filter((v) => v !== null), nd = dk.filter(Boolean).length; if (strict && nd && nd < dk.length) continue;
       for (const [x, y] of smp) boxes.push([x - 4, y - 5, x + 4, y + 5]);
-      return `<path id="gp${n}" d="M${q.map((z) => z[0].toFixed(1) + ' ' + z[1].toFixed(1)).join('L')}" fill="none"/><text class="gn" font-size="${px}"><textPath href="#gp${n}" startOffset="${(u * 100).toFixed(1)}%">${esc(txt)}</textPath></text>`;
+      return `<g class="t-${nd * 2 > dk.length ? 'l5' : 'z'}"><path id="gp${n}" d="M${q.map((z) => z[0].toFixed(1) + ' ' + z[1].toFixed(1)).join('L')}" fill="none"/><text class="gn" font-size="${px}"><textPath href="#gp${n}" startOffset="${(u * 100).toFixed(1)}%">${esc(txt)}</textPath></text></g>`;
     }
     return '';
   }
   const L = {}; for (const k of ['cells', 'hatch', 'dim', 'borders', 'groups', 'labels', 'over', 'handle']) { L[k] = document.createElementNS(NS, 'g'); L[k].setAttribute('class', 'L-' + k); }
-  svg.innerHTML = `<defs><pattern id="h1" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><path d="M0 .5H5" class="hl"/></pattern><pattern id="h2" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><path d="M0 .5H3" class="hl"/></pattern><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M1 1h.9M4 4h.9" class="dt"/></pattern></defs>`;
+  svg.innerHTML = `<defs><pattern id="h1" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><path d="M0 .5H5" class="hl"/></pattern><pattern id="h2" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><path d="M0 .5H3" class="hl"/></pattern><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M1 1h.9M4 4h.9" class="dots"/></pattern></defs>`;
   svg.append(...Object.values(L)); $('#still')?.remove();
 
   function paint(map, labels = true) {
-    let a = '', b = '', c = '', lab = ''; const boxes = [], hit = app.filterSet, sel = app.selSet();
+    let a = '', b = '', c = '', e = '', lab = ''; const boxes = [], hit = app.filterSet, sel = app.selSet();
     for (const [i, cell] of map.cells) {
-      const k = shade(value(i), S.shade), d = path(cell.pts); a += `<path d="${d}" class="f-${k}"/>`; const q = hatch(k); if (q) b += `<path d="${d}" fill="url(#${q})"/>`;
+      const k = shade(value(i), S.shade), d = path(cell.pts); a += `<path d="${d}" class="f-${k}"/>`; if (k === 'l4' || k === 'l5') e += `<path d="${d}"/>`; const q = hatch(k); if (q) b += `<path d="${d}" fill="url(#${q})"/>`;
       if (hit && !hit.has(i)) c += `<path d="${d}"/>`;
       if (labels) { const l = label(i, cell); if (l) { boxes.push(l.box); lab += `<g class="t-${k}${hit && !hit.has(i) ? ' off' : ''}">${l.html}</g>`; } }
     }
-    L.cells.innerHTML = a; L.hatch.innerHTML = b; L.dim.innerHTML = c;
+    L.cells.innerHTML = a; L.hatch.innerHTML = b; L.borders.innerHTML = e; L.dim.innerHTML = c;
     L.groups.innerHTML = map.groups.map((g) => `<path d="${path(g.pts)}"/>`).join('');
-    if (labels && S.group !== 'none') { const order = [...map.groups].sort((x, y) => y.share - x.share); lab += order.map((g, n) => { const ks = g.members.filter((i) => map.cells.has(i)).map((i) => shade(value(i), S.shade)); return `<g class="t-${ks.filter((k) => k === 'l4' || k === 'l5').length > ks.length / 2 ? 'l5' : 'z'}">${groupLabel(g, boxes, n)}</g>`; }).join(''); }
+    if (labels && S.group !== 'none') { const order = [...map.groups].sort((x, y) => y.share - x.share); lab += order.map((g, n) => { return groupLabel(g, boxes, n, map); }).join(''); }
     L.labels.innerHTML = lab; over(map, sel);
   }
   function over(map = cur, sel = app.selSet()) {
@@ -130,11 +132,11 @@ export function createMap(app) {
 
   // corner readout: whatever is under the pointer or keyboard focus
   function corner() {
-    const h = S.hover, el = $('#corner'), P = app.P; if (!h && focusI < 0) { el.innerHTML = ''; return; }
+    const h = S.hover, el = $('#corner'), P = app.P; if (!el) return; if (!h && focusI < 0) { el.innerHTML = '<b>Pull any border to try a different mix</b>'; return; }
     const c = P.D; let name, sub, m;
     if (h?.kind === 'group') { m = h.members; name = h.key; sub = `${m.length} holdings`; } else { const i = h ? h.i : focusI; m = [i]; const x = P.data.holdings[i]; name = x.name; sub = `${x.sector}, ${x.country}, ${x.ccy}`; }
     const w = m.reduce((a, i) => a + app.w[i], 0), l = m.reduce((a, i) => a + app.w[i] * app.moves[i], 0);
-    el.innerHTML = `<b>${esc(name)}</b><span>${esc(sub)}</span><span class="n">${pct(w)} of the portfolio</span><span class="n">${short(l * P.total, c)} in this shock</span>`;
+    el.innerHTML = `<b>${esc(name)}</b><span>${esc(sub)}. ${pct(w)} of the mix, ${short(l * P.total, c)} in this shock.</span>`;
   }
 
   // pointer

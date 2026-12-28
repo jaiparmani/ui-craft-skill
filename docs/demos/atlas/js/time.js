@@ -16,7 +16,7 @@ export function createTime(app) {
     const series = [['p', P.I, 'Portfolio'], ['b', P.B, 'Benchmark']]; let lo = Infinity, hi = -Infinity;
     for (const [, s] of series) for (let t = 0; t < T; t += 3) { const v = s[t] / s[a] - 1; if (v < lo) lo = v; if (v > hi) hi = v; }
     const what = app.changed() ? app.mix.index : null; if (what) for (const v of what) { lo = Math.min(lo, v - 1); hi = Math.max(hi, v - 1); }
-    const st = nice(hi - lo, H > 260 ? 5 : 3), y0 = lo - (hi - lo) * .05, y1 = hi + (hi - lo) * .06, Y = (v) => top + (perfB - top) * (1 - (v - y0) / (y1 - y0));
+    const st = nice(hi - lo, H > 260 ? 6 : 4), y0 = lo - (hi - lo) * .05, y1 = hi + (hi - lo) * .06, Y = (v) => top + (perfB - top) * (1 - (v - y0) / (y1 - y0));
     const step = Math.max(1, Math.floor(T / ((x1 - padL) * 1.3)));
     const line = (f, s, e) => { let d = ''; for (let t = s; t < e; t += step) d += (d ? 'L' : 'M') + X(t).toFixed(1) + ' ' + f(t).toFixed(1); return d + 'L' + X(e).toFixed(1) + ' ' + f(e).toFixed(1); };
     const dd = drawdown(P.I, 0, T - 1).path, dIn = app.perf.dd, wd = what ? app.mix.dd : null, dMin = Math.min(...dd, wd ? wd.worst : 0, -.05), ds = nice(-dMin, 2), Z = (v) => ddT + (ddB - ddT) * (v / (dMin * 1.04));
@@ -24,7 +24,7 @@ export function createTime(app) {
     o += `<rect class="span" x="${X(a)}" y="0" width="${X(b) - X(a)}" height="${ddB}"/>`;
     for (let v = Math.ceil(y0 / st) * st; v <= y1; v += st) { const y = Y(v); if (y < top - 2) continue; o += `<path class="${Math.abs(v) < 1e-9 ? 'zero' : 'grid'}" d="M${padL} ${y}H${x1}"/><text class="ax" x="${padL - 6}" y="${y + 4}" text-anchor="end">${Math.abs(v) < 1e-9 ? '0%' : spct(v, 0)}</text>`; }
     let ly = ''; for (let t = 1; t < T; t++) { const y = P.dates[t].slice(0, 4); if (y !== P.dates[t - 1].slice(0, 4)) o += `<path class="grid" d="M${X(t)} ${top}V${ddB}"/><text class="ax" x="${X(t) + 4}" y="${H - 4}">${ly = y}</text>`; }
-    for (const e of P.data.events) { const x = X(e.a); o += `<rect class="ev" x="${x}" y="${top - 6}" width="${X(e.b) - x}" height="${ddB - top + 6}"/>${W > 620 ? `<text class="evt" x="${x - 4}" y="${top + 4}" text-anchor="end">${esc(e.name)}</text>` : ''}`; }
+    for (const e of P.data.events) { const x = X(e.a); o += `<rect class="ev" x="${x}" y="${top - 6}" width="${X(e.b) - x}" height="${ddB - top + 6}"/>${W > 620 ? `<text class="evt" x="${x - 4}" y="${top + 13}" text-anchor="end">${esc(e.name)}</text>` : ''}`; }
     const perf = series.map(([k, s]) => `<path class="ln-${k}" d="${line((t) => Y(s[t] / s[a] - 1), 0, T - 1)}"/>`).join('');
     let area = 'M' + X(0) + ' ' + Z(0); for (let t = 0; t < T; t += step) area += `L${X(t).toFixed(1)} ${Z(dd[t]).toFixed(1)}`; area += `L${X(T - 1)} ${Z(dd[T - 1])}L${X(T - 1)} ${Z(0)}Z`;
     let inA = `M${X(a)} ${Z(0)}`; for (let t = a; t <= b; t += step) inA += `L${X(t).toFixed(1)} ${Z(dIn.path[t - a]).toFixed(1)}`; inA += `L${X(b)} ${Z(dIn.path[b - a])}L${X(b)} ${Z(0)}Z`;
@@ -37,7 +37,7 @@ export function createTime(app) {
     const wx = X(dIn.to), wy = Z(dIn.worst); o += `<circle class="dot" cx="${wx}" cy="${wy}" r="3"/>`;
     if (padR() > 50) {                                         // direct labels instead of a legend
       const ls = [['p', 'Portfolio', P.I[b] / P.I[a] - 1], ['b', 'Benchmark', P.B[b] / P.B[a] - 1]]; if (what) ls.push(['w', 'What-if mix', what[b - a] - 1]);
-      const q = ls.map((l) => ({ l, y: Y(l[2]) + 4 })).sort((m, n) => m.y - n.y); const gap = 27; q.forEach((z, i) => { if (i) z.y = Math.max(z.y, q[i - 1].y + gap); }); const ov = q.at(-1).y + 13 - perfB; if (ov > 0) q.forEach((z) => { z.y -= ov; }); for (let i = q.length - 2; i >= 0; i--) q[i].y = Math.min(q[i].y, q[i + 1].y - gap); if (q[0].y < 12) { const u = 12 - q[0].y; q.forEach((z) => { z.y += u; }); }
+      const q = ls.map((l) => ({ l, y: Y(l[2]) + 4 })).sort((m, n) => m.y - n.y); const gap = 30; q.forEach((z, i) => { if (i) z.y = Math.max(z.y, q[i - 1].y + gap); }); const ov = q.at(-1).y + 13 - perfB; if (ov > 0) q.forEach((z) => { z.y -= ov; }); for (let i = q.length - 2; i >= 0; i--) q[i].y = Math.min(q[i].y, q[i + 1].y - gap); if (q[0].y < 12) { const u = 12 - q[0].y; q.forEach((z) => { z.y += u; }); }
       for (const { l, y } of q) o += `<text class="end e-${l[0]}" x="${x1 + 8}" y="${y}">${l[1]}<tspan x="${x1 + 8}" dy="13">${spct(l[2])}</tspan></text>`;
       o += `<text class="end" x="${x1 + 8}" y="${ddT + 10}">Below peak<tspan x="${x1 + 8}" dy="13">${pct(dIn.worst)} worst</tspan></text>`;
     }

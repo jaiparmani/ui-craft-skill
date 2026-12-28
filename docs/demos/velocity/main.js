@@ -1,7 +1,8 @@
 import { ZONES, COLORS, FOAMS, SIZES, KITS, clone, encode, decode, priceOf } from './shoe/data.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const root = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)'), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const root = document.documentElement; root.classList.add('js');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)'), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const KEY = 'velocity.v1', money = (n) => '$' + n.toLocaleString('en-US');
 let stage = null;
 
@@ -100,9 +101,12 @@ function drawForce() { const d = FOAMS[S.fit[4][0]].depth / 10, p = Array.from({
 function measure() {
   vw = root.clientWidth; vh = $('#stage').clientHeight || innerHeight;
   M = secs.map((e) => { const r = e.getBoundingClientRect(), top = r.top + scrollY; return { top, end: Math.max(top, top + r.height - vh) }; });
-  boxes = [rel('#spaceA', 0), rel('#spaceE', 4)]; stage?.resize(vw, vh); sync();
+  boxes = [rel('#spaceA', 0), rel('#spaceE', 4)]; gaps = [gap('.head', '#splits', 0.62), gap('.layers h2', '#stack', 1), gap('.press h2', '#dens', 1)]; stage?.resize(vw, vh); sync();
 }
-let boxes = [];
+let boxes = [], gaps = [];
+// phones: the shoe takes the free band between the heading and the controls, whatever their height turns out to be
+const gap = (a, b, k) => { const p = $(a).closest('.pin').getBoundingClientRect().top, y = $(a).getBoundingClientRect().bottom - p, e = $(b).getBoundingClientRect().top - p; return { y: y + 8, h: Math.max(90, (e - y) * k - 16) }; };
+const band = (i, x, w) => ({ x: vw * x, w: vw * w, ...gaps[i] });
 const wide = () => vw >= 900, land = () => vh < 520 && vw > 560;
 const rel = (id, i) => { const r = $(id).getBoundingClientRect(); return { x: r.left, y: r.top + scrollY - M[i].top, w: r.width, h: r.height }; };
 function poseOf(i, p) {
@@ -110,10 +114,10 @@ function poseOf(i, p) {
   if (i === 0) return { ...base, a: 1, D: 860, yaw: -34, pitch: 14, ...boxes[0], W: 335, H: 185, cy: 66, floor: 1 };
   if (i === 1) {
     if (reduce.matches) p = Math.round(p * 3.6) / 3.6; const ms = p * 180, f = FOAMS[S.fit[4][0]].depth;
-    return { ...base, yaw: 0, pitch: 5, ...(land() ? box(0.4, 0.14, 0.56, 0.5) : wide() ? box(0.37, 0.2, 0.6, 0.41) : box(0.02, 0.26, 0.96, 0.26)), W: 325, H: 190, cy: 74, load: loadAt(ms) * f * 1.15, loadX: lerp(38, 225, ss(20, 130, ms)), roll: 15 * (1 - ss(0, 42, ms)) - 25 * ss(105, 180, ms) };
+    return { ...base, yaw: 0, pitch: 5, ...(land() ? box(0.4, 0.14, 0.56, 0.5) : wide() ? box(0.35, 0.17, 0.63, 0.46) : band(0, 0.02, 0.96)), W: 325, H: 190, cy: 74, load: loadAt(ms) * f * 1.15, loadX: lerp(38, 225, ss(20, 130, ms)), roll: 15 * (1 - ss(0, 42, ms)) - 25 * ss(105, 180, ms) };
   }
-  if (i === 2) { const ex = ss(0, 0.2, p); return { ...base, yaw: -38, pitch: 15, ...(land() ? box(0.45, 0.1, 0.52, 0.85) : wide() ? box(0.4, 0.12, 0.54, 0.8) : box(0.03, 0.17, 0.94, 0.42)), W: 320, H: lerp(200, 400, ex), cy: 66 + ex * 104, explode: ex }; }
-  if (i === 3) return { ...base, yaw: 13, pitch: 7, ...(land() ? box(0.42, 0.1, 0.62, 0.7) : wide() ? box(0.36, 0.16, 0.66, 0.52) : box(-0.02, 0.17, 1.2, 0.3)), W: 262, H: 150, cy: 58 };
+  if (i === 2) { const ex = ss(0, 0.2, p); return { ...base, yaw: -38, pitch: 15, ...(land() ? box(0.45, 0.1, 0.52, 0.85) : wide() ? box(0.44, 0.12, 0.52, 0.8) : band(1, 0.03, 0.94)), W: 320, H: lerp(200, 400, ex), cy: 66 + ex * 104, explode: ex }; }
+  if (i === 3) return { ...base, yaw: 13, pitch: 7, ...(land() ? box(0.5, 0.12, 0.56, 0.6) : wide() ? box(0.36, 0.16, 0.66, 0.52) : band(2, -0.01, 1.12)), W: 262, H: 150, cy: 58 };
   return { ...base, yaw: 37, pitch: 17, ...boxes[1], W: 330, H: 190, cy: 66, floor: 1 };
 }
 const mixHex = (a, b, t) => '#' + [1, 3, 5].map((k) => Math.round(lerp(parseInt(a.slice(k, k + 2), 16), parseInt(b.slice(k, k + 2), 16), t)).toString(16).padStart(2, '0')).join('');
@@ -162,10 +166,10 @@ function pressStart(h) {
 }
 function pressEnd(record = true) {
   if (!holding) return; holding = 0; $('#hold').classList.remove('on'); const f = foamNow(), k = S.fit[4][0], peak = Math.min(f.depth, stage ? stage.release() : fakeDepth); if (!stage) showDepth(0); if (!record || peak < 0.3) return;
-  traces[k] = rebound(f, peak); navigator.vibrate?.(8); $('#rDepth').textContent = peak.toFixed(1); $('#rBack').textContent = traces[k].back; $('span', toast).textContent = `${f.name} foam: ${peak.toFixed(1)} millimetres deep, back in ${traces[k].back} milliseconds`;
+  traces[k] = rebound(f, peak); $('.trace figcaption').textContent = 'Depth after release. Each foam keeps its last trace.'; navigator.vibrate?.(8); $('#rDepth').textContent = peak.toFixed(1); $('#rBack').textContent = traces[k].back; $('span', toast).textContent = `${f.name} foam: ${peak.toFixed(1)} millimetres deep, back in ${traces[k].back} milliseconds`;
   cancelAnimationFrame(traceT); if (reduce.matches) return drawTrace(); const t0 = performance.now(), run = () => { const q = (performance.now() - t0) / 700; drawTrace(Math.min(1, q)); if (q < 1) traceT = requestAnimationFrame(run); }; run();
 }
-const hold = $('#hold'); hold.addEventListener('pointerdown', (e) => { if (e.button) return; hold.setPointerCapture(e.pointerId); pressStart(); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) hold.addEventListener(t, () => pressEnd());
+const hold = $('#hold'); hold.addEventListener('pointerdown', (e) => { if (e.button) return; try { hold.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ } pressStart(); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) hold.addEventListener(t, () => pressEnd());
 hold.addEventListener('keydown', (e) => { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (!e.repeat) pressStart(); }); hold.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pressEnd(); } }); hold.addEventListener('contextmenu', (e) => e.preventDefault());
 hold.addEventListener('click', (e) => { if (e.detail === 0 && !holding) { pressStart(); setTimeout(pressEnd, 420); } }); // assistive tech sends a bare click
 
@@ -202,14 +206,15 @@ $$('[data-view]').forEach((b) => { b.onclick = () => stage?.view(b.dataset.view)
 // ---------- start ----------
 paint(); drawBag(); drawTrace(); save(); measure();
 addEventListener('scroll', sync, { passive: true }); addEventListener('resize', measure); new ResizeObserver(measure).observe($('#run')); document.fonts?.ready.then(measure);
+const flat = () => { root.classList.remove('gl'); root.classList.add('flat3d'); $('#stage').hidden = true; }; // stills, and no view buttons that could not work
 async function begin() {
-  const c = $('#stage'), probe = document.createElement('canvas').getContext('webgl2'); if (!probe) return; probe.getExtension('WEBGL_lose_context')?.loseContext();
+  const c = $('#stage'), probe = document.createElement('canvas').getContext('webgl2'); if (!probe) return flat(); probe.getExtension('WEBGL_lose_context')?.loseContext();
   try {
     const { createStage } = await import('./stage.js'), lite = Math.min(screen.width, screen.height) < 600 || (navigator.hardwareConcurrency || 8) < 4;
     const st = createStage(c, { lite, reduced: reduce.matches, onLost: () => root.classList.remove('gl'), onRestored: () => root.classList.add('gl') }); stage = st; window.__velocity = { stage: st, S, at: () => at };
     st.setFit(S.fit); st.onFrame = (f) => { if (holding) showDepth(f.depth); else if (at.i === 3) $('#holdFill').style.transform = `scaleX(${clamp(f.depth / 10)})`; leader(); };
     c.addEventListener('painted', () => root.classList.add('gl'), { once: true }); measure(); hands(c);
     new IntersectionObserver(([e]) => st.show(e.isIntersecting)).observe(c); addEventListener('pagehide', (e) => { if (!e.persisted) st.destroy(); });
-  } catch (err) { console.warn('3D view unavailable, showing stills', err); stage = null; root.classList.remove('gl'); }
+  } catch (err) { console.warn('3D view unavailable, showing stills', err); stage = null; flat(); }
 }
 begin();

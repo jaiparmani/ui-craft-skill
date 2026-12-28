@@ -138,7 +138,7 @@ svg { display: block; }
 @media (hover: hover) { .btn:hover { background: var(--stage); } .btn[aria-pressed=true]:hover { background: #35423a; } }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.shell { max-width: 1560px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 64px); }
+.shell { max-width: max(1560px, 62vw); margin: 0 auto; padding: 0 clamp(16px, 4vw, 64px); }
 .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 260px); gap: 32px; align-items: end; padding-block: 0 72px; }
 .top h1 { font-size: clamp(64px, 13vw, 210px); line-height: .84; font-weight: 780; font-stretch: 125%; letter-spacing: -.035em; margin-left: -.05em; padding-top: 96px; }
 .top p { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.45; max-width: 38em; margin-top: 32px; }
@@ -922,9 +922,9 @@ html.vt-shared { view-transition-name: none; }
 <!-- recipe:timeline  render(t) is the whole scene. Play, drag and arrow keys only change t. -->
 <section id="timeline">
 <style>
-#timeline .stage { background: var(--sky, #d7e4e2); height: min(56svh, 480px); }
+#timeline .stage { background: var(--dusk, #d7e4e2); --flame-on: 0; height: min(56svh, 480px); }
 #timeline .stage > svg { position: absolute; left: 50%; bottom: 0; height: 82%; translate: -50% 0; }
-#timeline .sun { position: absolute; width: 56px; height: 56px; margin: -28px; border-radius: 50%; background: #f3efd9; }
+#timeline .sun { position: absolute; left: 6%; top: 70%; width: 56px; height: 56px; margin: -28px; border-radius: 50%; background: #f3efd9; }
 #timeline .bar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; margin-top: 16px; }
 #timeline input { width: 100%; height: 44px; accent-color: var(--ink); margin: 0; }
 #timeline output { display: block; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 4px; }
@@ -942,7 +942,7 @@ html.vt-shared { view-transition-name: none; }
   const render = () => {
     const t = +r.value, i = Math.max(1, keys.findIndex((k) => k[0] >= t)), [a, b] = [keys[i - 1], keys[i]], k = Lab.clamp((t - a[0]) / (b[0] - a[0]));
     const used = Lab.clamp((t - 19) / 10), lit = Lab.clamp((t - 18.8) * 4) * Lab.clamp((29.2 - t) * 4), ml = Math.round(340 - used * 300);
-    stage.style.setProperty('--sky', `rgb(${a[1].map((v, n) => Math.round(v + (b[1][n] - v) * k))})`);
+    stage.style.setProperty('--dusk', `rgb(${a[1].map((v, n) => Math.round(v + (b[1][n] - v) * k))})`);
     stage.style.setProperty('--flame-on', lit.toFixed(2));
     root.querySelector('.oil').style.transform = `scaleY(${(ml / 340).toFixed(3)})`;
     const p = (t - 18) / 12, s = root.querySelector('.sun').style; s.left = `${6 + p * 88}%`; s.top = `${70 - Math.sin(p * Math.PI) * 54}%`;

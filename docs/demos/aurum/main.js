@@ -83,9 +83,9 @@ function measure() { vw = root.clientWidth; vh = innerHeight; marks = chapters.m
 // 0, 1, 2... while a chapter is pinned, fractions while the camera travels to the next one.
 function progress(y = scrollY) {
   for (let i = 0; i < marks.length; i++) {
-    const a = marks[i][0] + (i ? vh * 0.12 : 0), b = marks[i][1] - vh * 0.12, n = marks[i + 1];
+    const a = marks[i][0], b = marks[i][1] - vh * 0.12, n = marks[i + 1];
     if (y <= b || !n) return { t: i, hold: clamp((y - a) / Math.max(1, b - a)) };
-    const c = n[0] + vh * 0.12; if (y < c) return { t: i + (y - b) / (c - b), hold: 1 };
+    const c = n[0]; if (y < c) return { t: i + (y - b) / (c - b), hold: 1 };
   }
   return { t: 0, hold: 0 };
 }
@@ -94,7 +94,7 @@ function chrome(t) {
   const i = Math.round(t); if (i !== shownCh) { shownCh = i; links.forEach((l, k) => (k === i ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current'))); }
   needle.style.transform = `translateX(${t / links.length * vw}px)`;
 }
-function fades(t) { panels.forEach((el, k) => { const a = clamp(1 - (Math.abs(t - k) - 0.10) / 0.22); if (el._a !== a) { el._a = a; el.style.opacity = a; el.style.visibility = a < 0.02 ? 'hidden' : 'visible'; } }); }
+function fades(t) { panels.forEach((el, k) => { const a = clamp(k === 3 ? 1 - (Math.abs(t - k) - 0.05) / 0.10 : 1 - (Math.abs(t - k) - 0.14) / 0.16); if (el._a !== a) { el._a = a; el.style.opacity = a; el.style.visibility = a < 0.02 ? 'hidden' : 'visible'; } }); }
 
 function flat() {
   scene = null; root.classList.remove('gl', 'live', 'turnable'); root.classList.add('flat'); panels.forEach((p) => { p.style.opacity = p.style.visibility = ''; });

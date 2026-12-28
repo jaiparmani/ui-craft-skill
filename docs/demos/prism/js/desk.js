@@ -55,7 +55,7 @@ export function createDesk() {
   }
   sun.addEventListener('pointerdown', (e) => { const X = sx.x, Y = sy.x, from = { ...state.sun }; drag(e, sun, { move(dx, dy) { const [a, b] = sunSpan(); setSun((X + dx - a) / (b - a), y2alt(Y + dy), { live: true }); }, end({ vx, vy, cancel }) { if (cancel) return setSun(from.x, from.alt); const [a, b] = sunSpan(); setSun((sx.x + vx * .12 - a) / (b - a), y2alt(sy.x + vy * .12)); say(sun.getAttribute('aria-valuetext')); } }); });
   sun.addEventListener('keydown', (e) => { const d = { ArrowLeft: [-.03, 0], ArrowRight: [.03, 0], ArrowUp: [0, .06], ArrowDown: [0, -.06], PageUp: [0, .25], PageDown: [0, -.25] }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); setSun(state.sun.x + d[0], state.sun.alt + d[1]); });
-  const lights = [['High sun', .55, .85], ['Low sun', .8, .14], ['Dusk', .72, -.3], ['Night', .6, -.72]];
+  const lights = [['High sun', .69, .85], ['Low sun', .69, .26], ['Dusk', .69, -.3], ['Night', .69, -.72]];
   const nextLight = () => { const a = state.sun.alt, i = a > .5 ? 1 : a > 0 ? 2 : a > -.5 ? 3 : 0; setSun(lights[i][1], lights[i][2]); say(lights[i][0]); };
   function setSolid(v, set = true) { state.solid = v; if (set) state.solidSet = true; solid.to(v); root.style.setProperty('--solid', v); solidScale.set(v); desk.emit('solid'); save(); kick(); }
   function ripple(x, y, amp) { if (reduced() || !R) return; ripples.push({ x, y: Math.max(y ?? 0, hor.x + 26), radius: 6, amp }); if (ripples.length > 8) ripples.shift(); kick(); }
@@ -166,8 +166,11 @@ export function createDesk() {
   function slide(id, d, v = 0) { const a = panes[cur], b = panes[id], r = paneRect(), off = W + 30; cur = id; a.x.to(-d * off, v); a.leaving = true; b.leaving = false; if (b.folded || Math.abs(b.x.x) > 1e4 || b.el.classList.contains('away')) { to(b, r, {}, true); b.x.set(a.x.x + d * off); } b.folded = false; b.f.set(0); b.x.to(r.x, v); b.z = ++z; show(b); onFold(a); place(); order(); say(b.title); }
   rod.addEventListener('pointerdown', (e) => {
     if (!hand || !cur || e.target.closest('input')) return; const p = panes[cur], r = paneRect(); let ax = null; const id0 = cur;
-    const mv = (n) => { const dx = n.clientX - e.clientX, dy = n.clientY - e.clientY; if (!ax) { if (Math.hypot(dx, dy) < 10) return; ax = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; rod.setPointerCapture(e.pointerId); rod.addEventListener('click', (c) => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true }); } if (ax === 'x') p.x.set(r.x + dx * 1.15); else p.f.set(clamp(-dy / 340, 0, .92)); kick(); mv.d = [dx, dy, n.timeStamp]; };
-    const up = (n) => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (!ax || cur !== id0) return; const [dx, dy] = mv.d, fast = (n.timeStamp - e.timeStamp) < 260; if (n.type === 'pointercancel') { p.x.to(r.x); p.f.to(0); } else if (ax === 'x') { if (Math.abs(dx) > (fast ? 36 : W * .26)) step(dx < 0 ? 1 : -1); else p.x.to(r.x); } else if (-dy > (fast ? 36 : 110)) toDeck(); else p.f.to(0); kick(); };
+    let nb = null, side = 0; const off = W + 30, follow = (dx) => { // the neighbour rides in beside the finger
+      p.x.set(r.x + clamp(dx * 1.15, -off, off)); const d = dx < 0 ? 1 : -1; if (d !== side) { if (nb) nb.el.classList.add('away'); side = d; nb = panes[IDS[(IDS.indexOf(id0) + d + 6) % 6]]; to(nb, r, {}, true); nb.f.set(0); nb.leaving = false; show(nb); order(); } nb.x.set(p.x.x + d * off); };
+    const home = () => { p.x.to(r.x); p.f.to(0); if (nb) { nb.x.to(r.x + side * off); nb.leaving = true; } };
+    const mv = (n) => { const dx = n.clientX - e.clientX, dy = n.clientY - e.clientY; if (!ax) { if (Math.hypot(dx, dy) < 10) return; ax = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; rod.setPointerCapture(e.pointerId); rod.addEventListener('click', (c) => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true }); } if (ax === 'x') follow(dx); else p.f.set(clamp(-dy / 340, 0, .92)); kick(); mv.d = [dx, dy, n.timeStamp]; };
+    const up = (n) => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (!ax || cur !== id0) return; const [dx, dy] = mv.d, fast = (n.timeStamp - e.timeStamp) < 260; if (n.type === 'pointercancel') home(); else if (ax === 'x') { if (Math.abs(dx) > (fast ? 36 : W * .26)) step(dx < 0 ? 1 : -1); else home(); } else if (-dy > (fast ? 36 : 110)) toDeck(); else p.f.to(0); kick(); };
     addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   });
   function place() { // arrange the shell for the current mode
@@ -252,7 +255,7 @@ export function createDesk() {
     if (on) kick(false);
   }
   function compose() {
-    const m = mood(yToMood()); sun.style.transform = `translate(${sx.x}px,${sy.x}px)`; root.style.setProperty('--deskink', cssc(night ? [.79, .86, .74] : m.uInkNear)); compose.m = m;
+    const m = mood(yToMood()); sun.style.transform = `translate(${sx.x}px,${sy.x}px)`; const di = cssc(night ? [.79, .86, .74] : m.uInkNear); if (di !== compose.di) { compose.di = di; root.style.setProperty('--deskink', di); mast.inkDirty = true; } compose.m = m;
     if (!shell) shellGeo(); const L = [shell.mast]; if (shell.label) L.push(shell.label);
     if (hand && !(cur && panes[cur].f.x < .02 && panes[cur].x.x === panes[cur].x.t)) for (const p of shell.plates) { const q = panes[p.plate], a = q.leaving || q.folded && q.f.x > .99 ? 1 : clamp((q.f.x - .72) / .28, 0, 1), dim = cur ? clamp(panes[cur].f.x * 1.4, 0, 1) : 1; const al = cur && panes[cur].f.t === 0 && panes[cur].f.x < .02 ? 0 : Math.min(q.f.x < .99 && !q.folded ? a : 1, dim || 0); p.el.style.opacity = al; L.push({ ...p, alpha: al }); } else if (hand) for (const p of shell.plates) p.el.style.opacity = 0;
     for (const p of list()) {
@@ -271,6 +274,7 @@ export function createDesk() {
     { const [x, y, w, hh] = ghost.s.map((s) => s.x), s = ghost.el.style; s.transform = `translate(${x}px,${y}px)`; s.width = w + 'px'; s.height = hh + 'px'; s.opacity = ghost.a.x; }
     L.push(shell.rod); if (find) { const r = find.getBoundingClientRect(); L.push({ ...box(find, measure(find), { r: 10, bevel: hand ? 12 : 16, depth: 16, lift: 60 }), x: r.left, y: r.top }); }
     if (!R) return L;
+    const hole = uncovered({ x: sx.x - 56, y: sy.x - 56, w: 112, h: 112 }, L.filter((b) => !b.bare && b.id !== 'ghost' && (b.alpha ?? 1) > .6)); if (sun._clip !== hole) { sun.style.clipPath = hole; sun._clip = hole; }
     const scaleK = R.size[0] / W; // covered DOM is cut away and redrawn as ink inside the panes above it
     L.forEach((a, i) => {
       if (!a.el) return; const above = L.slice(i + 1).filter((b) => !b.bare && (b.alpha ?? 1) > .6 && hit(a, b)); const plain = !(a.pane && a.pane.f.x);
@@ -298,6 +302,6 @@ export function createDesk() {
     matchMedia('(prefers-reduced-transparency: reduce)').addEventListener('change', () => { if (!state.solidSet) setSolid(prefersSolid() ? 1 : .3, false); }); matchMedia('(prefers-contrast: more)').addEventListener('change', () => { if (!state.solidSet) setSolid(prefersSolid() ? 1 : .3, false); dirtyInk(); });
     addEventListener('pagehide', () => store.set('hand', cur));
   };
-  const clearClips = () => { for (const e of [mast, label, ...IDS.flatMap((i) => [panes[i].el, plates[i]])]) { e.style.clipPath = ''; e._clip = ''; } };
+  const clearClips = () => { for (const e of [sun, mast, label, ...IDS.flatMap((i) => [panes[i].el, plates[i]])]) { e.style.clipPath = ''; e._clip = ''; } };
   return desk;
 }

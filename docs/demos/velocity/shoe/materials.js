@@ -64,7 +64,8 @@ vec3 pressShoe(vec3 p, inout vec3 n){
   n = normalize(n + (-2.0 * d / (uPressN.w * uPressN.w)) * g * 0.85);
   return p - uPressN.xyz * g + n * ring;
 }`;
-function patch(m, { soft = 0, press = false } = {}) {
+// every part takes the dent, otherwise the upper pokes through foam pushed deeper than it sits
+function patch(m, { soft = 0, press = true } = {}) {
   m.userData.u = { uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uWipe: { value: 400 }, uGlow: { value: 0 } };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, shared, m.userData.u);
@@ -93,11 +94,11 @@ const RIM = new THREE.Color('#ffffff');
 const BUILD = {
   upper: [() => phys({ ...tex(T.knit()), roughness: 0.92, sheen: 0.35, sheenRoughness: 0.6, sheenColor: RIM }), () => phys({ ...tex(T.mesh()), roughness: 0.75, sheen: 0.2, sheenRoughness: 0.5, sheenColor: RIM }), () => phys({ ...tex(T.ripstop(), 0.8), roughness: 0.48, clearcoat: 0.15, clearcoatRoughness: 0.5 })],
   overlay: [() => phys({ ...tex(T.suede()), roughness: 1, sheen: 0.9, sheenRoughness: 0.42, sheenColor: RIM }), () => phys({ ...tex(T.nubuck()), roughness: 0.95, sheen: 0.5, sheenRoughness: 0.35, sheenColor: RIM }), () => phys({ roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.12, normalMap: T.grain().normal, normalScale: new THREE.Vector2(0.08, 0.08) })],
-  clip: [(lite) => phys({ roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06, ior: 1.5, side: THREE.FrontSide, ...(lite ? { transparent: true, opacity: 0.72 } : { transmission: 0.82, thickness: 5, attenuationDistance: 40 }) }), (lite) => phys({ roughness: 0.5, ior: 1.45, ...(lite ? { transparent: true, opacity: 0.85 } : { transmission: 0.62, thickness: 6 }) }), () => phys({ roughness: 0.3, clearcoat: 0.35, clearcoatRoughness: 0.25 })],
+  clip: [(lite) => phys({ roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06, ior: 1.5, side: THREE.FrontSide, ...(lite ? { transparent: true, opacity: 0.9 } : { transmission: 0.82, thickness: 5, attenuationDistance: 40 }) }), (lite) => phys({ roughness: 0.5, ior: 1.45, ...(lite ? { transparent: true, opacity: 0.93 } : { transmission: 0.62, thickness: 6 }) }), () => phys({ roughness: 0.3, clearcoat: 0.35, clearcoatRoughness: 0.25 })],
   laces: [() => phys({ ...tex(T.weave()), roughness: 0.85 }), () => phys({ ...tex(T.weave(), 0.5), roughness: 0.35, clearcoat: 0.25, clearcoatRoughness: 0.4 }), () => phys({ ...tex(T.weave(), 0.6), roughness: 0.28, metalness: 0.55 })],
   foam: [0, 1, 2].map((k) => () => phys({ ...tex(T.foam(k), [0.5, 0.7, 0.9][k]), roughness: [0.55, 0.66, 0.78][k] }, { soft: [0.3, 0.22, 0.14][k], press: true })),
   plate: [() => phys({ ...tex(T.carbon(), 0.5), roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.7 }), () => phys({ ...tex(T.glass(), 0.6), roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15 }), () => phys({ roughness: 0.5, normalMap: T.grain().normal, normalScale: new THREE.Vector2(0.2, 0.2) })],
-  outsole: [() => phys({ normalMap: T.grain().normal, normalScale: new THREE.Vector2(0.7, 0.7), roughness: 0.88 }), () => phys({ normalMap: T.grain().normal, normalScale: new THREE.Vector2(0.3, 0.3), roughness: 0.55, clearcoat: 0.15, clearcoatRoughness: 0.5 }, { soft: 0.12 }), () => phys({ roughness: 0.25, clearcoat: 0.7, clearcoatRoughness: 0.15 }, { soft: 0.3 })],
+  outsole: [() => phys({ side: THREE.DoubleSide, normalMap: T.grain().normal, normalScale: new THREE.Vector2(0.7, 0.7), roughness: 0.88 }), () => phys({ side: THREE.DoubleSide, normalMap: T.grain().normal, normalScale: new THREE.Vector2(0.3, 0.3), roughness: 0.55, clearcoat: 0.15, clearcoatRoughness: 0.5 }, { soft: 0.12 }), () => phys({ side: THREE.DoubleSide, roughness: 0.25, clearcoat: 0.7, clearcoatRoughness: 0.15 }, { soft: 0.3 })],
   lining: [() => phys({ ...tex(T.nubuck(), 1), roughness: 1, sheen: 0.2, sheenRoughness: 0.6, sheenColor: RIM })],
   tint: [() => phys({ roughness: 0.35, clearcoat: 0.4, clearcoatRoughness: 0.2 })],
 };

@@ -84,7 +84,7 @@ main { position: relative; z-index: 2; }
 
 .ruler { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; height: calc(var(--rule) + env(safe-area-inset-bottom)); background-color: var(--paper);
   --u: calc(100vw / 140); background-image: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px calc(var(--u) * 10)), repeating-linear-gradient(90deg, rgb(16 33 26 / .55) 0 1px, transparent 1px var(--u)); background-size: 100% 13px, 100% 6px; background-repeat: no-repeat; }
-.ruler ol { display: grid; grid-template-columns: repeat(7, 1fr); height: var(--rule); }
+.ruler ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: var(--rule); }
 .ruler a { display: flex; align-items: center; height: 100%; padding: 12px 0 0 10px; font-size: 0.82em; font-weight: 520; text-decoration: none; white-space: nowrap; } .ruler a:focus-visible { outline-offset: -4px; }
 .ruler a[aria-current] { color: var(--ruby); font-weight: 700; } @media (hover: hover) { .ruler a:hover { text-decoration: underline; text-underline-offset: 0.25em; } }
 .needle { position: absolute; left: 0; top: -7px; width: 2px; height: 26px; background: var(--ruby); transform: translateX(0); pointer-events: none; }

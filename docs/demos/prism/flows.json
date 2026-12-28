@@ -56,6 +56,9 @@
    "press": "PageDown"
   },
   {
+   "press": "PageDown"
+  },
+  {
    "press": "ArrowLeft"
   },
   {
@@ -63,6 +66,9 @@
   },
   {
    "eval": "document.documentElement.classList.contains('night')"
+  },
+  {
+   "press": "PageUp"
   },
   {
    "press": "PageUp"
@@ -463,7 +469,7 @@
    "wait": 900
   },
   {
-   "eval": "(window.a=document.querySelector('#notes').getBoundingClientRect().left, true)"
+   "eval": "(sessionStorage.a=document.querySelector('#notes').getBoundingClientRect().left, true)"
   },
   {
    "drag": [
@@ -480,7 +486,7 @@
    "wait": 900
   },
   {
-   "eval": "innerWidth<900 ? !document.querySelector('#bench').classList.contains('away') && document.querySelector('#notes').classList.contains('away') : document.querySelector('#notes').getBoundingClientRect().left > a+150"
+   "eval": "innerWidth<900 ? !document.querySelector('#bench').classList.contains('away') && document.querySelector('#notes').classList.contains('away') : document.querySelector('#notes').getBoundingClientRect().left > +sessionStorage.a+150"
   },
   {
    "wait": 300
@@ -489,7 +495,7 @@
    "reload": true
   },
   {
-   "eval": "innerWidth<900 ? !document.querySelector('#bench').classList.contains('away') : document.querySelector('#notes').getBoundingClientRect().left > a+150"
+   "eval": "innerWidth<900 ? !document.querySelector('#bench').classList.contains('away') : document.querySelector('#notes').getBoundingClientRect().left > +sessionStorage.a+150"
   }
  ],
  "panes-by-keyboard-only": [

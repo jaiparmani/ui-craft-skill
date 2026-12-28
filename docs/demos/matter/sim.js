@@ -189,7 +189,7 @@ export class Matter {
     this.run('rhs', this.pr[1], { uV: this.gv[0].tex[0], uCell: this.cell.tex[0], uPr: this.pr[0].tex[0] }); this.pr.reverse();
     const n = this.tier.relax; for (let i = 0; i < n; i++) { this.run('pres', this.pr[1], { uPr: this.pr[0].tex[0], uPar: i & 1, uOm: i > n - 3 ? 1 : 1.72 }); this.pr.reverse(); }
     this.run('proj', this.gv[1], { uPr: this.pr[0].tex[0], uV: this.gv[0].tex[0] }); this.gv.reverse();
-    this.run('wave', this.wv[1], { uWv: this.wv[0].tex[0], uV: this.gv[0].tex[0], uCell: this.cell.tex[0], uDamp: s.ripple, uAgit: this.agit }); this.wv.reverse();
+    this.run('wave', this.wv[1], { uBl: this.bl[0].tex[0], uWv: this.wv[0].tex[0], uV: this.gv[0].tex[0], uCell: this.cell.tex[0], uDamp: s.ripple, uAgit: this.agit }); this.wv.reverse();
     this.run('update', this.pt[1], { ...pt(), uArms: s.arms, uGv: this.gv[0].tex[0], uBl: this.bl[0].tex[0], uPh: this.phL.tex[0], uF: this.ph[0].tex[0], uM: this.ph[0].tex[1], uFlip: s.flip, uL: s.spacing, uAgit: this.agit }); this.pt.reverse();
     this.kick[0] *= 0.8; this.kick[1] *= 0.8;
     for (let i = 0; i < 4; i++) if (this.sh[i * 4 + 3] > 0) { this.sh[i * 4 + 2] += dt; if (this.sh[i * 4 + 2] > 1.6) this.sh[i * 4 + 3] = 0; }

@@ -7,8 +7,8 @@ export const SUBSTANCES = [
     id: 'ostrel', name: 'Ostrel', note: 'Runs like water. Freezes in six-sided branches.',
     melt: 390, boil: 1150, ionise: 4200,
     kind: 0, fold: 6, aniso: 0.03, mobility: [1, 1], latent: 1.05, growth: 0.9, nucleate: 1, annealing: 0.5,
-    flip: 0.965, visc: 0, drag: 0.25, cohesion: 300, spacing: 1.3, ripple: 0.985, arms: 5,
-    gamma: [620, 420], flowOrder: 0.35, tint: [0.16, 0.05, 0.035], metal: 0,
+    flip: 0.945, visc: 0, drag: 0.25, cohesion: 300, spacing: 1.3, ripple: 0.985, arms: 5,
+    gamma: [620, 420], flowOrder: 0.35, tint: [0.25, 0.07, 0.04], metal: 0,
     ink: [0.20, 0.13, 0.42], halo: [0.78, 0.36, 0.52], vapour: [0.10, 0.045, 0.03],
   },
   {
@@ -24,7 +24,7 @@ export const SUBSTANCES = [
     melt: 330, boil: 1700, ionise: 4800,
     kind: 2, fold: 1, aniso: 0, mobility: [1, 1], latent: 0.12, growth: 0.42, nucleate: 0.6, annealing: 0,
     flip: 0.2, visc: 10, drag: 2.2, cohesion: 170, spacing: 1.5, ripple: 0.86, arms: 4,
-    gamma: [330, 210], flowOrder: 2.6, tint: [0.05, 0.22, 0.62], metal: 0,
+    gamma: [330, 210], flowOrder: 3.4, tint: [0.05, 0.22, 0.62], metal: 0,
     ink: [0.36, 0.12, 0.05], halo: [0.90, 0.58, 0.22], vapour: [0.03, 0.08, 0.17],
   },
   {

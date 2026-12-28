@@ -10,7 +10,7 @@ export const METALS = {
 export const DIALS = {
   silver: { name: 'Silver', color: [0.90, 0.885, 0.845], ink: '#16202b', blued: true },
   salmon: { name: 'Salmon', color: [0.96, 0.60, 0.43], ink: '#1d1a1c', blued: true },
-  blue: { name: 'Midnight', color: [0.045, 0.105, 0.27], ink: '#f0efe6', blued: false },
+  blue: { name: 'Midnight', color: [0.022, 0.052, 0.145], ink: '#f0efe6', blued: false },
 };
 
 export const shared = {

@@ -102,6 +102,13 @@ export function buildWatch(q) {
   { const s = new THREE.CircleGeometry(1.37, 96); s.rotateY(Math.PI); s.translate(0, 0, -0.585); const m = add(L.back, s, glass({ k: 0.2 })); m.renderOrder = 20; }
   { const n = 6, gs = []; for (let i = 0; i < n; i++) { const b = new THREE.BoxGeometry(0.10, 0.075, 0.02); b.translate(0, 1.685, -0.60); b.rotateZ(TAU * i / n); gs.push(b); } const m = add(L.back, merge(gs), new THREE.MeshStandardMaterial({ color: 0x0c0d0e, roughness: 0.6 })); m.visible = false; }
 
+  { // engraved ring, read from the back
+    const S = 2048, cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d'), u = S / 3.4; c.fillStyle = '#000'; c.fillRect(0, 0, S, S); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `600 ${0.088 * u}px "Ysabeau Office", sans-serif`;
+    const text = 'AURUM 79   HAND WOUND   52 HOURS   39 MM   18,000 AN HOUR   '; [...text].forEach((ch, i) => { const a = TAU * i / text.length; c.save(); c.translate(S / 2 + Math.sin(a) * 1.515 * u, S / 2 - Math.cos(a) * 1.515 * u); c.rotate(a); c.fillText(ch, 0, 0); c.restore(); });
+    const t = new THREE.CanvasTexture(cv); t.anisotropy = 8; const g = new THREE.PlaneGeometry(3.4, 3.4); g.rotateY(Math.PI); g.translate(0, 0, -0.6335);
+    add(L.back, g, new THREE.MeshStandardMaterial({ color: 0x24170a, roughness: 0.6, metalness: 0, alphaMap: t, transparent: true, depthWrite: false })).renderOrder = 3;
+  }
+
   // ---- strap
   const leather = finish('leather', { color: [0.150, 0.066, 0.034], rough: 0.6, metal: 0, env: 1.15 }), thread = new THREE.MeshStandardMaterial({ color: 0xcdb994, roughness: 0.85 });
   for (const sgn of [1, -1]) { const s = strap(q, sgn > 0 ? 7.2 : 8.4); const G = new THREE.Group(); if (sgn < 0) G.rotation.z = Math.PI; add(G, s.body, leather, true); add(G, s.stitch, thread); if (sgn > 0) { const bz = s.end; const sh = new THREE.Shape(); rr(sh, -1.12, -0.32, 2.24, 0.98, 0.22); const ho = new THREE.Path(); rr(ho, -0.92, -0.14, 1.84, 0.62, 0.12); sh.holes.push(ho); const b = plate(sh, { depth: 0.16, bevel: 0.05, seg: 3 }); const BG = new THREE.Group(); BG.position.set(0, bz[0], bz[1] - 0.05); add(BG, b.top, gold.lin); add(BG, merge([b.bevel, b.side, b.bot]), gold.pol, true); G.add(BG); } L.strap.add(G); }

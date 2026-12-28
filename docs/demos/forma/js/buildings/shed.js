@@ -47,14 +47,18 @@ export function build() {
   put(terrain(gx, gz, ground, base, (x, z) => Math.abs(z) < 9 && Math.abs(x) < 18 ? M.sand : M.grass, (x, z) => inT(x, z) || inP(x, z)), box(-17, base, -6.6, 17, -0.9, 6.6, M.earth), box(-9.4, base, t0 - 0.4, 9.4, -2.6, t1 + 0.4, M.earth));
   put(palm(-15.4, -0.8, 12.6, { h: 10.5, seed: 3 }), palm(13.6, -0.7, 11.6, { h: 9.2, seed: 8 }), palm(18.6, -0.6, -8.6, { h: 11, seed: 14 }), palm(-18.8, -0.6, -8.4, { h: 9.8, seed: 19 }));
   put(person(-6.7, 0.03, 3.35, Math.PI, { seed: 0.31, sit: true }), person(-3.3, 0.03, -0.95, Math.PI, { seed: 0.7, sit: true }), person(3.7, 0.03, 3.4, 2.6, { seed: 0.52 }), person(-2.8, 0.03, 5.6, 0.6, { seed: 0.12, h: 1.62 }), person(-4.2, -0.62, 8.35, 0.2, { seed: 0.44 }), person(9.6, 0.03, -2.5, 0.4, { seed: 0.62, h: 1.6 }));
-  E.push(horizon(ground, x0, z0, x1, z1, 1600)); for (let i = 0; i < 34; i++) { const a = i * 2.4 + 0.3, d = 25 + (i * 23 % 60), x = Math.cos(a) * d * 1.2, z = Math.sin(a) * d; if (Math.abs(x) < 21 && z > -14 && z < 20) continue; E.push(...palm(x, ground(x, z), z, { h: 8.5 + (i * 7) % 5, seed: 40 + i, fronds: 15 })); }
+  E.push(horizon(ground, x0, z0, x1, z1, 1600, M.grass)); for (let i = 0; i < 34; i++) { const a = i * 2.4 + 0.3, d = 25 + (i * 23 % 60), x = Math.cos(a) * d * 1.2, z = Math.sin(a) * d; if (Math.abs(x) < 21 && z > -14 && z < 20) continue; E.push(...palm(x, ground(x, z), z, { h: 8.5 + (i * 7) % 5, seed: 40 + i, fronds: 15 })); }
   E.push(grass(9000, -34, -22, 34, 34, ground, { seed: 6, tall: 0.3, ok: (x, z) => Math.abs(x) > 18.2 || z < -9.2 || z > 15.2 }));
   return { solids: S, env: E, lamps: [], ground };
 }
 export const volume = { min: [-18.6, -0.6, -8.7], max: [18.6, 8.2, 9.3], step: [0.6, 0.6, 0.6] };
 export const shots = {
-  looms: { pos: [-8.1, 1.45, 3.7], look: [2, 1.75, -2.4], fov: 60, hour: 15.9, ev: 2.6 },
+  looms: { pos: [-8.15, 1.62, 0.1], look: [6, 2.7, -1.5], fov: 66, hour: 15.9, ev: 4.6 },
   veranda: { pos: [14.6, 1.6, 5.75], look: [-10, 1.75, 5.3], fov: 50, hour: 16.4, ev: 1.7 },
   tank: { pos: [-15.8, 0.75, 16.2], look: [1, 2.3, 1], fov: 48, hour: 16.6, ev: 1.35 },
-  passage: { pos: [3.3, 1.55, -5.9], look: [3.1, 1.9, 6], fov: 58, hour: 14.4, ev: 2.2 },
+  passage: { pos: [3.3, 1.55, -5.9], look: [3.1, 1.9, 6], fov: 62, hour: 14.4, ev: 4.2 },
 };
+export const portals = [];
+export const model = { view: { pos: [-31, 19, 29], look: [-1.5, -0.2, 1.6], fov: 34, hour: 15.2, ev: 1.35 }, phone: { pos: [-31, 24, 27], look: [-0.6, -0.2, 1.6], fov: 55 } };
+// Ways between the viewpoints that go through doors, not walls.
+export const via = { hub: [-2.6, 1.7, 0.1], looms: [], veranda: [[9.5, 1.7, 6.3], [-3.0, 1.7, 5.9]], tank: [[-4, 1.7, 8.4], [-3.2, 1.7, 5]], passage: [[3.2, 1.7, -2.6], [2.0, 1.7, 0]] };

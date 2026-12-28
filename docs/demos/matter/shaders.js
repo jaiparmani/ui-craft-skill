@@ -127,13 +127,13 @@ void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 V=texelFetch(uV,c,0); vec2 P=t
 
 // Ripples on the melt: a wave equation pushed by the flow underneath and by the unrest of a hot liquid. x = height, y = previous, z = curvature.
 export const WAVE_FS = HEAD + NOISE + `
-uniform sampler2D uWv,uV,uCell; uniform float uTime,uDamp,uBath,uAgit; out vec4 o;
+uniform sampler2D uWv,uV,uCell,uBl; uniform float uTime,uDamp,uBath,uAgit; out vec4 o;
 void main(){ ivec2 c=ivec2(gl_FragCoord.xy), g=textureSize(uWv,0)-1; vec4 W=texelFetch(uWv,c,0), C=texelFetch(uCell,c,0); float s=0.;
- for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ if(i==0&&j==0) continue; ivec2 q=clamp(c+ivec2(i,j),ivec2(0),g); float k=(i==0||j==0)?4.:1.; s+=k*(texelFetch(uCell,q,0).z>.5?texelFetch(uWv,q,0).x:W.x); }
+ for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ if(i==0&&j==0) continue; ivec2 q=clamp(c+ivec2(i,j),ivec2(0),g); float k=(i==0||j==0)?4.:1.; s+=k*(texelFetch(uCell,q,0).y<.5?texelFetch(uWv,q,0).x:W.x); }
  float lap=(s-20.*W.x)/6.; float q=0.; for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 v=texelFetch(uV,clamp(c+ivec2(i,j)*2,ivec2(0),g),0).xy; float k=dot(v,v); q+=k/(1.+sqrt(k)/50.)/9.; }
  float n=sn(vec3(vec2(c)*.075,uTime*.55))+.6*sn(vec3(vec2(c)*.15+9.,uTime*.8));
- float h=W.x+(W.x-W.y)*uDamp+.24*lap+.12*(lap-W.z)-.010*W.x-.0000085*q+n*.0052*uAgit*(.6+.7*clamp(uBath-1.,0.,1.));
- float in_=C.z*smoothstep(.45,.8,C.x); h*=mix(.7,1.,in_); o=vec4(clamp(h,-6.,6.),W.x,lap,0.); }`;
+ float h=W.x+(W.x-W.y)*uDamp+.24*lap+.12*(lap-W.z)-.010*W.x-.0000060*q+n*.0105*uAgit*(.6+.7*clamp(uBath-1.,0.,1.));
+ vec4 bl=texelFetch(uBl,c,0); float in_=smoothstep(.4,.75,bl.x-bl.y)*step(C.y,.5); h*=mix(.7,1.,in_); o=vec4(clamp(h,-6.,6.),W.x,lap,0.); }`;
 
 // ---------------------------------------------------------------- phase field and heat
 // F = (solid order, temperature, lattice angle, grain id)   M = (temperature when frozen, clock when frozen, nucleus xy)
@@ -314,8 +314,8 @@ void main(){ vec2 uv=gl_FragCoord.xy/uRes, x=1.+uv*(uG-2.); vec2 t=1./vec2(textu
  vec2 gw=vec2(hgt(uv+vec2(tw.x*2.,0.))-hgt(uv-vec2(tw.x*2.,0.)),hgt(uv+vec2(0.,tw.y*2.))-hgt(uv-vec2(0.,tw.y*2.)));
  vec4 gv=texture(uGv,x/uG);
  float e=2.5; vec2 gx1=texture(uGv,(x+vec2(e,0.))/uG).xy, gx0=texture(uGv,(x-vec2(e,0.))/uG).xy, gy1=texture(uGv,(x+vec2(0.,e))/uG).xy, gy0=texture(uGv,(x-vec2(0.,e))/uG).xy;
- float sxx=(gx1.x-gx0.x-gy1.y+gy0.y)*.5, sxy=(gy1.x-gy0.x+gx1.y-gx0.y)*.5, curl=(gx1.y-gx0.y-gy1.x+gy0.x)*.5; sxx/=e; sxy/=e; curl/=e; float dv=abs(gx1.x-gx0.x+gy1.y-gy0.y)*.5/e; float shear=length(vec2(sxx,sxy))*smoothstep(.78,.98,W.x)*(1.-smoothstep(3.,9.,dv)); shear/=1.+shear/60.;
- vec4 wv=texture(uWv,x/uG); vec2 we=1.5/uG; vec2 wg=vec2(texture(uWv,x/uG+vec2(we.x,0.)).x-texture(uWv,x/uG-vec2(we.x,0.)).x,texture(uWv,x/uG+vec2(0.,we.y)).x-texture(uWv,x/uG-vec2(0.,we.y)).x)/3.;
+ float sxx=(gx1.x-gx0.x-gy1.y+gy0.y)*.5, sxy=(gy1.x-gy0.x+gx1.y-gx0.y)*.5, curl=(gx1.y-gx0.y-gy1.x+gy0.x)*.5; sxx/=e; sxy/=e; curl/=e; float dv=abs(gx1.x-gx0.x+gy1.y-gy0.y)*.5/e; float shear=length(vec2(sxx,sxy))*smoothstep(.78,.98,W.x)*(1.-smoothstep(9.,22.,dv))*(1.-smoothstep(1.12,1.3,W.x)); shear/=1.+shear/60.;
+ vec4 wv=texture(uWv,x/uG); vec2 we=1.5/uG; { vec2 wd=1.3/uG; wv.z=wv.z*.36+.16*(texture(uWv,x/uG+wd).z+texture(uWv,x/uG-wd).z+texture(uWv,x/uG+vec2(wd.x,-wd.y)).z+texture(uWv,x/uG+vec2(-wd.x,wd.y)).z); } vec2 wg=vec2(texture(uWv,x/uG+vec2(we.x,0.)).x-texture(uWv,x/uG-vec2(we.x,0.)).x,texture(uWv,x/uG+vec2(0.,we.y)).x-texture(uWv,x/uG-vec2(0.,we.y)).x)/3.;
  // ---- vapour: schlieren, the plate seen through uneven warmth
  float gd=max(D.y,0.); float gm=clamp(D.y/max(D.x,1e-3),0.,1.);
  vec2 tg=vec2(warm(uv+vec2(tw.x*2.,0.))-warm(uv-vec2(tw.x*2.,0.)),warm(uv+vec2(0.,tw.y*2.))-warm(uv-vec2(0.,tw.y*2.)));
