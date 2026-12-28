@@ -1,0 +1,61 @@
+<!doctype html>
+<!--
+BRIEF
+Audience: people who judge interface craft; they will grab an edge within five seconds.
+Template refused: a blurred gradient wallpaper, white rounded panels at 60% opacity, a centred icon dock.
+Material: cut and etched plate glass (bevelled mirrors, soda-lime green edges, sandblasted door signs) over a line engraving.
+Three departures: structure (panes fold into a glass rod of words, no dock, no close button); material (faceted bevels computed by
+  refraction, text only on etched zones, covered text really bends); light (one draggable sun sets day, night, highlights and spectra).
+Signature: "Rake the light". Drag the sun; every pane throws its own spectrum away from it. Take it under the horizon and it becomes night.
+Input map: sun = drag / arrow keys / Light button / Bench scales. Panes = drag, throw, edges / handle + arrows, [ ] Z M / Place menu.
+  Phone = swipe the rod / Tab + Enter / Back, All apps, Next buttons. Armonica = glide / A to K / tap.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PRISM, a desktop made of glass</title>
+<meta name="description" content="A working desktop whose windows are thick cut glass. Drag the sun and every pane answers.">
+<meta name="theme-color" content="#dbe6dc">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/national-park-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<canvas id="glass" aria-hidden="true"></canvas>
+<div id="still" aria-hidden="true"></div>
+<header id="mast">
+  <h1>PRISM</h1>
+</header>
+<p id="label" class="plate"><span class="etch"><span>A desktop made of glass. Drag the sun.</span> <a href="../../index.html#demos">Demo index</a></span></p>
+<main id="desk" aria-label="Desktop">
+  <section id="plain" class="etch">
+    <p class="lead">Every pane bends the light behind it, throws its own shadow and stays readable from noon to night.</p>
+    <h2>Six panes</h2>
+    <dl class="apps">
+      <div><dt>Bench</dt><dd>Change the glass: index, dispersion, frost, thickness, light.</dd></div>
+      <div><dt>Notes</dt><dd>Plain notes, kept in this browser.</dd></div>
+      <div><dt>Sums</dt><dd>A calculator with glass keys. Type or press.</dd></div>
+      <div><dt>Clock</dt><dd>The time, and a timer you set by turning the dial.</dd></div>
+      <div><dt>Armonica</dt><dd>Eight glass bars that ring when you rub them.</dd></div>
+      <div><dt>Guide</dt><dd>This page.</dd></div>
+    </dl>
+    <h2>Keys</h2>
+    <dl class="keys">
+      <div><dt><kbd>/</kbd></dt><dd>Find</dd></div>
+      <div><dt><kbd>1</kbd> to <kbd>6</kbd></dt><dd>Open a pane</dd></div>
+      <div><dt><kbd>`</kbd></dt><dd>Next pane</dd></div>
+      <div><dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Left or right half; again for quarters</dd></div>
+      <div><dt><kbd>Z</kbd></dt><dd>Fill the desk, or restore</dd></div>
+      <div><dt><kbd>M</kbd></dt><dd>Fold into the rod</dd></div>
+      <div><dt><kbd>&larr;</kbd> <kbd>&uarr;</kbd> <kbd>&rarr;</kbd> <kbd>&darr;</kbd></dt><dd>Move a pane, with its grip focused. Add Shift to resize</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Cancel a drag, close Find</dd></div>
+    </dl>
+    <noscript><p>Panes, light and apps need JavaScript. This page is the guide.</p></noscript>
+  </section>
+</main>
+<p id="live" class="sr" role="status" aria-live="polite"></p>
+<script type="module" src="main.js"></script>
+</body>
+</html>

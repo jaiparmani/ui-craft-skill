@@ -33,7 +33,7 @@
     --margin: #d9776b;          /* red margin line */
     --ink: #1f2a3d;             /* blue-black ink */
     --ink-2: #55606f;
-    --ink-3: #6f7784;
+    --ink-3: #68707d;
     --stamp-red: #b3362b;
     --stamp-violet: #5b3f8f;
     --stamp-green: #2f6b4a;
@@ -188,6 +188,11 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
+  @media (min-width: 761px) and (max-width: 960px) {
+    form.write { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+    form.write .w-part { grid-column: 1 / -1; order: -1; }
+  }
+  @media (max-width: 480px) { .tab { min-height: 44px; } }
 </style>
 </head>
 <body>

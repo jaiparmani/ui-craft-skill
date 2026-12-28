@@ -1,0 +1,106 @@
+{
+  "play really advances the audio": [
+    {"eval": "nocturne.P.engine.status !== 'playing'"},
+    {"eval": "(document.querySelector(innerWidth < 720 ? '#m-play' : '#play').click(), true)"},
+    {"wait": 1800},
+    {"eval": "nocturne.P.engine.cur.el.currentTime > 0.6 && !nocturne.P.engine.cur.el.paused"},
+    {"eval": "nocturne.P.engine.level() > 0.02"},
+    {"eval": "(document.querySelector(innerWidth < 720 ? '#m-play' : '#play').click(), true)"},
+    {"wait": 300},
+    {"eval": "nocturne.P.engine.cur.el.paused"}
+  ],
+  "tune by drag, then position survives a reload": [
+    {"eval": "(innerWidth < 720 && document.querySelector('#mini-open').click(), true)"},
+    {"wait": 900},
+    {"changes": ["#r-time", {"drag": ["#glass", {"dx": -110, "dy": 0, "steps": 14}]}]},
+    {"wait": 1800},
+    {"eval": "(window.name = String(nocturne.P.position()), nocturne.P.position() > 6)"},
+    {"reload": true},
+    {"eval": "Math.abs(nocturne.P.position() - Number(window.name)) < 1.2"},
+    {"eval": "nocturne.P.engine.cur.el.paused"}
+  ],
+  "dial by keyboard only": [
+    {"eval": "(innerWidth < 720 && document.querySelector('#mini-open').click(), true)"},
+    {"wait": 900},
+    {"focus": "#glass"},
+    {"changes": ["#glass", {"press": "ArrowRight"}]},
+    {"changes": ["#r-sect", {"press": "Shift+ArrowRight"}]},
+    {"press": "End"},
+    {"eval": "nocturne.P.position() > 55"},
+    {"press": "Home"},
+    {"eval": "nocturne.P.position() < 1"},
+    {"eval": "/of 1 minute/.test(document.querySelector('#glass').getAttribute('aria-valuetext'))"}
+  ],
+  "section, next, previous, shuffle and repeat buttons": [
+    {"eval": "(innerWidth < 720 && document.querySelector('#mini-open').click(), true)"},
+    {"wait": 900},
+    {"changes": ["#r-sect", {"click": "#s-next"}]},
+    {"changes": ["#r-sect", {"click": "#s-prev"}]},
+    {"click": "#next"}, {"text": ["#t-title", "Depot Cat"]},
+    {"click": "#prev"}, {"text": ["#t-title", "Platform Lights"]},
+    {"click": "#shuffle"}, {"expect": "#shuffle[aria-pressed=true]"},
+    {"click": "#repeat"}, {"expect": "#repeat[aria-label='Repeat: the queue']"},
+    {"click": "#like"}, {"expect": "#like[aria-pressed=true]"},
+    {"reload": true},
+    {"eval": "nocturne.state.repeat === 'all' && nocturne.state.shuffle && nocturne.state.liked[0] === 'platform-lights'"}
+  ],
+  "queue: reorder by keyboard, drag, remove, undo": [
+    {"eval": "(location.hash = '#/queue', true)"}, {"wait": 400},
+    {"focus": "#qlist .row:first-child .grip"},
+    {"press": "ArrowDown"}, {"wait": 350},
+    {"text": ["#qlist .row:first-child", "Terminus"]},
+    {"drag": ["#qlist .row:first-child .grip", {"dx": 0, "dy": 62, "steps": 10}]}, {"wait": 400},
+    {"text": ["#qlist .row:first-child", "Depot Cat"]},
+    {"click": "#qlist .row:first-child [data-act=remove]"},
+    {"text": ["#qlist .row:first-child", "Terminus"]},
+    {"click": "#toasts >> text=Undo"},
+    {"text": ["#qlist .row:first-child", "Depot Cat"]},
+    {"click": "[data-act=clear]"}, {"text": ["#queue", "Silence after Platform Lights"]},
+    {"press": "Control+z"}, {"wait": 200}, {"text": ["#qlist .row:first-child", "Depot Cat"]}
+  ],
+  "search by instrument and an empty search": [
+    {"eval": "(location.hash = '#/search', true)"}, {"wait": 400},
+    {"fill": ["#q", "clarinet"]}, {"text": ["#page", "Inside a piece"]},
+    {"fill": ["#q", "zither"]}, {"text": ["#page", "No match for"]},
+    {"click": "[data-act=try]"}, {"text": ["#page", "Clarinet tune"]},
+    {"click": "#page .row .main"}, {"wait": 900},
+    {"eval": "nocturne.P.position() > 5 && nocturne.P.playing()"}
+  ],
+  "menu: play next and a list that persists": [
+    {"click": "[data-key='menu-all-6']"}, {"expect": "#menu [role=menuitem]"},
+    {"click": "#menu >> text=Play next"},
+    {"eval": "nocturne.state.queue[nocturne.state.idx + 1].id === 'fog-signals'"},
+    {"click": "[data-act=new-list]"}, {"wait": 300},
+    {"fill": [".rename", "Rainy commute"]},
+    {"click": "[data-act=list-add]"}, {"wait": 200},
+    {"reload": true},
+    {"expect": ".rename"}, {"eval": "document.querySelector('.rename').value === 'Rainy commute' && nocturne.state.playlists[1].tracks.length === 1"}
+  ],
+  "release page and Back": [
+    {"click": ".shelf li:nth-child(2) a"}, {"wait": 700},
+    {"text": ["#page h2", "Moth Hours"]},
+    {"eval": "(history.back(), true)"}, {"wait": 700},
+    {"expect": ".shelf"}
+  ],
+  "keep a release and play it offline after a reload": [
+    {"wait": 1200},
+    {"click": ".shelf li:nth-child(3) a"}, {"wait": 600},
+    {"click": "[data-act=keep]"}, {"wait": 2500},
+    {"text": [".keep", "Kept offline"]},
+    {"offline": true}, {"reload": true},
+    {"text": ["#page h2", "Signal Station"]},
+    {"click": "[data-key=play-all]"}, {"wait": 1800},
+    {"eval": "nocturne.P.engine.cur.el.currentTime > 0.5 && nocturne.P.engine.status === 'playing'"},
+    {"offline": false}, {"wait": 300}, {"text": ["#toasts", "Back online"]}
+  ],
+  "a piece that cannot load offers a way on": [
+    {"wait": 1000}, {"offline": true}, {"reload": true},
+    {"eval": "(nocturne.P.go(1, 0, true), innerWidth < 720 && document.querySelector('#mini-open').click(), true)"}, {"wait": 1600},
+    {"expect": "#fault"}, {"text": ["#fault", "you are offline"]},
+    {"offline": false}, {"wait": 1800},
+    {"gone": "#fault"}, {"eval": "nocturne.P.engine.status === 'playing'"}
+  ],
+  "help sheet by keyboard": [
+    {"press": "?"}, {"expect": "#help"}, {"press": "Escape"}, {"gone": "#help"}
+  ]
+}

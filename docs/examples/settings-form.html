@@ -23,7 +23,7 @@
     --border-strong: oklch(0.85 0.01 var(--nh));
     --text: oklch(0.22 0.01 var(--nh));
     --text-muted: oklch(0.46 0.013 var(--nh));
-    --text-subtle: oklch(0.56 0.013 var(--nh));
+    --text-subtle: oklch(0.55 0.013 var(--nh));
     --accent: oklch(0.52 0.1 var(--h));
     --accent-hover: oklch(0.46 0.09 var(--h));
     --ring: oklch(0.6 0.1 var(--h) / 0.3);
@@ -118,6 +118,15 @@
     .savebar { padding-left: 14px; gap: 8px; } .savebar .dot { display: none; } .savebar .btn { padding: 0 12px; } .savebar > span { white-space: nowrap; }
     .danger { flex-direction: column; align-items: flex-start; }
   }
+  .crumbs a { display: inline-block; padding-block: 4px; margin-block: -4px; }
+  @media (max-width: 800px) {
+    .input { height: 44px; font-size: 16px; }
+    .btn { height: 44px; }
+    .tabs a { min-width: 44px; text-align: center; }
+    .crumbs a { padding-block: 14px; margin-block: -14px; }
+    .switch input { inset: -12px -4px; width: calc(100% + 8px); height: calc(100% + 24px); }
+  }
+  @media (max-width: 360px) { .savebar { flex-wrap: wrap; justify-content: flex-end; } .savebar > span:not(.dot, .spacer) { flex-basis: 100%; } }
 </style>
 </head>
 <body>

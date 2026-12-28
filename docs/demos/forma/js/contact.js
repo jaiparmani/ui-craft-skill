@@ -1,0 +1,15 @@
+// The form writes a letter on the page. It does not send anything, and says so.
+export function contact(form, live) {
+  const K = 'forma-letter', $ = (s) => form.querySelector(s), letter = $('.letter'), body = $('.letter-body'), say = $('.say'), fields = [...form.querySelectorAll('.f :is(input, textarea)')];
+  const msg = { name: 'Please tell us your name.', email: 'This does not look like an email address, for example ana@example.com.', where: 'A town or a region is enough.', msg: 'One or two sentences will do, at least 20 characters.' };
+  const ok = (f) => { const v = f.value.trim(); return f.name === 'email' ? /^\S+@\S+\.\S{2,}$/.test(v) : f.name === 'msg' ? v.length >= 20 : v.length > 1; };
+  const check = (f) => { const good = ok(f), id = f.id + '-e'; let e = document.getElementById(id); if (good) { e?.remove(); f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); } else { if (!e) { e = document.createElement('p'); e.className = 'err'; e.id = id; f.after(e); } e.textContent = msg[f.name]; f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', id); } return good; };
+  const save = () => { try { localStorage.setItem(K, JSON.stringify(Object.fromEntries(new FormData(form)))); } catch { /* private mode */ } };
+  try { const o = JSON.parse(localStorage.getItem(K) || '{}'); for (const f of fields) if (o[f.name]) f.value = o[f.name]; for (const r of form.elements.kind) r.checked = o.kind ? r.value === o.kind : r.checked; } catch { /* nothing saved */ }
+  form.addEventListener('input', (e) => { save(); if (e.target.getAttribute('aria-invalid')) check(e.target); }); for (const f of fields) f.addEventListener('blur', () => { if (f.value) check(f); });
+  const parts = [...form.children].filter((c) => c !== letter && c !== say && c.tagName !== 'NOSCRIPT');
+  form.addEventListener('submit', (e) => { e.preventDefault(); const bad = fields.filter((f) => !check(f)); if (bad.length) { say.textContent = `${bad.length === 1 ? 'One thing is' : `${bad.length} things are`} missing or unclear.`; bad[0].focus(); return; } const d = Object.fromEntries(new FormData(form)); say.textContent = '';
+    body.textContent = `Dear Forma,\n\nI am writing about ${d.kind} in ${d.where.trim()}.\n\n${d.msg.trim()}\n\nYou can reach me at ${d.email.trim()}.\n\n${d.name.trim()}`; parts.forEach((p) => { p.hidden = true; }); letter.hidden = false; letter.querySelector('h3').focus(); live.textContent = 'Your letter is ready. It has not been sent.'; });
+  $('[data-edit]').addEventListener('click', () => { parts.forEach((p) => { p.hidden = false; }); letter.hidden = true; say.textContent = ''; fields[0].focus(); });
+  $('[data-copy]').addEventListener('click', async () => { try { await navigator.clipboard.writeText(body.textContent); say.textContent = 'Copied.'; } catch { const r = document.createRange(); r.selectNodeContents(body); getSelection().removeAllRanges(); getSelection().addRange(r); say.textContent = 'Selected. Press Ctrl or Cmd and C to copy.'; } });
+}

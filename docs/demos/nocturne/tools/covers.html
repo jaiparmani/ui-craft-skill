@@ -1,0 +1,105 @@
+<!doctype html><meta charset="utf-8"><title>Nocturne sleeve generator</title>
+<style>@font-face{font-family:Anybody;src:url(../fonts/anybody-latin-wdth-normal.woff2);font-weight:100 900;font-stretch:50% 150%}body{margin:0;font-family:Anybody}canvas{width:600px}</style>
+<script>
+// Original generative sleeves. Run through tools/covers.mjs, which saves WebP files.
+const S = 1200;
+const rnd = (s) => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const mix = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t))})`; };
+function make(draw) { const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); draw(g); grain(g); document.body.append(c); return c; }
+function grain(g) { const d = g.getImageData(0, 0, S, S), r = rnd(11); for (let i = 0; i < d.data.length; i += 4) { const n = (r() - .5) * 13; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n; } g.putImageData(d, 0, 0); }
+function type(g, text, x, y, size, stretch, weight, fill, align = 'left') { g.font = `${weight} ${size}px Anybody`; g.fontStretch = stretch; g.textAlign = align; g.fillStyle = fill; g.fillText(text, x, y); }
+
+function tram(g) {
+  const ground = '#0f4642', deep = '#082b2b', lamp = '#ff9d2e', r = rnd(5), V = [742, 742];
+  g.fillStyle = ground; g.fillRect(0, 0, S, S);
+  const block = (x0, x1, h0, h1, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x0, V[1] - h0); g.lineTo(x1, V[1] - h1); g.lineTo(x1, V[1] + h1 * .42); g.lineTo(x0, V[1] + h0 * .42); g.fill(); };
+  for (const [a, b, h, c] of [[0, 210, 560, .95], [210, 390, 330, .75], [390, 520, 290, 1], [520, 610, 150, .7], [610, 670, 110, .95]]) block(a, b, h, h * (V[0] - b) / (V[0] - a), mix(ground, deep, c));
+  for (const [a, b, h, c] of [[1200, 1040, 640, .85], [1040, 930, 300, 1], [930, 850, 210, .7], [850, 800, 110, .95]]) block(a, b, h, h * (b - V[0]) / (a - V[0]), mix(ground, deep, c));
+  g.fillStyle = mix(ground, deep, .5); g.beginPath(); g.moveTo(V[0], V[1]); g.lineTo(-900, S); g.lineTo(2200, S); g.fill();
+  for (const [x, y, w, h] of [[60, 420, 34, 62], [60, 540, 34, 60], [138, 455, 28, 54], [262, 560, 22, 40], [432, 560, 18, 34], [470, 610, 15, 28], [1096, 380, 40, 78], [1150, 560, 32, 64], [980, 560, 20, 40]]) { g.fillStyle = mix(ground, lamp, .55 + r() * .4); g.fillRect(x, y, w, h); }
+  g.strokeStyle = mix(ground, '#ffffff', .22); for (let i = 0; i < 9; i++) { g.lineWidth = 2.4; g.beginPath(); g.moveTo(-80 + i * i * 26, -20); g.lineTo(V[0], V[1] - 74); g.stroke(); }
+  for (const x of [250, 540, 905, 1210]) { g.fillStyle = lamp; g.beginPath(); g.moveTo(V[0] + (x - V[0]) * .05, V[1] + 24); g.lineTo(x - 13, S); g.lineTo(x + 13, S); g.fill(); }
+  for (let k = 5; k >= 0; k--) { // sodium lamps, printed rings, receding
+    const s = .56 ** k, x = V[0] + (205 - V[0]) * s, y = V[1] + (250 - V[1]) * s;
+    g.lineWidth = 12 * s; g.strokeStyle = deep; g.beginPath(); g.moveTo(x - 150 * s, y + 800 * s); g.lineTo(x - 150 * s, y - 40 * s); g.quadraticCurveTo(x - 140 * s, y - 130 * s, x, y - 118 * s); g.stroke();
+    for (let q = 6; q >= 0; q--) { g.globalAlpha = q ? .2 : 1; g.fillStyle = lamp; g.beginPath(); g.arc(x, y, (104 + q * q * 5.2 + q * 12) * s, 0, 7); g.fill(); }
+    g.globalAlpha = 1; g.fillStyle = '#ffe9bd'; g.beginPath(); g.arc(x, y, 58 * s, 0, 7); g.fill();
+  }
+  g.fillStyle = '#ffe9bd'; g.beginPath(); g.roundRect(V[0] - 46, V[1] - 74, 92, 104, 14); g.fill();
+  g.fillStyle = deep; g.beginPath(); g.roundRect(V[0] - 36, V[1] - 50, 72, 38, 4); g.fill(); g.fillStyle = lamp; g.fillRect(V[0] - 22, V[1] - 68, 44, 11);
+  g.fillStyle = '#d8442c'; g.fillRect(V[0] - 46, V[1] + 4, 92, 12);
+  type(g, 'Last Tram', 1142, 118, 104, 'ultra-condensed', 800, '#ffe9bd', 'right'); type(g, 'Home', 1142, 212, 104, 'ultra-condensed', 800, '#ffe9bd', 'right');
+  type(g, 'The Night Depot', 1142, 262, 32, 'normal', 500, lamp, 'right');
+}
+
+function moth(g, cx, cy, s, rot, ink, light, hot, detail) {
+  g.save(); g.translate(cx, cy); g.rotate(rot); g.scale(s, s);
+  const fore = (p) => { p.moveTo(8, -34); p.bezierCurveTo(90, -150, 250, -232, 452, -214); p.bezierCurveTo(440, -120, 398, -20, 300, 44); p.bezierCurveTo(200, 78, 80, 46, 8, 10); };
+  const hind = (p) => { p.moveTo(8, -4); p.bezierCurveTo(120, 30, 250, 36, 318, 74); p.bezierCurveTo(322, 170, 250, 268, 152, 262); p.bezierCurveTo(70, 236, 20, 130, 8, 50); };
+  for (const m of [1, -1]) { g.save(); g.scale(m, 1);
+    for (const [shape, ox, oy, ex, ey, er] of [[hind, 20, 20, 196, 158, 34], [fore, 30, -30, 268, -92, 46]]) {
+      const p = new Path2D(); shape(p); g.fillStyle = ink; g.fill(p);
+      if (!detail) continue;
+      g.save(); g.clip(p);
+      for (let k = 15; k > 0; k--) { // contour bands grow from the shoulder, disturbed by the eyespot
+        const t = k / 15; g.beginPath(); let first = true;
+        for (let a = -1.75; a <= 1.75; a += .03) {
+          const R = 500 * t * (1 + .05 * Math.sin(a * 9 + k * .8) + .025 * Math.sin(a * 23 + k)); let x = ox + Math.cos(a) * R, y = oy + Math.sin(a) * R;
+          const d = Math.hypot(x - ex, y - ey), w = Math.exp(-((d / (er * 1.9)) ** 2)), dx = x - ex, dy = y - ey; x += dx / (d + 1) * w * er * 1.3; y += dy / (d + 1) * w * er * 1.3;
+          first ? g.moveTo(x, y) : g.lineTo(x, y); first = false;
+        }
+        g.strokeStyle = k % 5 === 0 ? hot : light; g.lineWidth = k % 5 === 0 ? 15 : 5 + 3 * Math.sin(k); g.stroke();
+      }
+      for (const [q, c] of [[1.25, ink], [1, light], [.72, ink], [.4, hot]]) { g.fillStyle = c; g.beginPath(); g.arc(ex, ey, er * q, 0, 7); g.fill(); }
+      g.restore();
+    }
+    g.strokeStyle = ink; g.lineWidth = 6; g.beginPath(); g.moveTo(5, -62); g.quadraticCurveTo(38, -130, 104, -158); g.stroke();
+    if (detail) for (let i = 1; i < 11; i++) { const t = i / 11, x = 5 + 66 * t + 33 * t * t, y = -62 - 136 * t + 40 * t * t; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 20 * (1 - t) + 6, y + 12); g.stroke(); }
+    g.restore(); }
+  g.fillStyle = ink; g.beginPath(); g.ellipse(0, 40, 24, 122, 0, 0, 7); g.fill(); g.beginPath(); g.arc(0, -66, 22, 0, 7); g.fill();
+  if (detail) { g.strokeStyle = light; g.lineWidth = 5; for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(-17 + i, 30 + i * 17); g.lineTo(17 - i, 30 + i * 17); g.stroke(); } }
+  g.restore();
+}
+function moths(g) {
+  const ground = '#eda38f', ink = '#3a1236', light = '#ffe2bf', hot = '#d63c4a';
+  g.fillStyle = ground; g.fillRect(0, 0, S, S);
+  for (let q = 7; q >= 0; q--) { g.globalAlpha = q ? .17 : 1; g.fillStyle = light; g.beginPath(); g.arc(830, 300, 210 + q * 52 + q * q * 5, 0, 7); g.fill(); } g.globalAlpha = 1;
+  const r = rnd(21); for (let i = 0; i < 13; i++) { const a = i * .74 + 2.2, R = 250 + i * 31 + r() * 30, x = 830 + Math.cos(a) * R, y = 300 + Math.sin(a) * R * .9; if (Math.abs(x - 566) < 480 && y > 440 || y < 40 || y > 1010) continue; moth(g, x, y, .05 + r() * .075, a + 1.7 + r(), ink, light, hot, false); }
+  moth(g, 566, 716, 1.03, -.2, ink, light, hot, true);
+  type(g, 'Moth Hours', 58, 1144, 92, 'ultra-expanded', 700, ink);
+  type(g, 'Ilse Marrow', 60, 98, 36, 'normal', 600, ink);
+}
+
+function signal(g) {
+  const ground = '#bccbcd', ink = '#123243', red = '#dd3b2a';
+  g.fillStyle = ground; g.fillRect(0, 0, S, S);
+  g.fillStyle = red; g.beginPath(); g.arc(842, 356, 138, 0, 7); g.fill();
+  // One engraving: every line swells with darkness. dark(x,y) is the whole picture.
+  const L = [842, 356], tower = (x, y) => { const w = 34 + (y - 420) * .075; return y > 292 && y < 905 && Math.abs(x - L[0]) < (y < 420 ? (y > 398 ? 74 : 46) : w); };
+  const dark = (x, y) => {
+    const dx = L[0] - x, dy = y - L[1], a = Math.atan2(dy, dx), beam = dx > 60 ? Math.exp(-(((a - .13) / .125) ** 4)) * Math.max(.25, 1 - dx / 1500) : 0;
+    let v = y < 800 ? .16 + .3 * (y / 800) ** 1.5 + .16 * Math.sin(x * .0042 + y * .012) * Math.sin(y * .021 + 1) : .62 + .3 * Math.sin(x * .011 + Math.sin(y * .05) * 2.2 + y * .09) * (.5 + (y - 800) / 800);
+    v *= 1 - beam * .97; if (y > 800) { const refl = Math.exp(-(((x - L[0]) / (60 + (y - 800) * .22)) ** 2)); v *= 1 - refl * .7 * (.6 + .4 * Math.sin(y * .4)); }
+    const rock = 905 - 95 * Math.exp(-(((x - 850) / 190) ** 2)) + 14 * Math.sin(x * .05); if (y > rock && y < 945 + 12 * Math.sin(x * .03) && Math.abs(x - 850) < 330) v = 1.05;
+    if (tower(x, y)) { const lampRoom = y > 318 && y < 398; v = lampRoom ? 0 : ((y - 420) / 97 | 0) % 2 && y > 420 ? .12 : 1.12; if (x > L[0] + 8 && v > .5) v = 1.2; }
+    return Math.max(0, v); };
+  const N = 86, gap = S / N; g.fillStyle = ink;
+  for (let i = 0; i < N; i++) { const y0 = (i + .5) * gap, sea = y0 > 800, wob = (x) => sea ? Math.sin(x * .011 + i * 1.3) * 3.4 : Math.sin(x * .004 + i * .35) * 2.2; g.beginPath();
+    const up = [], dn = []; for (let x = 0; x <= S; x += 3) { const h = Math.min(gap * 1.08, dark(x, y0) * gap) / 2, y = tower(x, y0) ? y0 : y0 + wob(x); up.push([x, y - h]); dn.push([x, y + h]); }
+    up.forEach(([x, y], j) => j ? g.lineTo(x, y) : g.moveTo(x, y)); dn.reverse().forEach(([x, y]) => g.lineTo(x, y)); g.fill(); }
+  g.fillStyle = ground; g.fillRect(0, 1052, S, 148);
+  type(g, 'Signal Station', 56, 1150, 84, 'normal', 800, ink); type(g, 'Low Water', 1144, 1150, 36, 'normal', 600, red, 'right');
+}
+
+function icon(size, safe) { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); g.scale(size / 100, size / 100);
+  if (!safe) { g.beginPath(); g.roundRect(0, 0, 100, 100, 22); g.clip(); }
+  g.fillStyle = '#0f4642'; g.fillRect(0, 0, 100, 100); const k = safe ? .78 : 1; g.translate(50, 50); g.scale(k, k);
+  g.globalAlpha = .22; g.fillStyle = '#ff9d2e'; for (const r of [40, 33]) { g.beginPath(); g.arc(-6, 0, r, 0, 7); g.fill(); } g.globalAlpha = 1; g.beginPath(); g.arc(-6, 0, 25, 0, 7); g.fill();
+  [10, 16, 13, 22, 18, 27, 20, 14, 23, 17, 11, 15].forEach((v, i) => { const x = -43 + i * 7.8; g.fillStyle = Math.abs(x + 6) < 25 ? '#0f4642' : '#ffe9bd'; g.fillRect(x - 1.2, -v / 2, 2.4, v); });
+  g.fillStyle = '#ffe9bd'; g.fillRect(-7.8, -42, 3.6, 84); return c; }
+window.build = async () => { await document.fonts.load('800 40px Anybody');
+  const out = {}, small = (c, n) => { const d = document.createElement('canvas'); d.width = d.height = n; const g = d.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, n, n); return d; };
+  for (const [id, f] of [['last-tram-home', tram], ['moth-hours', moths], ['signal-station', signal]]) { const c = make(f); out[`covers/${id}.webp`] = small(c, 1000).toDataURL('image/webp', .8); out[`covers/${id}-s.webp`] = small(c, 240).toDataURL('image/webp', .82); }
+  for (const [n, s, m] of [['icon-192', 192], ['icon-512', 512], ['maskable-512', 512, true], ['apple-180', 180, true], ['favicon', 64]]) out[`icons/${n}.png`] = icon(s, m).toDataURL();
+  return out; };
+</script>

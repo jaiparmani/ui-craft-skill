@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Care notes, motion lab</title>
+<!-- Second document for recipe:page in motion-lab.html. Same @view-transition rule, same view-transition-name, once per page. -->
+<style>
+@font-face { font-family: "Lab Archivo"; src: url(motion-lab-archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+:root { --enamel: #efb31a; --enamel-deep: #a87206; --glass: #d6e2da; --flame-on: 1; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; background: #eef0ea; color: #1b231e; font: 400 18px/1.55 "Lab Archivo", system-ui, sans-serif; }
+.pic { background: #dde3d8; height: 100%; display: grid; place-items: center; padding: 32px; }
+.pic svg { height: min(76svh, 720px); max-width: 100%; view-transition-name: page-lantern; }
+main { padding: clamp(24px, 6vw, 96px); max-width: 44em; }
+h1 { font-size: clamp(40px, 6vw, 88px); line-height: .95; font-weight: 740; font-stretch: 112%; margin: 0 0 24px; }
+h2 { font-size: 21px; margin: 24px 0 4px; } p { margin: 0; }
+a { display: inline-flex; min-height: 44px; align-items: center; color: inherit; font-weight: 560; margin-top: 28px; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid #1b231e; outline-offset: 3px; }
+@media (max-width: 700px) { body { grid-template-columns: minmax(0, 1fr); align-items: start; } .pic svg { height: 38svh; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="l-bail" viewBox="0 0 200 70"><path d="M22 70C22 8 60 4 100 4s78 4 78 66" fill="none" stroke="#4c5951" stroke-width="5"/></symbol>
+  <symbol id="l-cap" viewBox="0 0 200 70"><path d="M78 6h44l12 12H66z" fill="var(--enamel)"/><path d="M80 18h40v20H80z" fill="var(--enamel-deep)"/><path d="M80 18h14v20H80z" fill="var(--enamel)"/><path d="M74 38h52l16 16v10H58V54z" fill="var(--enamel)"/><path d="M58 58h84v6H58z" fill="var(--enamel-deep)"/></symbol>
+  <symbol id="l-globe" viewBox="0 0 200 120"><path d="M68 2C34 38 36 88 62 118h76c26-30 28-80-6-116z" fill="var(--glass)" fill-opacity=".62" stroke="#4c5951" stroke-opacity=".6" stroke-width="2"/><path d="M66 26c-12 20-12 44-6 62" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="6" stroke-linecap="round"/></symbol>
+  <symbol id="l-flame" viewBox="0 0 200 60"><path d="M100 2c10 18 22 26 22 38 0 11-9 18-22 18s-22-7-22-18c0-12 12-20 22-38z" fill="#ef8a1c"/><path d="M100 24c5 9 11 13 11 20 0 6-5 10-11 10s-11-4-11-10c0-7 6-11 11-20z" fill="#ffe9a8"/></symbol>
+  <symbol id="l-burner" viewBox="0 0 200 40"><path d="M92 0h16v12H92z" fill="#e9ebe4"/><path d="M76 10h48l10 28H66z" fill="var(--enamel-deep)"/><path d="M66 32h68v6H66z" fill="var(--enamel)"/><circle cx="146" cy="26" r="8" fill="#4c5951"/><path d="M130 24h12v4h-12z" fill="#4c5951"/></symbol>
+  <symbol id="l-tank" viewBox="0 0 200 70"><path d="M46 4h108l14 46v14H32V50z" fill="var(--enamel)"/><path d="M118 4h36l14 46v14h-36z" fill="var(--enamel-deep)" fill-opacity=".55"/><path d="M28 58h144v8H28z" fill="var(--enamel-deep)"/><path d="M58 0h24v8H58z" fill="#4c5951"/></symbol>
+  <symbol id="l-frame" viewBox="0 0 200 300"><path d="M66 52C20 52 22 90 22 140s8 88 30 100M134 52c46 0 44 38 44 88s-8 88-30 100" fill="none" stroke="var(--enamel-deep)" stroke-width="12"/><path d="M66 52C20 52 22 90 22 140s8 88 30 100M134 52c46 0 44 38 44 88s-8 88-30 100" fill="none" stroke="var(--enamel)" stroke-width="7"/></symbol>
+  <symbol id="lantern" viewBox="0 0 200 310">
+    <use href="#l-bail" width="200" height="70" y="4"/><use href="#l-frame" width="200" height="300"/><use href="#l-cap" width="200" height="70" y="34"/>
+    <use href="#l-flame" width="200" height="60" y="136" style="opacity:var(--flame-on)"/><use href="#l-globe" width="200" height="120" y="92"/>
+    <use href="#l-burner" width="200" height="40" y="194"/><use href="#l-tank" width="200" height="70" y="232"/>
+  </symbol>
+</svg>
+<div class="pic"><svg viewBox="0 0 200 310" aria-hidden="true"><use href="#lantern"/></svg></div>
+<main>
+<h1>Care notes</h1>
+<h2>Trim the wick</h2><p>Cut it straight across, then take the two corners off. A pointed wick smokes.</p>
+<h2>Clean the globe</h2><p>Wait until it is cold. Newspaper and a little vinegar lift the soot.</p>
+<h2>Store it dry</h2><p>Empty the tank and leave the filler cap loose, so the seal keeps its shape.</p>
+<a href="motion-lab.html#page">Back to the motion lab</a>
+</main>
+</body>
+</html>

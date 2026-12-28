@@ -25,7 +25,7 @@
     --line: oklch(0.3 0.02 265);
     --star: oklch(0.96 0.01 85);
     --mist: oklch(0.72 0.02 265);
-    --dim: oklch(0.56 0.02 265);
+    --dim: oklch(0.575 0.02 265);
     --amber: oklch(0.8 0.12 70);
     --sans: "Inter Tight", system-ui, sans-serif;
     --serif: "Instrument Serif", Georgia, serif;
@@ -145,6 +145,12 @@
     .final { padding: 96px 0 80px; }
   }
   @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
+  .nav ul a { display: inline-block; padding-block: 5px; }
+  .track:focus-visible { outline-offset: -3px; }
+  @media (max-width: 480px) {
+    .brand { padding-block: 10px; margin-block: -10px; min-width: 44px; }
+    .pill { height: 44px; }
+  }
 </style>
 </head>
 <body>
@@ -206,7 +212,7 @@
       <h2>Tonight's targets</h2>
       <p>Visible from most cities with Meridian's built-in filter. Each one is a short walk to the balcony.</p>
     </div>
-    <div class="track">
+    <div class="track" tabindex="0" role="region" aria-label="Targets">
       <article class="target"><div class="frame"><div class="moon"></div></div><h3>The Moon <span class="mono">Mag −12.7</span></h3><p>Crater walls throw long shadows along the terminator.</p></article>
       <article class="target"><div class="frame"><div class="saturn small"><div class="rings back"></div><div class="body"></div><div class="bands"></div><div class="rings front"></div></div></div><h3>Saturn <span class="mono">Mag 0.6</span></h3><p>The Cassini Division shows as a thin dark line in the rings.</p></article>
       <article class="target"><div class="frame"><div class="nebula"></div></div><h3>Orion Nebula <span class="mono">M42</span></h3><p>A stellar nursery 1,344 light-years away, bright enough for suburbs.</p></article>

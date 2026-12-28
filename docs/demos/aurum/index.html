@@ -1,0 +1,169 @@
+<!doctype html>
+<!--
+BRIEF
+Audience: someone deciding on one good mechanical watch, who wants to know how it works before how it looks.
+Template refused: black page, gold serif, slow-motion glamour shots, "crafted for eternity" copy.
+Material: the watchmaker's bench mat. Mid-green rubber printed in centimetres, parts laid out in order, a paper tape from the timing machine.
+Departures: (structure) one object on one mat for the whole page, the camera travels and the page does not; (colour) a mid-value green stage instead of black;
+  (voice) tooth counts, hours and sizes instead of adjectives.
+Signature: wind the crown. Rub it upwards, one click stores one hour, and the balance swings wider.
+Input map: wind = drag up / touch drag / arrow keys / "Wind 6 hours". Turn = drag / swipe sideways / arrow keys / turn buttons. Layers = tap a label / Tab + Enter.
+  Chapters = scroll / ruler links. Case and dial = radio buttons.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aurum 79, a watch you wind by hand</title>
+<meta name="description" content="Aurum 79 is a hand-wound wristwatch, opened up part by part. Turn it, take it apart, wind the crown and choose a case and dial. A fictional product.">
+<meta name="theme-color" content="#a3b4a8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23d9a441'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='%23f1f0e6'/%3E%3Cpath d='M16 16V8M16 16l5 3' stroke='%2317315f' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/ysabeau-office-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+  // Decide before first paint, so the still pictures are only fetched when they are needed.
+  (function (d) { var ok = false; try { var c = document.createElement('canvas'); ok = !!c.getContext('webgl2'); } catch (e) {} d.classList.add(ok ? 'gl' : 'flat'); })(document.documentElement);
+</script>
+<script type="importmap">{"imports":{"three":"../../vendor/three.min.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#choose">Skip to case and dial</a>
+<div class="stage" aria-hidden="true">
+  <picture class="poster"><source media="(max-aspect-ratio: 1/1)" srcset="assets/hero-tall.webp"><img src="assets/hero-wide.webp" alt="" width="1920" height="1200" fetchpriority="high"></picture>
+  <canvas id="gl"></canvas>
+  <svg id="leaders"></svg>
+</div>
+
+<header class="top">
+  <a class="mark" href="#watch">Aurum</a>
+  <a class="index" href="../../index.html#demos">Demo index</a>
+</header>
+
+<main id="main">
+  <section class="ch" id="watch" data-ch="0" aria-labelledby="h-watch">
+    <div class="pin">
+      <div class="grab" tabindex="0" role="slider" aria-label="Turn the watch" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0" aria-valuetext="Front"></div>
+      <div class="copy">
+        <h1 id="h-watch">A watch you wind by&nbsp;hand</h1>
+        <p class="lede">Aurum 79 keeps your local time for 52 hours on one winding. No battery, no motor.</p>
+        <p class="acts"><a class="btn solid" href="#movement">Wind it</a><a class="btn" href="#choose">Choose yours</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="case" data-ch="1" aria-labelledby="h-case">
+    <div class="pin">
+      <div class="copy">
+        <h2 id="h-case">39 millimetres, with a coin edge</h2>
+        <p>The bezel has 144 teeth. Flanks are brushed, and every edge between two brushed faces is polished.</p>
+      </div>
+      <figure class="still"><img loading="lazy" src="assets/case.webp" alt="The watch from the side: toothed bezel, brushed case flank, polished lug edges and the crown." width="1600" height="1000"></figure>
+    </div>
+  </section>
+
+  <section class="ch" id="dial" data-ch="2" aria-labelledby="h-dial">
+    <div class="pin">
+      <div class="copy">
+        <h2 id="h-dial">An engine-turned dial</h2>
+        <p>Crossing spirals cut the centre into small mirrors. Hours are faceted bars, and seconds run at six.</p>
+      </div>
+      <figure class="still"><img loading="lazy" src="assets/dial.webp" alt="Close view of the dial: spiral pattern, applied hour bars, blue hands and the small seconds circle." width="1600" height="1000"></figure>
+    </div>
+  </section>
+
+  <section class="ch" id="layers" data-ch="3" aria-labelledby="h-layers">
+    <div class="pin">
+      <div class="copy">
+        <h2 id="h-layers">Ten layers, front to back</h2>
+        <p id="layer-note" aria-live="polite">Choose a part to lift it out.</p>
+      </div>
+      <figure class="still"><img loading="lazy" src="assets/layers.webp" alt="The watch taken apart along its axis, from the crystal on the left to the case back on the right." width="1600" height="1000"></figure>
+      <ul id="labels" class="labels"></ul>
+    </div>
+  </section>
+
+  <section class="ch" id="movement" data-ch="4" aria-labelledby="h-move">
+    <div class="pin">
+      <div class="copy">
+        <h2 id="h-move">Wind the crown</h2>
+        <p class="gl-only">Rub it upwards. Each click stores one hour, and the balance swings wider.</p>
+        <p class="flat-only">Each click of the crown stores one hour. A fuller spring makes the balance swing wider.</p>
+        <div class="bench">
+          <dl class="read">
+            <div><dt>Reserve</dt><dd><span id="r-hours">9</span> h</dd></div>
+            <div><dt>Swing</dt><dd><span id="r-amp">196</span>°</dd></div>
+            <div><dt>Rate</dt><dd><span id="r-rate">−11</span> s/day</dd></div>
+          </dl>
+          <canvas id="tape" width="680" height="112" role="img" aria-label="Timing tape: two dotted lines, one for tick and one for tock. They draw level as the spring fills."></canvas>
+          <div class="acts">
+            <button class="btn solid" id="wind" type="button">Wind 6 hours</button>
+            <button class="btn" id="letdown" type="button">Let it down</button>
+          </div>
+          <div class="toggles">
+            <button class="tog gl-only" id="slow" type="button" aria-pressed="true">Slowed 8 times</button>
+            <button class="tog" id="sound" type="button" aria-pressed="false">Sound</button>
+          </div>
+        </div>
+      </div>
+      <div id="crown" tabindex="0" role="slider" aria-label="Crown, power reserve in hours" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="52" aria-valuenow="9" aria-valuetext="9 hours"><span class="hint" aria-hidden="true">Rub up</span></div>
+      <figure class="still"><img loading="lazy" src="assets/movement.webp" alt="The movement from the back: striped bridges, gilt wheels, ruby bearings, blue screws and the balance wheel." width="1600" height="1000"></figure>
+    </div>
+  </section>
+
+  <section class="ch" id="closed" data-ch="5" aria-labelledby="h-closed">
+    <div class="pin">
+      <div class="copy">
+        <h2 id="h-closed">Closed, set and running</h2>
+        <p>The same parts go back in the reverse order. It is <span class="clock">your local time</span> where you are.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="choose" data-ch="6" aria-labelledby="h-choose">
+    <div class="pin">
+      <div class="grab" tabindex="0" role="slider" aria-label="Turn the watch" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0" aria-valuetext="Front"></div>
+      <div class="copy">
+        <h2 id="h-choose">Choose a case and a dial</h2>
+        <form id="opts">
+          <fieldset><legend>Case</legend>
+            <label><input type="radio" name="metal" value="yellow" checked><i style="--c:#e2b65a"></i>Yellow gold</label>
+            <label><input type="radio" name="metal" value="red"><i style="--c:#dd9a78"></i>Red gold</label>
+            <label><input type="radio" name="metal" value="steel"><i style="--c:#c6c9cc"></i>Steel</label>
+          </fieldset>
+          <fieldset><legend>Dial</legend>
+            <label><input type="radio" name="dial" value="silver" checked><i style="--c:#eceae0"></i>Silver</label>
+            <label><input type="radio" name="dial" value="salmon"><i style="--c:#eab094"></i>Salmon</label>
+            <label><input type="radio" name="dial" value="blue"><i style="--c:#1d3a6e"></i>Midnight</label>
+          </fieldset>
+        </form>
+        <p class="ref">Reference <output id="ref" for="opts">79.Y.S</output></p>
+        <p class="acts"><button class="btn solid" id="copy" type="button">Copy link to this one</button></p>
+        <details class="spec"><summary>All sizes</summary>
+          <dl><div><dt>Diameter</dt><dd>39 mm</dd></div><div><dt>Thickness</dt><dd>10.3 mm</dd></div><div><dt>Lug to lug</dt><dd>48.8 mm</dd></div><div><dt>Beat</dt><dd>18,000 an hour</dd></div><div><dt>Reserve</dt><dd>52 hours</dd></div></dl>
+        </details>
+      </div>
+      <figure class="still"><img loading="lazy" src="assets/choose.webp" alt="The finished watch from the front in yellow gold with a silver dial." width="1600" height="1000"></figure>
+    </div>
+  </section>
+</main>
+
+<div class="turn" role="group" aria-label="Turn the watch">
+  <button type="button" data-turn="-45" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a8 4 0 1 0 5-3.7M5 12l-1.500-4M5 12l4-1.600"/></svg></button>
+  <button type="button" data-turn="180" id="flip">See the back</button>
+  <button type="button" data-turn="45" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a8 4 0 1 1-5-3.700M19 12l1.500-4M19 12l-4-1.600"/></svg></button>
+</div>
+
+<nav class="ruler" aria-label="Chapters">
+  <ol>
+    <li><a href="#watch">Watch</a></li><li><a href="#case">Case</a></li><li><a href="#dial">Dial</a></li><li><a href="#layers">Layers</a></li><li><a href="#movement">Movement</a></li><li><a href="#closed">Closed</a></li><li><a href="#choose">Choose</a></li>
+  </ol>
+  <span class="needle" aria-hidden="true"></span>
+</nav>
+
+<footer class="foot">
+  <p>Aurum is a made-up watch, drawn in code for a design demo. <a href="../../index.html#demos">Demo index</a></p>
+</footer>
+<p id="say" class="sr" role="status"></p>
+<script type="module" src="main.js"></script>
+</body>
+</html>

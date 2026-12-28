@@ -1,0 +1,23 @@
+{
+ "wind by dragging the crown": [
+  {"click":".ruler a[href='#movement']"},{"wait":2600},{"expect":"#crown"},{"text":["#r-hours","9"]},
+  {"changes":["#r-hours",{"drag":["#crown",{"dx":0,"dy":-90,"steps":14}]}]},{"eval":"+document.querySelector('#r-hours').textContent > 11"},{"eval":"+document.querySelector('#r-amp').textContent > 208"}],
+ "winding is a ratchet": [
+  {"click":".ruler a[href='#movement']"},{"wait":2600},{"drag":["#crown",{"dx":0,"dy":80}]},{"wait":200},{"text":["#r-hours","9"]}],
+ "wind with the keyboard only, then reload": [
+  {"focus":".ruler a[href='#movement']"},{"press":"Enter"},{"wait":2600},{"focus":"#crown"},{"changes":["#crown",{"press":"ArrowUp"}]},{"press":"PageUp"},{"text":["#r-hours","16"]},{"press":"End"},{"text":["#r-hours","52"]},
+  {"wait":300},{"text":["#say","Fully wound"]},{"reload":true},{"eval":"+document.querySelector('#r-hours').textContent >= 51"},{"focus":"#crown"},{"press":"Home"},{"eval":"document.querySelector('#r-hours').textContent === '3'"}],
+ "winding buttons": [
+  {"click":".ruler a[href='#movement']"},{"wait":2600},{"click":"#wind"},{"wait":900},{"text":["#r-hours","15"]},{"text":["#say","15 hours"]},{"click":"#letdown"},{"wait":200},{"eval":"document.querySelector('#r-hours').textContent === '3'"},
+  {"changes":["#slow",{"click":"#slow"}]},{"changes":["#sound",{"click":"#sound"}]},{"click":"#sound"},{"eval":"document.querySelector('#sound').getAttribute('aria-pressed') === 'false'"}],
+ "turn the watch": [
+  {"wait":1500},{"changes":[".grab",{"drag":[".grab",{"dx":140,"dy":0}]}]},{"wait":900},{"focus":".grab"},{"press":"Escape"},{"wait":900},{"eval":"document.querySelector('.grab').getAttribute('aria-valuenow') === '0'"},
+  {"changes":[".grab",{"press":"ArrowRight"}]},{"press":"Escape"},{"wait":600},{"changes":[".grab",{"click":".turn [data-turn='45']"}]},{"click":"#flip"},{"wait":300},{"text":["#flip","See the front"]}],
+ "lift a layer": [
+  {"click":".ruler a[href='#layers']"},{"wait":3000},{"expect":"#labels button"},{"changes":["#layer-note",{"click":"#labels button >> text=Bridges"}]},{"eval":"document.querySelector('#labels [aria-pressed=true]').textContent === 'Bridges'"},{"press":"Enter"},{"text":["#layer-note","Choose a part"]}],
+ "choose case and dial, keep them after a reload": [
+  {"click":".ruler a[href='#choose']"},{"wait":2600},{"click":"text=Steel"},{"click":"text=Midnight"},{"text":["#ref","79.S.M"]},{"text":["#say","Steel case"]},{"reload":true},{"eval":"document.querySelector('#ref').textContent === '79.S.M' && document.querySelector('[value=steel]').checked"},
+  {"click":"#copy"},{"wait":200},{"eval":"/Link/.test(document.querySelector('#copy').textContent)"},{"click":"summary"},{"expect":".spec dl"}],
+ "chapters follow the ruler both ways": [
+  {"click":".ruler a[href='#dial']"},{"wait":2400},{"eval":"document.querySelector('.ruler [aria-current]').hash === '#dial'"},{"click":".ruler a[href='#choose']"},{"wait":2600},{"eval":"document.querySelector('.ruler [aria-current]').hash === '#choose'"},{"click":".ruler a[href='#watch']"},{"wait":2600},{"expect":"h1"}]
+}
