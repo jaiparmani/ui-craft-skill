@@ -1,6 +1,7 @@
 // Procedural surfaces. Every tile is drawn from a height function in real millimetres, then turned into a normal map.
 import * as THREE from 'three';
 import { COLORS } from './data.js';
+import { atOnce } from '../pace.js';
 
 const cache = new Map(), fr = (v) => v - Math.floor(v), cl = (v) => Math.min(1, Math.max(0, v)), sm = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const hash = (x, y, s = 0) => { let h = (x * 374761393 + y * 668265263 + s * 1442695041) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -10,13 +11,13 @@ const noise = (x, y, p, s = 0) => { // tileable value noise with period p
 };
 const fbm = (x, y, p, o = 4, s = 0) => { let a = 0, k = 0.5; for (let i = 0; i < o; i++) { a += noise(x * p * 2 ** i, y * p * 2 ** i, p * 2 ** i, s + i) * k; k /= 2; } return a; };
 
-// tile: size in mm. height(x,y) and shade(x,y,h) take 0..1 across the tile.
-function tile(name, mm, height, { strength = 1, shade, px = 256, tint = false } = {}) {
+// A generator that yields after every row of pixels. tile: size in mm. height(x,y) and shade(x,y,h) take 0..1 across the tile.
+function* tile(name, mm, height, { strength = 1, shade, px = 256, tint = false } = {}) {
   if (cache.has(name)) return cache.get(name);
   const H = new Float32Array(px * px), mk = () => { const c = document.createElement('canvas'); c.width = c.height = px; return c; };
-  for (let y = 0; y < px; y++) for (let x = 0; x < px; x++) H[y * px + x] = height(x / px, y / px);
+  for (let y = 0; y < px; y++, yield) for (let x = 0; x < px; x++) H[y * px + x] = height(x / px, y / px);
   const nc = mk(), nx = nc.getContext('2d'), nd = nx.createImageData(px, px), cc = mk(), cx = cc.getContext('2d'), cd = cx.createImageData(px, px);
-  for (let y = 0; y < px; y++) for (let x = 0; x < px; x++) {
+  for (let y = 0; y < px; y++, yield) for (let x = 0; x < px; x++) {
     const i = y * px + x, g = (a, b) => H[((b + px) % px) * px + ((a + px) % px)], dx = (g(x - 1, y) - g(x + 1, y)) * strength * px / 64, dy = (g(x, y + 1) - g(x, y - 1)) * strength * px / 64, l = Math.hypot(dx, dy, 1);
     nd.data.set([127.5 + 127.5 * dx / l, 127.5 + 127.5 * dy / l, 127.5 + 127.5 / l, 255], i * 4);
     const s = shade ? shade(x / px, y / px, H[i]) : 1, v = Array.isArray(s) ? s : [s, s, s]; cd.data.set([v[0] * 255, v[1] * 255, v[2] * 255, 255], i * 4);
@@ -90,16 +91,20 @@ export function depthMaterial(press) {
 const phys = (o, p) => patch(new THREE.MeshPhysicalMaterial({ vertexColors: true, ...o }), p);
 const tex = (t, s = 1) => ({ normalMap: t.normal, normalScale: new THREE.Vector2(s, s), ...(t.map ? { map: t.map } : {}) });
 const RIM = new THREE.Color('#ffffff');
+const now = Object.fromEntries(Object.entries(T).map(([k, job]) => [k, (...a) => atOnce(job(...a))]));
+// the textures each finish needs, so they can be drawn ahead of time without holding up the page
+const NEEDS = { upper: [T.knit, T.mesh, T.ripstop], overlay: [T.suede, T.nubuck, T.grain], laces: [T.weave, T.weave, T.weave], foam: [0, 1, 2].map((k) => () => T.foam(k)), plate: [T.carbon, T.glass, T.grain], outsole: [T.grain, T.grain], lining: [T.nubuck] };
+export function* drawTiles(zone, finish) { const job = NEEDS[zone]?.[finish]; if (job) yield* job(); }
 // finish builders per zone; `lite` drops the transmission pass on small devices
 const BUILD = {
-  upper: [() => phys({ ...tex(T.knit()), roughness: 0.92, sheen: 0.35, sheenRoughness: 0.6, sheenColor: RIM }), () => phys({ ...tex(T.mesh()), roughness: 0.75, sheen: 0.2, sheenRoughness: 0.5, sheenColor: RIM }), () => phys({ ...tex(T.ripstop(), 0.8), roughness: 0.48, clearcoat: 0.15, clearcoatRoughness: 0.5 })],
-  overlay: [() => phys({ ...tex(T.suede()), roughness: 1, sheen: 0.9, sheenRoughness: 0.42, sheenColor: RIM }), () => phys({ ...tex(T.nubuck()), roughness: 0.95, sheen: 0.5, sheenRoughness: 0.35, sheenColor: RIM }), () => phys({ roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.12, normalMap: T.grain().normal, normalScale: new THREE.Vector2(0.08, 0.08) })],
+  upper: [() => phys({ ...tex(now.knit()), roughness: 0.92, sheen: 0.35, sheenRoughness: 0.6, sheenColor: RIM }), () => phys({ ...tex(now.mesh()), roughness: 0.75, sheen: 0.2, sheenRoughness: 0.5, sheenColor: RIM }), () => phys({ ...tex(now.ripstop(), 0.8), roughness: 0.48, clearcoat: 0.15, clearcoatRoughness: 0.5 })],
+  overlay: [() => phys({ ...tex(now.suede()), roughness: 1, sheen: 0.9, sheenRoughness: 0.42, sheenColor: RIM }), () => phys({ ...tex(now.nubuck()), roughness: 0.95, sheen: 0.5, sheenRoughness: 0.35, sheenColor: RIM }), () => phys({ roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.12, normalMap: now.grain().normal, normalScale: new THREE.Vector2(0.08, 0.08) })],
   clip: [(lite) => phys({ roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06, ior: 1.5, side: THREE.FrontSide, ...(lite ? { transparent: true, opacity: 0.9 } : { transmission: 0.82, thickness: 5, attenuationDistance: 40 }) }), (lite) => phys({ roughness: 0.5, ior: 1.45, ...(lite ? { transparent: true, opacity: 0.93 } : { transmission: 0.62, thickness: 6 }) }), () => phys({ roughness: 0.3, clearcoat: 0.35, clearcoatRoughness: 0.25 })],
-  laces: [() => phys({ ...tex(T.weave()), roughness: 0.85 }), () => phys({ ...tex(T.weave(), 0.5), roughness: 0.35, clearcoat: 0.25, clearcoatRoughness: 0.4 }), () => phys({ ...tex(T.weave(), 0.6), roughness: 0.28, metalness: 0.55 })],
-  foam: [0, 1, 2].map((k) => () => phys({ ...tex(T.foam(k), [0.5, 0.7, 0.9][k]), roughness: [0.55, 0.66, 0.78][k] }, { soft: [0.3, 0.22, 0.14][k], press: true })),
-  plate: [() => phys({ ...tex(T.carbon(), 0.5), roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.7 }), () => phys({ ...tex(T.glass(), 0.6), roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15 }), () => phys({ roughness: 0.5, normalMap: T.grain().normal, normalScale: new THREE.Vector2(0.2, 0.2) })],
-  outsole: [() => phys({ side: THREE.DoubleSide, normalMap: T.grain().normal, normalScale: new THREE.Vector2(0.7, 0.7), roughness: 0.88 }), () => phys({ side: THREE.DoubleSide, normalMap: T.grain().normal, normalScale: new THREE.Vector2(0.3, 0.3), roughness: 0.55, clearcoat: 0.15, clearcoatRoughness: 0.5 }, { soft: 0.12 }), () => phys({ side: THREE.DoubleSide, roughness: 0.25, clearcoat: 0.7, clearcoatRoughness: 0.15 }, { soft: 0.3 })],
-  lining: [() => phys({ ...tex(T.nubuck(), 1), roughness: 1, sheen: 0.2, sheenRoughness: 0.6, sheenColor: RIM })],
+  laces: [() => phys({ ...tex(now.weave()), roughness: 0.85 }), () => phys({ ...tex(now.weave(), 0.5), roughness: 0.35, clearcoat: 0.25, clearcoatRoughness: 0.4 }), () => phys({ ...tex(now.weave(), 0.6), roughness: 0.28, metalness: 0.55 })],
+  foam: [0, 1, 2].map((k) => () => phys({ ...tex(now.foam(k), [0.5, 0.7, 0.9][k]), roughness: [0.55, 0.66, 0.78][k] }, { soft: [0.3, 0.22, 0.14][k], press: true })),
+  plate: [() => phys({ ...tex(now.carbon(), 0.5), roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.7 }), () => phys({ ...tex(now.glass(), 0.6), roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15 }), () => phys({ roughness: 0.5, normalMap: now.grain().normal, normalScale: new THREE.Vector2(0.2, 0.2) })],
+  outsole: [() => phys({ side: THREE.DoubleSide, normalMap: now.grain().normal, normalScale: new THREE.Vector2(0.7, 0.7), roughness: 0.88 }), () => phys({ side: THREE.DoubleSide, normalMap: now.grain().normal, normalScale: new THREE.Vector2(0.3, 0.3), roughness: 0.55, clearcoat: 0.15, clearcoatRoughness: 0.5 }, { soft: 0.12 }), () => phys({ side: THREE.DoubleSide, roughness: 0.25, clearcoat: 0.7, clearcoatRoughness: 0.15 }, { soft: 0.3 })],
+  lining: [() => phys({ ...tex(now.nubuck(), 1), roughness: 1, sheen: 0.2, sheenRoughness: 0.6, sheenColor: RIM })],
   tint: [() => phys({ roughness: 0.35, clearcoat: 0.4, clearcoatRoughness: 0.2 })],
 };
 const mats = new Map();

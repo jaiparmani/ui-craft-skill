@@ -48,6 +48,22 @@ At the 75th percentile of page views, mobile and desktop separately (https://web
 | Huge re-render or DOM | narrow state updates, memoise where measured, `content-visibility: auto` with `contain-intrinsic-size` |
 | Layout thrash | batch reads before writes |
 
+**Heavy start-up work (3D geometry, generated textures, big parses).** Do not run it in one go behind a poster: the page looks ready and ignores taps. Write the builder as a generator that yields after each row or part, and run it in slices:
+
+```js
+const ch = new MessageChannel(), waiting = []; ch.port1.onmessage = () => waiting.shift()?.();
+const breathe = () => new Promise((r) => { waiting.push(r); ch.port2.postMessage(0); });
+async function gently(job) {
+  for (;;) { await breathe(); const until = performance.now() + 8; let r; do r = job.next(); while (!r.done && performance.now() < until); if (r.done) return r.value; }
+}
+const shoe = await gently(buildShoe());   // function* buildShoe() { ... yield; ... }
+```
+
+- `scheduler.yield()` resumes ahead of waiting timers and messages, so a long job built on it still starves the rest of the page. The long-task count will read zero anyway. Time real taps during start-up, not only long tasks.
+- Compile shaders one material at a time (`renderer.compile(mesh, camera, scene)`), then `await renderer.compileAsync(scene, camera)`, before the first frame.
+- Assume the user acts meanwhile: read their choices when the scene is ready, not when it started, and do not swap the poster under a finger.
+- Working code: `docs/demos/velocity/pace.js` in the repository. In lab runs (4x CPU slowdown) the slowest tap during start-up fell from about 1.5 s to 40 ms, and the scene was ready no later.
+
 **CLS:** unsized images, embeds and ads (set `width`/`height` or `aspect-ratio`); late banners (reserve space or overlay); font swap (metric overrides); content inserted above the reader. Shifts within 500ms of a tap, click or key do not count; scrolling does not excuse them. Score is the worst session window (gaps under 1s, max 5s).
 
 ## 3. Lab vs field

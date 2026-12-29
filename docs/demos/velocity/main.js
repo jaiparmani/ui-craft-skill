@@ -211,7 +211,9 @@ async function begin() {
   const c = $('#stage'), probe = document.createElement('canvas').getContext('webgl2'); if (!probe) return flat(); probe.getExtension('WEBGL_lose_context')?.loseContext();
   try {
     const { createStage } = await import('./stage.js'), lite = Math.min(screen.width, screen.height) < 600 || (navigator.hardwareConcurrency || 8) < 4;
-    const st = createStage(c, { lite, reduced: reduce.matches, onLost: () => root.classList.remove('gl'), onRestored: () => root.classList.add('gl') }); stage = st; window.__velocity = { stage: st, S, at: () => at };
+    const st = await createStage(c, { lite, reduced: reduce.matches, onLost: () => root.classList.remove('gl'), onRestored: () => root.classList.add('gl') }); let fit; do { fit = encode(S.fit); await st.prepare(S.fit); await st.warm(); } while (fit !== encode(S.fit)); // the design may change while this runs
+    while (holding) await new Promise((r) => setTimeout(r, 60)); // never swap the picture under a finger
+    stage = st; window.__velocity = { stage: st, S, at: () => at };
     st.setFit(S.fit); st.onFrame = (f) => { if (holding) showDepth(f.depth); else if (at.i === 3) $('#holdFill').style.transform = `scaleX(${clamp(f.depth / 10)})`; leader(); };
     c.addEventListener('painted', () => root.classList.add('gl'), { once: true }); measure(); hands(c);
     new IntersectionObserver(([e]) => st.show(e.isIntersecting)).observe(c); addEventListener('pagehide', (e) => { if (!e.persisted) st.destroy(); });

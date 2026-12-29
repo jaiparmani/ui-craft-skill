@@ -22,4 +22,4 @@ QA harness: `export FDE_PLAYWRIGHT=<folder with playwright + axe-core>`; see `fr
 - [x] Existing examples repaired
 - [x] Afterwards: applied to Afterhours, live
 
-Still open: 30 benchmark prompts not run; no real devices tested; VELOCITY and AURUM block the main thread 1.6 s and 0.8 s at start (lab, 4x CPU slowdown).
+Still open: 30 benchmark prompts not run; no real devices tested.

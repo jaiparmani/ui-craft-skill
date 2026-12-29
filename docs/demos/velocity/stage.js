@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { buildShoe } from './shoe/parts.js';
 import { yBottom, clamp, lerp, smooth, bump, outline } from './shoe/form.js';
-import { material, depthMaterial, shared, hexOf, disposeAll } from './shoe/materials.js';
+import { gently, pause } from './pace.js';
+import { material, depthMaterial, drawTiles, shared, hexOf, disposeAll } from './shoe/materials.js';
 import { ZONES, FOAMS } from './shoe/data.js';
 
 const RAD = Math.PI / 180, FOV = 24;
@@ -12,7 +13,8 @@ const LAYER = { sock: 0, foamTop: 1, foamLow: 1, plate: 2, outsole: 3, lugs: 3 }
 export const VIEWS = { front: [-52, 16], side: [0, 7], rear: [38, 18], top: [-8, 68], sole: [-14, -66], low: [-24, 2], inside: [180, 10] };
 const zoneOf = {}; ZONES.forEach((z, i) => z.parts.forEach((p) => { zoneOf[p] = i; }));
 
-export function createStage(canvas, { lite = false, reduced = false, onLost, onRestored } = {}) {
+// Made in short slices (pace.js): on a slow phone the shoe takes over a second of work, and taps must not wait for it.
+export async function createStage(canvas, { lite = false, reduced = false, onLost, onRestored } = {}) {
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.0; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.setClearColor(0, 0);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(FOV, 1, 60, 9000);
@@ -24,18 +26,18 @@ export function createStage(canvas, { lite = false, reduced = false, onLost, onR
     box(9, 6, -1, 8, 2, 5.2); box(3, 8, -9, 3, 3, 3.4); box(1.4, 9, 9, 3, -2, 5.0); box(12, 1.2, 0, 2.5, 10, 2.2); box(12, 3, 0, 4, -10, 2.4); box(30, 30, 0, -6, 0, 0.22);
     const p = new THREE.PMREMGenerator(gl), t = p.fromScene(s, 0.02).texture; p.dispose(); s.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); return t;
   };
-  scene.environment = envMap(); scene.environmentIntensity = 0.62;
+  await pause(); scene.environment = envMap(); scene.environmentIntensity = 0.62;
   const key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(-230, 640, 330); key.castShadow = true; key.shadow.mapSize.setScalar(1024); key.shadow.radius = 6; key.shadow.bias = -0.0005; key.shadow.normalBias = 2.2; key.shadow.intensity = 0.62;
   Object.assign(key.shadow.camera, { left: -260, right: 260, top: 300, bottom: -260, near: 100, far: 1400 }); scene.add(key, key.target); key.target.position.set(0, 60, 0); shared.uKey.value.copy(key.position).normalize();
   const bounce = new THREE.HemisphereLight(0x000000, 0xffffff, 0.9); scene.add(bounce);
 
   // --- the shoe
   const root = new THREE.Group(), roll = new THREE.Group(), shoe = new THREE.Group(); root.add(roll); roll.add(shoe); scene.add(root); shoe.position.set(-150, 4, 0);
-  const geo = buildShoe(lite ? 0.62 : 1), mesh = {}, depth = depthMaterial(true);
+  const geo = await gently(buildShoe(lite ? 0.62 : 1)), mesh = {}, depth = depthMaterial(true);
   for (const k in geo) if (geo[k].isBufferGeometry) {
     const m = mesh[k] = new THREE.Mesh(geo[k]); m.name = k; m.castShadow = !['mark', 'thread', 'sock'].includes(k); m.receiveShadow = true; m.frustumCulled = false; m.customDepthMaterial = depth; shoe.add(m);
   }
-  const probeGeo = buildShoe(0.3), probe = new THREE.Group(), probes = [];
+  const probeGeo = await gently(buildShoe(0.3)), probe = new THREE.Group(), probes = [];
   for (const k in probeGeo) if (probeGeo[k].isBufferGeometry) { if (['thread', 'sock', 'lining'].includes(k)) { probeGeo[k].dispose(); continue; } const m = new THREE.Mesh(probeGeo[k], new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.name = k; probes.push(m); probe.add(m); }
   probe.visible = false; shoe.add(probe);
 
@@ -55,7 +57,7 @@ export function createStage(canvas, { lite = false, reduced = false, onLost, onR
         float a = max(line * .96, abs(dark) * .62); gl_FragColor = vec4(c, a * uO * smoothstep(2900., 1100., d)); }`,
   }));
   lanes.rotation.set(-Math.PI / 2, 0, 0); const laneTurn = new THREE.Group(); laneTurn.add(lanes); laneTurn.rotation.y = -34 * RAD; scene.add(laneTurn);
-  const blobTex = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'); x.shadowColor = '#000'; x.shadowOffsetX = 2000; for (const [blur, a, off] of [[46, 0.55, -4], [16, 0.75, 6], [6, 0.7, 9]]) { x.shadowBlur = blur; x.globalAlpha = a; x.beginPath(); for (let i = 0; i < 120; i++) { const [px, pz] = outline(i / 120, -off * -1 - 6); x[i ? 'lineTo' : 'moveTo']((px + 56) / 412 * 512 - 2000, (pz + 103) / 206 * 256); } x.fill(); } const t = new THREE.CanvasTexture(c); return t; })();
+  await pause(); const blobTex = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'); x.shadowColor = '#000'; x.shadowOffsetX = 2000; for (const [blur, a, off] of [[46, 0.55, -4], [16, 0.75, 6], [6, 0.7, 9]]) { x.shadowBlur = blur; x.globalAlpha = a; x.beginPath(); for (let i = 0; i < 120; i++) { const [px, pz] = outline(i / 120, -off * -1 - 6); x[i ? 'lineTo' : 'moveTo']((px + 56) / 412 * 512 - 2000, (pz + 103) / 206 * 256); } x.fill(); } const t = new THREE.CanvasTexture(c); return t; })();
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(412, 206), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, color: 0x000000 })); blob.rotation.x = -Math.PI / 2; blob.position.y = 0.6; const blobTurn = new THREE.Group(); blobTurn.add(blob); scene.add(blobTurn);
   const catcher = new THREE.Mesh(new THREE.PlaneGeometry(5000, 5000), new THREE.ShadowMaterial({ opacity: 0.3, transparent: true, depthWrite: false })); catcher.rotation.x = -Math.PI / 2; catcher.position.y = 0.3; catcher.receiveShadow = true; scene.add(catcher);
   lanes.renderOrder = 0; blob.renderOrder = 1; catcher.renderOrder = 1;
@@ -83,8 +85,8 @@ export function createStage(canvas, { lite = false, reduced = false, onLost, onR
   const user = { yaw: -34, pitch: 14, zoom: 1, vy: 0, vp: 0, goal: null, zGoal: 1 };
   let pose = { a: 1, yaw: 0, pitch: 7, zoom: 1, x: 0, y: 0, w: 100, h: 100, W: 340, H: 190, cy: 62, explode: 0, layer: -1, load: 0, loadX: 40, roll: 0, floor: 1, shadow: 1, ground: '#b23a26', shift: 0 };
   const nudge = { v: 0, d: 0 }, press = { on: false, depth: 0, v: 0, foam: FOAMS[0], t0: 0, peak: 0, done: true, hold: 0 }, groundC = new THREE.Color(), pulls = [0, 0, 0, 0];
-  let vw = 1, vh = 1, dpr = 1, raf = 0, last = 0, dead = false, visible = true, onFrame = null, slow = 0, quick = 0, painted = false;
-  const wake = () => { if (!raf && !dead && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } };
+  let vw = 1, vh = 1, dpr = 1, raf = 0, last = 0, dead = false, visible = true, onFrame = null, slow = 0, quick = 0, painted = false, ready = false; // ready: the page has given it a size
+  const wake = () => { if (ready && !raf && !dead && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } };
   const wrapDeg = (d) => ((d + 540) % 360) - 180;
 
   function step(dt) { // returns true while something still moves
@@ -136,7 +138,7 @@ export function createStage(canvas, { lite = false, reduced = false, onLost, onR
   }
   const cap = () => Math.min(devicePixelRatio || 1, lite ? 1.6 : 2, Math.sqrt((lite ? 1.7e6 : 5.6e6) / Math.max(1, vw * vh)));
   function size() { gl.setPixelRatio(dpr); gl.setSize(vw, vh, false); wake(); }
-  function resize(w, h) { if (w === vw && h === vh && painted) return; vw = w; vh = h; dpr = cap(); size(); }
+  function resize(w, h) { if (w === vw && h === vh && painted) return; vw = w; vh = h; dpr = cap(); ready = true; size(); }
 
   // --- hands
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let drag = null;
@@ -147,6 +149,14 @@ export function createStage(canvas, { lite = false, reduced = false, onLost, onR
   }
   const aim = (h) => { shared.uPress.value.set(h.p.x, h.p.y, h.p.z, press.depth); shared.uPressN.value.set(h.n.x, h.n.y, h.n.z, 20); };
   const api = {
+    // everything the first frame needs, done bit by bit: textures, bounds, shaders, uploads
+    async prepare(fit) {
+      for (const [i, z] of ZONES.entries()) await gently(drawTiles(z.id, fit[i][0])); await gently(drawTiles('lining', 0)); if (!painted) setFit(fit);
+    },
+    async warm() {
+      for (const m of Object.values(mesh)) { await pause(); gl.compile(m, cam, scene); for (const t of [m.material.normalMap, m.material.map]) if (t) { await pause(); gl.initTexture(t); } }
+      await pause(); await gl.compileAsync(scene, cam); if (gl.getContext().isContextLost()) throw new Error('the graphics context was lost');
+    },
     setFit, pulse, wake, hit, resize, user, views: VIEWS, zoneOf,
     set onFrame(f) { onFrame = f; },
     setPose(p) { Object.assign(pose, p); wake(); },

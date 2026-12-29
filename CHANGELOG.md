@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1 (2026-12-29)
+
+- The VELOCITY and AURUM demos answer taps while their 3D scene starts. The slowest tap during start-up, in lab runs with a 4x CPU slowdown, fell from about 1.5 s to 40 ms and from 0.7 s to 30 ms.
+- The performance guide explains how: build in slices, why `scheduler.yield()` is not enough, and what to measure.
+
 ## 2.0.0 (2026-12-29)
 
 The skill keeps its name, install path and trigger, so installing over an older copy works. Delete the old folder first: reference files moved into subfolders.
