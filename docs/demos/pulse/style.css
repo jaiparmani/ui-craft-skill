@@ -217,3 +217,5 @@ select{min-height:44px;border:2px solid var(--ink);border-radius:4px;background:
 @media(min-width:2200px){html{font-size:118%}.charts{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media print{.tabs,.go,.line,#toast{display:none!important}}
 body:not(.js) :is(.tabs,#set-btn){display:none}.still .mini{width:min(100%,640px);height:auto}
+
+.sr3 { margin-left: .5em; font-weight: 400; white-space: nowrap; }

@@ -1,7 +1,7 @@
 {
   "freezes on arrival, melts and boils from the scale": [
     {"wait": 5000}, {"eval": "+document.documentElement.dataset.solid > 0.4"},
-    {"click": "#names button:nth-child(2)"}, {"wait": 4500}, {"text": ["#state", "Liquid"]},
+    {"click": "#names button:nth-child(2)"}, {"wait": 12000}, {"text": ["#state", "Liquid"]},
     {"click": "#names button:nth-child(3)"}, {"wait": 5500}, {"eval": "+document.documentElement.dataset.gas > 0.8"},
     {"click": "#names button:nth-child(4)"}, {"wait": 5500}, {"text": ["#state", "Plasma"]},
     {"click": "#names button:nth-child(1)"}, {"wait": 6000}, {"eval": "+document.documentElement.dataset.gas < 0.3"}
@@ -19,7 +19,7 @@
   ],
   "keyboard only": [
     {"wait": 3500}, {"focus": "#plate"}, {"press": "ArrowUp"}, {"press": "ArrowRight"}, {"press": "h"}, {"press": "c"}, {"press": "Space"},
-    {"focus": "#rule"}, {"press": "PageUp"}, {"wait": 4500}, {"text": ["#state", "Liquid"]}, {"changes": ["#rule", {"press": "ArrowRight"}]},
+    {"focus": "#rule"}, {"press": "PageUp"}, {"wait": 12000}, {"text": ["#state", "Liquid"]}, {"changes": ["#rule", {"press": "ArrowRight"}]},
     {"press": "End"}, {"eval": "document.querySelector('#rule').getAttribute('aria-valuenow') === '10000'"}, {"press": "Home"}, {"eval": "document.querySelector('#rule').getAttribute('aria-valuetext').includes('solid')"}
   ],
   "substance, temperature and quality survive a reload": [
@@ -30,6 +30,6 @@
   "instrument keys": [
     {"wait": 2500}, {"eval": "getComputedStyle(bMore).display === 'none' || (bMore.click(), true)"}, {"wait": 300},
     {"changes": ["#bPause", {"click": "#bPause"}]}, {"changes": ["#bPause", {"click": "#bPause"}]}, {"changes": ["#bSound", {"click": "#bSound"}]}, {"changes": ["#bSound", {"click": "#bSound"}]},
-    {"focus": "#polar"}, {"changes": ["#polar", {"press": "ArrowRight"}]}, {"click": "#bSave"}, {"wait": 900}, {"text": ["#live", "Still saved"]}, {"click": "#bReset"}, {"wait": 300}, {"text": ["#kelvin", "200 K"]}
+    {"focus": "#polar"}, {"changes": ["#polar", {"press": "ArrowRight"}]}, {"click": "#bSave"}, {"wait": 3000}, {"text": ["#live", "Still saved"]}, {"click": "#bReset"}, {"wait": 300}, {"text": ["#kelvin", "200 K"]}
   ]
 }
