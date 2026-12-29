@@ -61,7 +61,7 @@ addEventListener('hashchange', () => { const h = fromHash(); if (h.fit) commit((
 
 function paint() {
   root.style.cssText = vars(S.fit); stage?.setFit(S.fit);
-  S.fit.forEach(([f, c], i) => { const b = $('#lane' + i); $('.lf', b).textContent = `${ZONES[i].finishes[f]}, ${COLORS[c].name.toLowerCase()}`; $('#opts' + i).dataset.t = `${ZONES[i].name}: ${ZONES[i].finishes[f].toLowerCase()}, ${COLORS[c].name.toLowerCase()}`; $('i', b).style.background = COLORS[c].hex; b.setAttribute('aria-label', `${i + 1} ${ZONES[i].name} ${ZONES[i].finishes[f]}, ${COLORS[c].name}`); $(`[name=f${i}][value="${f}"]`).checked = true; $(`[name=c${i}][value="${c}"]`).checked = true; });
+  S.fit.forEach(([f, c], i) => { const b = $('#lane' + i); $('.lf', b).textContent = `${ZONES[i].finishes[f]}, ${COLORS[c].name.toLowerCase()}`; $('#opts' + i).dataset.t = `${ZONES[i].name}: ${ZONES[i].finishes[f].toLowerCase()}, ${COLORS[c].name.toLowerCase()}`; $('i', b).style.background = COLORS[c].hex; b.removeAttribute('aria-label'); $(`[name=f${i}][value="${f}"]`).checked = true; $(`[name=c${i}][value="${c}"]`).checked = true; });
   const foam = FOAMS[S.fit[4][0]], plate = ZONES[5].finishes[S.fit[5][0]], up = ZONES[0].finishes[S.fit[0][0]];
   $(`[name=dens][value="${S.fit[4][0]}"]`).checked = true; $('#size').value = S.size; $(`[name=sz][value="${S.size}"]`).checked = true;
   $('#price').textContent = $('#price2').textContent = money(priceOf(S.fit)); $('#bibNum').textContent = S.size;

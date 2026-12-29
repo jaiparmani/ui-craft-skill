@@ -21,7 +21,7 @@ export async function runSteps(page, steps, { shots } = {}) {
     try {
       if (action === 'click') await at(v).click({ timeout: 4000 });
       else if (action === 'tap') await at(v).tap({ timeout: 4000 });
-      else if (action === 'hover') await at(v).hover({ timeout: 4000 });
+      else if (action === 'hover') await at(Array.isArray(v) ? v[0] : v).hover({ timeout: 4000, force: Array.isArray(v) && v[1] === 'force' }); // force: the element lets the pointer through
       else if (action === 'focus') await at(v).focus();
       else if (action === 'fill') await at(v[0]).fill(v[1]);
       else if (action === 'press') await page.keyboard.press(v);
