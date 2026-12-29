@@ -1,5 +1,5 @@
 // Nocturne service worker. Scope is this folder only, so it works from any sub-path.
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const SHELL = `nocturne-shell-${VERSION}`, AUDIO = 'nocturne-audio-v1';
 const FILES = ['./', 'index.html', 'style.css', 'main.js', 'manifest.webmanifest',
   ...['analysis', 'audio', 'colour', 'data', 'dial', 'offline', 'player', 'sheet', 'store', 'views'].map((f) => `js/${f}.js`),

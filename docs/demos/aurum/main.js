@@ -31,6 +31,7 @@ function turnCrown(d) {
   if (d > 0) {
     if (S.hours >= FULL) { S.crown += d * 0.06; if (!full) { full = true; say('Fully wound. 52 hours.'); click(900, 0.5, 0.05); navigator.vibrate?.(20); } wake(); return; }
     S.hours = Math.min(FULL, S.hours + d / TAU * 24); root.classList.add('wound');
+    if (S.hours >= FULL && !full) { full = true; say('Fully wound. 52 hours.'); click(900, 0.5, 0.05); navigator.vibrate?.(20); }
   }
   S.crown += d; const now = Math.floor(S.crown / TAU * 24);
   if (now !== before) { d > 0 ? click(2900 + 900 * S.hours / FULL, 0.55) : click(1900, 0.16, 0.01); navigator.vibrate?.(d > 0 ? 7 : 3); }
