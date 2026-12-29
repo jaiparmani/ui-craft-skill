@@ -297,6 +297,10 @@
   .ex p { color: var(--ink-2); font-size: 15px; }
   .ex .d { color: var(--ink-3); margin-top: 12px; }
 
+  .dms .dm { padding: 24px 24px 40px 0; } .dms .dm:nth-child(even) { border-left: 1px solid var(--rule); padding-left: 24px; padding-right: 0; } .dms .dm:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  .dms .dm a.main { padding: 0; border: 0; } .dms .d a { display: inline; padding: 0; border: 0; text-decoration: underline; }
+  @media (max-width: 760px) { .dms .dm, .dms .dm:nth-child(even) { padding-inline: 0; border-left: 0; } .dms .dm:nth-child(2) { border-top: 1px solid var(--rule); } }
+
   /* Sources */
   .src { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--rule); }
   .src > div { padding: 28px 24px 56px 0; }
@@ -384,7 +388,7 @@
   <div class="wrap">
     <a class="logo" href="#"><i aria-hidden="true"></i>design-excellence</a>
     <nav aria-label="Sections"><ul>
-      <li><a href="#workflow">Workflow</a></li><li><a href="#modes">Modes</a></li><li><a href="#motion">Motion</a></li><li><a href="#mobile">Mobile</a></li><li><a href="#rules">Rules</a></li><li><a href="#tested">Tested</a></li><li><a href="#examples">Examples</a></li><li><a href="#sources">Sources</a></li>
+      <li><a href="#demos">Demos</a></li><li><a href="#workflow">Workflow</a></li><li><a href="#modes">Modes</a></li><li><a href="#motion">Motion</a></li><li><a href="#mobile">Mobile</a></li><li><a href="#rules">Rules</a></li><li><a href="#tested">Tested</a></li><li><a href="#examples">Examples</a></li><li><a href="#sources">Sources</a></li>
     </ul></nav>
     <a class="gh" href="https://github.com/jaiparmani/ui-craft-skill"><svg class="i" style="width:16px;height:16px"><use href="#i-gh"/></svg>GitHub</a>
   </div>
@@ -423,9 +427,21 @@
     </div>
   </section>
 
+  <!-- demos:start -->
+  <section class="block" id="demos">
+    <div class="wrap">
+      <div class="head"><span class="n">Demos</span><div><h2>Two working products to try.</h2><p>Fictional products, built with the skill in plain HTML, CSS and JavaScript. Each has its own look, one signature interaction, and a layout of its own on a phone.</p></div></div>
+      <div class="ex dms">
+        <div class="dm"><a class="main" href="demos/aurum/"><div class="shot"><img src="img/demo-aurum.webp" width="1200" height="750" alt="A gold watch with a silver engine-turned dial on green cloth" loading="lazy"></div><h3>AURUM <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></h3></a><p>A mechanical watch you wind by hand. Drag the crown and the movement stores the hours.</p><p class="d">Watch · WebGL, scroll scenes, sound. <a href="https://github.com/jaiparmani/ui-craft-skill/tree/main/docs/demos/aurum">Source</a></p></div>
+        <div class="dm"><a class="main" href="demos/atlas/"><div class="shot"><img src="img/demo-atlas.webp" width="1200" height="750" alt="A portfolio map in blues beside a table of shocks" loading="lazy"></div><h3>ATLAS <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></h3></a><p>One question for a portfolio: what would hurt me most? Pull a border to try another mix.</p><p class="d">Finance · charts, keyboard, dense data. <a href="https://github.com/jaiparmani/ui-craft-skill/tree/main/docs/demos/atlas">Source</a></p></div>
+      </div>
+    </div>
+  </section>
+  <!-- demos:end -->
+
   <section class="block" id="workflow">
     <div class="wrap">
-      <div class="head"><span class="n">01 / Workflow</span><div><h2>Six steps. The fifth is the one that matters.</h2><p>Models can't judge a UI from its source code. The skill makes Claude open the page, screenshot it at three widths and several scroll positions, and fix what it sees before calling it done.</p></div></div>
+      <div class="head"><span class="n">Workflow</span><div><h2>Six steps. The fifth is the one that matters.</h2><p>Models can't judge a UI from its source code. The skill makes Claude open the page, screenshot it at three widths and several scroll positions, and fix what it sees before calling it done.</p></div></div>
       <div class="steps">
         <div class="step"><span class="k">01</span><h3>Brief</h3><p>Mode, audience, the one primary action, a single direction — plus concept and signature moment for expressive work.</p></div>
         <div class="step"><span class="k">02</span><h3>Tokens</h3><p>A closed set of spacing, type, color, radius, shadow — and motion durations and curves.</p></div>
@@ -439,7 +455,7 @@
 
   <section class="block" id="modes">
     <div class="wrap">
-      <div class="head"><span class="n">02 / Modes</span><div><h2>First, decide what kind of page this is.</h2><p>A settings screen and an award submission need opposite instincts. The skill picks a mode before anything else, and the usable parts of any page — nav, forms, pricing — always follow product rules.</p></div></div>
+      <div class="head"><span class="n">Modes</span><div><h2>First, decide what kind of page this is.</h2><p>A settings screen and an award submission need opposite instincts. The skill picks a mode before anything else, and the usable parts of any page — nav, forms, pricing — always follow product rules.</p></div></div>
       <div class="modes">
         <div class="mode"><span class="mono">Mode 01</span><h3>Product UI</h3><p>Apps, dashboards, admin, settings, checkout. Clarity, speed, density, convention.</p><span class="like mono">Like · Linear app · GitHub · Stripe Dashboard</span></div>
         <div class="mode"><span class="mono">Mode 02</span><h3>Premium marketing</h3><p>Product and launch pages. Product clarity plus a few precise, memorable moments.</p><span class="like mono">Like · Apple · Linear · Stripe · Raycast</span></div>
@@ -450,7 +466,7 @@
 
   <section class="block" id="motion">
     <div class="wrap">
-      <div class="head"><span class="n">03 / Motion</span><div><h2>Beautiful isn't the same as animated.</h2><p>Motion has to communicate hierarchy, create continuity, or reward interaction — otherwise it's cut. The skill knows six patterns, when each one earns its place, and how to build it.</p></div></div>
+      <div class="head"><span class="n">Motion</span><div><h2>Beautiful isn't the same as animated.</h2><p>Motion has to communicate hierarchy, create continuity, or reward interaction — otherwise it's cut. The skill knows six patterns, when each one earns its place, and how to build it.</p></div></div>
       <div class="pats">
         <div class="pat"><div class="pdemo d-story" aria-hidden="true"><i></i></div><span class="mono">01</span><h3>Scroll storytelling</h3><p>Elements enter, scale and reveal as you scroll. Launches and long-form pages.</p><span class="study mono">Study · Apple product pages</span></div>
         <div class="pat"><div class="pdemo d-pin" aria-hidden="true"><b></b><i></i><i></i><i></i></div><span class="mono">02</span><h3>Pinned sections</h3><p>A section holds still while its content changes. Step-by-step feature stories.</p><span class="study mono">Study · GSAP ScrollTrigger demos</span></div>
@@ -474,7 +490,7 @@
 
   <section class="block" id="mobile">
     <div class="wrap">
-      <div class="head"><span class="n">04 / Mobile</span><div><h2>Phones get their own rules.</h2><p>The best apps feel physical: things follow your finger, settle with weight, answer with a haptic tick, and move between screens as the same object. The skill covers native iOS and Android, React Native, Flutter and the mobile layout of every website.</p></div></div>
+      <div class="head"><span class="n">Mobile</span><div><h2>Phones get their own rules.</h2><p>The best apps feel physical: things follow your finger, settle with weight, answer with a haptic tick, and move between screens as the same object. The skill covers native iOS and Android, React Native, Flutter and the mobile layout of every website.</p></div></div>
       <div class="mob">
         <figure class="phones">
           <img src="img/mobile-phone-light.png" alt="Tidewise example app in light mode: a tide curve you can scrub, nearby swim spots and a Log a swim button" loading="lazy">
@@ -497,7 +513,7 @@
 
   <section class="block" id="rules">
     <div class="wrap">
-      <div class="head"><span class="n">05 / Anti-slop</span><div><h2>Seventeen tells, and what to do instead.</h2><p>Each one signals “generated” the moment a person sees it. The skill names them so Claude can catch them in its own first draft.</p></div></div>
+      <div class="head"><span class="n">Anti-slop</span><div><h2>Seventeen tells, and what to do instead.</h2><p>Each one signals “generated” the moment a person sees it. The skill names them so Claude can catch them in its own first draft.</p></div></div>
       <div class="slop">
         <div class="colh mono">The tell</div><div class="colh mono">Instead</div>
         <div class="bad">Purple-to-blue gradient hero</div><div class="good">Solid neutral background; color saved for the accent and the CTA</div>
@@ -523,7 +539,7 @@
 
   <section class="block" id="directions">
     <div class="wrap">
-      <div class="head"><span class="n">06 / Directions</span><div><h2>Pick one direction. Commit to it.</h2><p>Mixed styles look accidental. Nine directions — seven shown here, plus Immersive Studio and Kinetic Editorial for expressive work — each a full bundle of type, color, radius, density and motion.</p></div></div>
+      <div class="head"><span class="n">Directions</span><div><h2>Pick one direction. Commit to it.</h2><p>Mixed styles look accidental. Nine directions — seven shown here, plus Immersive Studio and Kinetic Editorial for expressive work — each a full bundle of type, color, radius, density and motion.</p></div></div>
       <div class="dirs">
         <div class="dir"><div class="spec" style="background:oklch(0.15 0.01 260);color:#fff"><span class="aa" style="font-family:Inter;font-weight:600;letter-spacing:-0.04em">Aa</span><span class="sw"><i style="background:oklch(0.15 0.01 260);border-color:#444"></i><i style="background:oklch(0.45 0.018 260)"></i><i style="background:oklch(0.7 0.15 275)"></i></span></div><h3>Precise Product</h3><p>Hairline borders, restrained color, dense controls, first-class dark mode.</p><span class="for mono">Dev tools · SaaS · dashboards</span></div>
         <div class="dir"><div class="spec" style="background:oklch(0.98 0.01 85);color:oklch(0.22 0.015 60)"><span class="aa" style="font-family:'Instrument Serif'">Aa</span><span class="sw"><i style="background:oklch(0.98 0.01 85)"></i><i style="background:oklch(0.22 0.015 60)"></i><i style="background:oklch(0.42 0.12 25)"></i></span></div><h3>Editorial</h3><p>Serif display, warm paper, rules instead of cards, generous measure.</p><span class="for mono">Content · docs · portfolios</span></div>
@@ -539,7 +555,7 @@
 
   <section class="block">
     <div class="wrap">
-      <div class="head"><span class="n">07 / Tokens</span><div><h2>A closed set of values.</h2><p>When something “needs” 13px, pick 12 or 16. Consistency reads as quality. The skill ships ready-to-paste scales and a starter <code style="font:15px var(--mono)">tokens.css</code> with light and dark themes.</p></div></div>
+      <div class="head"><span class="n">Tokens</span><div><h2>A closed set of values.</h2><p>When something “needs” 13px, pick 12 or 16. Consistency reads as quality. The skill ships ready-to-paste scales and a starter <code style="font:15px var(--mono)">tokens.css</code> with light and dark themes.</p></div></div>
       <div class="tok">
         <div>
           <h3>Spacing · 4px base</h3>
@@ -576,7 +592,7 @@
 
   <section class="block">
     <div class="wrap">
-      <div class="head"><span class="n">08 / Review loop</span><div><h2>Assume there are three problems. Find them.</h2><p>Claude runs the critique against a screenshot, not the code — from a five-second squint test down to tap targets on a phone.</p></div></div>
+      <div class="head"><span class="n">Review loop</span><div><h2>Assume there are three problems. Find them.</h2><p>Claude runs the critique against a screenshot, not the code — from a five-second squint test down to tap targets on a phone.</p></div></div>
       <div class="review">
         <div>
           <ol class="checks">
@@ -606,7 +622,7 @@
 
   <section class="block" id="tested">
     <div class="wrap">
-      <div class="head"><span class="n">09 / Tested</span><div><h2>Same prompt, with and without the skill.</h2><p>Expressive and mobile briefs, each run once by plain Claude and once with the skill, then graded on objective checks. Both versions look strong at first glance — the difference shows up when something goes wrong. Open any page to scroll it yourself.</p></div></div>
+      <div class="head"><span class="n">Tested</span><div><h2>Same prompt, with and without the skill.</h2><p>Expressive and mobile briefs, each run once by plain Claude and once with the skill, then graded on objective checks. Both versions look strong at first glance — the difference shows up when something goes wrong. Open any page to scroll it yourself.</p></div></div>
       <h3 class="round"><span class="mono">Round 2 · expressive</span>Award-style pages: 31/31 with the skill, 28/31 without.</h3>
       <div class="cases">
         <article class="case">
@@ -692,7 +708,7 @@
 
   <section class="block" id="examples">
     <div class="wrap">
-      <div class="head"><span class="n">10 / Examples</span><div><h2>Eight reference pages to calibrate against.</h2><p>Complete single-file pages across all three modes, plus a mobile app. Claude studies them before building something similar — and so can you.</p></div></div>
+      <div class="head"><span class="n">Examples</span><div><h2>Eight reference pages to calibrate against.</h2><p>Complete single-file pages across all three modes, plus a mobile app. Claude studies them before building something similar — and so can you.</p></div></div>
       <div class="ex">
         <a href="examples/interactive-bench.html"><div class="shot"><img src="img/interactive-bench.png" alt="Proof sourdough formula bench: a green kitchen-scale dial set to 900 grams, a baker's percentage table with scrubbable numbers, and a lump of dough on a floured board" loading="lazy"></div><h3>Very interactive <svg class="i"><use href="#i-arrow"/></svg></h3><p>Everything is a control: spin the kitchen-scale dial and flick it, scrub any percentage, poke the dough to feel its hydration, drag the schedule until you're not shaping at 3 am. Undo with ⌘Z.</p><p class="d mono">Interaction · direct manipulation, physics</p></a>
         <a href="examples/mobile-app.html"><div class="shot"><img src="img/mobile-app.png" alt="Tidewise mobile app prototype in a phone frame with a tide curve" loading="lazy"></div><h3>Mobile app <svg class="i"><use href="#i-arrow"/></svg></h3><p>A scrubbable tide curve that moves the sea behind the screen, a sheet that follows the finger and settles on a spring, a row that becomes its detail view.</p><p class="d mono">Mobile · springs, gestures, shared element</p></a>
@@ -708,7 +724,7 @@
 
   <section class="block" id="sources">
     <div class="wrap">
-      <div class="head"><span class="n">11 / Sources</span><div><h2>Studied from the best work on the web.</h2><p>Every rule traces back to a source the skill cites, with a note on what to study in each — for principles, never to clone.</p></div></div>
+      <div class="head"><span class="n">Sources</span><div><h2>Studied from the best work on the web.</h2><p>Every rule traces back to a source the skill cites, with a note on what to study in each — for principles, never to clone.</p></div></div>
       <div class="src">
         <div><h3>Award-winning studios</h3><ul>
           <li><a href="https://locomotive.ca/"><b>Locomotive</b><span>Storytelling, typography, transitions</span></a></li>
@@ -741,44 +757,34 @@
 
   <section class="block" id="install">
     <div class="wrap">
-      <div class="head"><span class="n">12 / Install</span><div><h2>Two commands. Then ask for a UI.</h2><p>Claude Code loads skills from <code style="font:15px var(--mono)">~/.claude/skills</code> for every project, or from <code style="font:15px var(--mono)">.claude/skills</code> inside a single repo.</p></div></div>
+      <div class="head"><span class="n">Install</span><div><h2>Two commands. Then ask for a UI.</h2><p>Claude Code loads skills from <code style="font:15px var(--mono)">~/.claude/skills</code> for every project, or from <code style="font:15px var(--mono)">.claude/skills</code> inside a single repo.</p></div></div>
       <div class="inst">
         <div>
           <ol>
             <li><div><b>Get the skill</b><pre>git clone https://github.com/jaiparmani/ui-craft-skill</pre></div></li>
-            <li><div><b>Install it for all projects</b><pre>cp -r ui-craft-skill/frontend-design-excellence ~/.claude/skills/</pre><p>Or copy it into one project's <code style="font:13px var(--mono)">.claude/skills/</code> folder.</p></div></li>
+            <li><div><b>Install it for all projects</b><pre>mkdir -p ~/.claude/skills &amp;&amp; cp -r ui-craft-skill/frontend-design-excellence ~/.claude/skills/</pre><p>Or copy it into one project's <code style="font:13px var(--mono)">.claude/skills/</code> folder.</p></div></li>
             <li><div><b>Ask for any UI</b><p>“Build a pricing page”, “this form looks amateur”, “make the dashboard look professional” — the skill triggers on its own. Type <code style="font:13px var(--mono)">/frontend-design-excellence</code> to call it directly.</p></div></li>
           </ol>
         </div>
         <div>
 <pre class="tree"><b>frontend-design-excellence/</b>
-├── <b>SKILL.md</b>                <em>workflow + anti-slop list</em>
-├── references/
-│   ├── principles.md       <em>hierarchy, type, color</em>
-│   ├── tokens.md           <em>scales and CSS variables</em>
-│   ├── art-direction/directions.md       <em>seven directions</em>
-│   ├── components.md       <em>patterns and page recipes</em>
-│   ├── expressive.md       <em>award-level design</em>
-│   ├── motion.md           <em>six motion patterns</em>
-│   ├── interaction.md      <em>very interactive, iconic UI</em>
-│   ├── tech-stack.md       <em>GSAP, Motion, Lenis, 3D</em>
-│   ├── mobile.md           <em>native apps and mobile web</em>
-│   ├── mobile-expressive.md <em>crazy UI native to the phone</em>
-│   ├── ai-tells.md         <em>the second-generation AI look</em>
-│   ├── review-checklist.md <em>the critique loop</em>
-│   └── sources.md          <em>where it all comes from</em>
-├── examples/
-│   ├── dashboard.html
-│   ├── landing.html
-│   ├── settings-form.html
-│   ├── motion-launch.html
-│   ├── mobile-app.html
-│   ├── mobile-expressive.html
-│   ├── interactive-bench.html
-│   ├── ledger.html
-│   └── before-after.md
-├── assets/tokens.css
-└── evals/                  <em>test prompts + checks</em></pre>
+├── <b>SKILL.md</b>              <em>the workflow, kept short</em>
+├── references/           <em>loaded only when a job needs them</em>
+│   ├── foundations/      <em>brief, principles, tokens, states, AI tells</em>
+│   ├── art-direction/    <em>directions and 34 visual styles</em>
+│   ├── platforms/        <em>web, mobile, desktop, PWA, other screens</em>
+│   ├── product-patterns/ <em>commerce, data, media, work, health</em>
+│   ├── motion/           <em>timing, scroll, type, transitions</em>
+│   ├── interaction/      <em>gestures and direct manipulation</em>
+│   ├── three-dimensional/ <em>scenes, objects, shaders</em>
+│   ├── materials/        <em>glass, metal, paper, fabric</em>
+│   ├── typography/  assets/
+│   ├── accessibility/  performance/
+│   ├── quality-assurance/ <em>the critique loop</em>
+│   └── maintenance/      <em>sources, how to refresh</em>
+├── examples/             <em>finished pages and motion recipes</em>
+├── scripts/              <em>audit, screenshots, flows, links</em>
+└── evals/                <em>test prompts and checks</em></pre>
         </div>
       </div>
     </div>
