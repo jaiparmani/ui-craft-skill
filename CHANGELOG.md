@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.2 (2026-12-29)
+
+- VELOCITY and AURUM no longer freeze on a first visit, when no shaders are cached. In lab runs at desktop size the slowest tap while VELOCITY loaded fell from 4.6 s to 54 ms in Chromium (4x CPU slowdown) and from 12.8 s to 0.24 s in WebKit. VELOCITY shows its shoe sooner, then swaps in the see-through heel clip.
+- Correction: the figures under 2.0.1 were measured with shaders already cached. A first visit could still freeze for seconds.
+- The performance guide covers first-visit shader costs and how to test for them.
+
 ## 2.0.1 (2026-12-29)
 
 - The VELOCITY and AURUM demos answer taps while their 3D scene starts. The slowest tap during start-up, in lab runs with a 4x CPU slowdown, fell from about 1.5 s to 40 ms and from 0.7 s to 30 ms.

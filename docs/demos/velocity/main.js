@@ -215,7 +215,7 @@ async function begin() {
     while (holding) await new Promise((r) => setTimeout(r, 60)); // never swap the picture under a finger
     stage = st; window.__velocity = { stage: st, S, at: () => at };
     st.setFit(S.fit); st.onFrame = (f) => { if (holding) showDepth(f.depth); else if (at.i === 3) $('#holdFill').style.transform = `scaleX(${clamp(f.depth / 10)})`; leader(); };
-    c.addEventListener('painted', () => root.classList.add('gl'), { once: true }); measure(); hands(c);
+    c.addEventListener('painted', () => { root.classList.add('gl'); st.refine().catch((e) => console.info('keeping the plain clip', e)); }, { once: true }); measure(); hands(c);
     new IntersectionObserver(([e]) => st.show(e.isIntersecting)).observe(c); addEventListener('pagehide', (e) => { if (!e.persisted) st.destroy(); });
   } catch (err) { console.warn('3D view unavailable, showing stills', err); stage = null; flat(); }
 }

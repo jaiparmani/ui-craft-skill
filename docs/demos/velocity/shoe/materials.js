@@ -108,6 +108,6 @@ const BUILD = {
   tint: [() => phys({ roughness: 0.35, clearcoat: 0.4, clearcoatRoughness: 0.2 })],
 };
 const mats = new Map();
-export function material(zone, finish, lite, slot = '') { const k = `${zone}${finish}${slot}`; if (!mats.has(k)) mats.set(k, BUILD[zone][finish](lite)); return mats.get(k); }
+export function material(zone, finish, lite, slot = '') { const k = `${zone}${finish}${slot}${zone === 'clip' && lite ? 'plain' : ''}`; if (!mats.has(k)) mats.set(k, BUILD[zone][finish](lite)); return mats.get(k); }
 export const hexOf = (c) => COLORS[c].hex;
 export function disposeAll() { for (const m of mats.values()) m.dispose(); mats.clear(); for (const t of cache.values()) { t.normal.dispose(); t.map?.dispose(); } cache.clear(); }

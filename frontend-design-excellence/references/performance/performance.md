@@ -60,9 +60,12 @@ const shoe = await gently(buildShoe());   // function* buildShoe() { ... yield; 
 ```
 
 - `scheduler.yield()` resumes ahead of waiting timers and messages, so a long job built on it still starves the rest of the page. The long-task count will read zero anyway. Time real taps during start-up, not only long tasks.
-- Compile shaders one material at a time (`renderer.compile(mesh, camera, scene)`), then `await renderer.compileAsync(scene, camera)`, before the first frame.
+- **Test with no shader cache.** Browsers keep compiled shaders, so your second run hides the worst freeze of a first visit. To defeat the cache in a test, wrap `shaderSource` and rename a variable differently on each load.
+- Compile every program before it is drawn: `renderer.compile(mesh, camera, scene)` per mesh, then `await renderer.compileAsync(scene, camera)`. That covers the screen only. A material drawn into a render target (shadows, transmission, post-processing) needs a second program: call `setRenderTarget(target)` around `compile`. Count `linkProgram` calls to see what you missed.
+- `transmission` draws the scene twice with separate programs. Show a plain material first and swap the clear one in when it is ready.
+- Without `KHR_parallel_shader_compile`, asking a program anything waits for it. Use `fenceSync` and poll `clientWaitSync(sync, 0, 0)` on a timer. Some drivers finish a shader at its first draw, so draw each mesh once off screen, one at a time.
 - Assume the user acts meanwhile: read their choices when the scene is ready, not when it started, and do not swap the poster under a finger.
-- Working code: `docs/demos/velocity/pace.js` in the repository. In lab runs (4x CPU slowdown) the slowest tap during start-up fell from about 1.5 s to 40 ms, and the scene was ready no later.
+- Working code: `docs/demos/velocity/pace.js` and `warm.js` in the repository. In lab runs of a first visit at desktop size, the slowest tap while the shoe loaded fell from 4.6 s to 54 ms in Chromium (4x CPU slowdown) and from 12.8 s to 0.24 s in WebKit.
 
 **CLS:** unsized images, embeds and ads (set `width`/`height` or `aspect-ratio`); late banners (reserve space or overlay); font swap (metric overrides); content inserted above the reader. Shifts within 500ms of a tap, click or key do not count; scrolling does not excuse them. Score is the worst session window (gaps under 1s, max 5s).
 

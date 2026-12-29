@@ -1,5 +1,6 @@
 // The light: a black room with softboxes, baked once into the reflection map. Metal shows this room and nothing else.
 import * as THREE from 'three';
+import { compile, environment } from './warm.js';
 
 const V = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }';
 function panel(w, h, pos, color, k, { fall = 0.12, gx = 0, gy = 0, look = [0, 0, 0] } = {}) {
@@ -11,7 +12,7 @@ function panel(w, h, pos, color, k, { fall = 0.12, gx = 0, gy = 0, look = [0, 0,
   const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(...pos); p.lookAt(...look); return p;
 }
 
-export function studioEnv(renderer, size) {
+export async function studioEnv(renderer, size) {
   const s = new THREE.Scene();
   const room = new THREE.Mesh(new THREE.SphereGeometry(30, 48, 32), new THREE.ShaderMaterial({
     side: THREE.BackSide, toneMapped: false, vertexShader: 'varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
@@ -28,9 +29,7 @@ export function studioEnv(renderer, size) {
   s.add(panel(5, 9, [-10, 2, -5], [0.98, 0.99, 1], 1.5, { gy: 0.8, fall: 0.3 }));           // edge light from behind, for parts seen side on
   s.add(panel(4, 8, [10, 1, -5], [1, 0.96, 0.9], 0.9, { gy: 0.8, fall: 0.3 }));
   s.add(panel(2.2, 2.6, [4.6, -3.4, 11], [1, 0.97, 0.92], 0.9, { fall: 0.45 }));            // small fill, low right
-  const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromScene(s, 0, 0.1, 60, { size });
-  pm.dispose(); s.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
-  return rt;
+  return environment(renderer, s, { near: 0.1, far: 60, size });
 }
 
 // The bench mat fills the frame behind the watch. It is printed in centimetres at the same scale as the watch in front of it.
@@ -72,6 +71,8 @@ export class Bench {
     }));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = -100;
   }
+  // the shaders `shadow` needs, compiled ahead of time
+  async warm(renderer, scene, geo) { await compile(renderer, scene, this.cam, [[geo, this.flat]], this.a); await compile(renderer, this.fsScene, this.cam0 ??= new THREE.Camera(), [[geo, this.blur]], this.a); }
   shadow(renderer, scene, center, lift) {
     const { x, y, z } = center, vis = this.mesh.visible, env = scene.environment;
     this.cam.position.set(x, y, z + 30); this.cam.layers.set(1); this.cam.updateMatrixWorld();

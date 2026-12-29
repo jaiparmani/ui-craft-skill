@@ -6,6 +6,7 @@ import { LAYERS, buildWatch } from './watch.js';
 import { APART, RADIUS, STACK, pose } from './story.js';
 import { click } from './sound.js';
 import { gently, pause } from './pace.js';
+import { compile, rehearse } from './warm.js';
 
 export async function start(page) {
   const { S, $, $$, root, say, turnCrown, stored, swing, beat, clock, progress, chrome, fades } = page;
@@ -16,7 +17,7 @@ export async function start(page) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
   await pause(); setTaps(q.high ? 4 : 2);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 0.12, 90);
-  const envSize = q.high ? 1024 : 256; let env = studioEnv(renderer, envSize); scene.environment = env.texture;
+  const envSize = q.high ? 1024 : 256; let env = await studioEnv(renderer, envSize); scene.environment = env.texture;
   await pause(); const bench = new Bench(q.high ? 512 : 256); scene.add(bench.mesh);
   const watch = await gently(buildWatch(q)), mv = watch.mv; scene.add(watch.root); if (renderer.getContext().isContextLost()) throw new Error('the graphics context was lost');
   await pause(); const key = new THREE.DirectionalLight(0xfff6e8, 0.8), rim = new THREE.DirectionalLight(0xe6f0ff, 0.45); key.position.set(-4, 7, 7); rim.position.set(6, 2, 4); scene.add(key, rim);
@@ -134,7 +135,7 @@ export async function start(page) {
   }
 
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; root.classList.remove('live'); });
-  canvas.addEventListener('webglcontextrestored', () => { env.dispose(); env = studioEnv(renderer, envSize); scene.environment = env.texture; lost = false; wake(); });
+  canvas.addEventListener('webglcontextrestored', async () => { env.dispose(); env = await studioEnv(renderer, envSize); scene.environment = env.texture; lost = false; wake(); });
   document.addEventListener('visibilitychange', () => { last = performance.now(); wake(); }); addEventListener('scroll', wake, { passive: true });
   addEventListener('pagehide', (e) => { if (e.persisted) return; bench.dispose(); env.dispose(); scene.traverse((o) => o.geometry?.dispose()); renderer.dispose(); });
 
@@ -146,9 +147,9 @@ export async function start(page) {
   api.info = () => ({ pr, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, high: q.high }); api.watch = watch; api.scene = scene; window.aurum = api;
   // everything the first frame needs, done bit by bit: shaders, bounds, uploads, the shadow under the watch
   await pause(); clock(new Date()); const P0 = pose(clamp(progress().t, 0, 5.9999), tall); layout(P0, 0, 0, new Date());
-  const seenMats = new Set(), solids = []; scene.traverse((o) => { if (o.isMesh) solids.push(o); });
-  for (const o of solids) { await pause(); if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (!seenMats.has(o.material)) { seenMats.add(o.material); renderer.compile(o, cam, scene); for (const t of [o.material.map, o.material.alphaMap]) if (t) { await pause(); renderer.initTexture(t); } } }
-  await pause(); try { await renderer.compileAsync(scene, cam); } catch { /* compiled on first draw instead */ }
-  await pause(); bench.shadow(renderer, scene, watch.root.position, P0.lift);
+  const solids = [], first = new Map(); scene.traverse((o) => { if (o.isMesh) { solids.push(o); if (!first.has(o.material)) first.set(o.material, o.geometry); } });
+  for (const o of solids) { await pause(); if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); for (const t of [o.material.map, o.material.alphaMap]) if (t) { await pause(); renderer.initTexture(t); } }
+  await compile(renderer, scene, cam, [...first].map(([m, g]) => [g, m])); await rehearse(renderer, scene, cam, solids);
+  await bench.warm(renderer, scene, bench.mesh.geometry); await pause(); bench.shadow(renderer, scene, watch.root.position, P0.lift);
   page.ready(api); requestAnimationFrame((t) => { last = t; frame(t); });
 }

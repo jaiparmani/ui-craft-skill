@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { buildShoe } from './shoe/parts.js';
 import { yBottom, clamp, lerp, smooth, bump, outline } from './shoe/form.js';
 import { gently, pause } from './pace.js';
+import { compile, environment, rehearse } from './warm.js';
 import { material, depthMaterial, drawTiles, shared, hexOf, disposeAll } from './shoe/materials.js';
 import { ZONES, FOAMS } from './shoe/data.js';
 
@@ -20,13 +21,13 @@ export async function createStage(canvas, { lite = false, reduced = false, onLos
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(FOV, 1, 60, 9000);
 
   // --- light: a tent of soft boxes, a key, and a bounce that takes the colour of the ground behind the shoe
-  const envMap = () => {
+  const envMap = async () => {
     const s = new THREE.Scene(), box = (w, h, x, y, z, v) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
     s.background = new THREE.Color(0.34, 0.35, 0.37);
     box(9, 6, -1, 8, 2, 5.2); box(3, 8, -9, 3, 3, 3.4); box(1.4, 9, 9, 3, -2, 5.0); box(12, 1.2, 0, 2.5, 10, 2.2); box(12, 3, 0, 4, -10, 2.4); box(30, 30, 0, -6, 0, 0.22);
-    const p = new THREE.PMREMGenerator(gl), t = p.fromScene(s, 0.02).texture; p.dispose(); s.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); return t;
+    return (await environment(gl, s, { blur: 0.02 })).texture;
   };
-  await pause(); scene.environment = envMap(); scene.environmentIntensity = 0.62;
+  await pause(); scene.environment = await envMap(); scene.environmentIntensity = 0.62;
   const key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(-230, 640, 330); key.castShadow = true; key.shadow.mapSize.setScalar(1024); key.shadow.radius = 6; key.shadow.bias = -0.0005; key.shadow.normalBias = 2.2; key.shadow.intensity = 0.62;
   Object.assign(key.shadow.camera, { left: -260, right: 260, top: 300, bottom: -260, near: 100, far: 1400 }); scene.add(key, key.target); key.target.position.set(0, 60, 0); shared.uKey.value.copy(key.position).normalize();
   const bounce = new THREE.HemisphereLight(0x000000, 0xffffff, 0.9); scene.add(bounce);
@@ -63,14 +64,15 @@ export async function createStage(canvas, { lite = false, reduced = false, onLos
   lanes.renderOrder = 0; blob.renderOrder = 1; catcher.renderOrder = 1;
 
   // --- colour and finish
-  let fit = null; const wipes = new Map(), glow = new Map(), tmpC = new THREE.Color();
+  // The see-through heel clip draws the whole scene twice, with its own shaders. The shoe appears with a plainer clip, and `refine` swaps the real one in.
+  let fit = null, plain = true; const wipes = new Map(), glow = new Map(), tmpC = new THREE.Color();
   const paint = (m, hex, quick) => { const u = m.userData.u; tmpC.set(hex); if (u.uB.value.equals(tmpC) && u.uWipe.value > 0) return; u.uA.value.copy(u.uB.value); u.uB.value.copy(tmpC); u.uWipe.value = quick || reduced ? 420 : -20; if (!quick && !reduced) wipes.set(u, 0); };
   function setFit(next) {
     const first = !fit; ZONES.forEach((z, i) => {
       const [f, c] = next[i], swap = first || fit[i][0] !== f; if (!swap && fit[i][1] === c) return;
       for (const p of z.parts) {
         if (p === 'eyelets') { if (first) { mesh[p].material = material('tint', 0, lite); paint(mesh[p].material, '#25292e', true); } continue; }
-        const slot = p === 'foamLow' ? 'low' : '', mm = p === 'mark' ? material('clip', 2, lite, 'mark') : material(z.id, f, lite, slot);
+        const slot = p === 'foamLow' ? 'low' : '', mm = p === 'mark' ? material('clip', 2, true, 'mark') : material(z.id, f, z.id === 'clip' ? plain : lite, slot);
         let hex = hexOf(c); if (slot) hex = '#' + new THREE.Color(hex).lerp(new THREE.Color('#8d969b'), 0.16).getHexString();
         const fresh = mesh[p].material !== mm; mesh[p].material = mm; paint(mm, hex, first || (fresh && p !== 'mark'));
       }
@@ -148,14 +150,29 @@ export async function createStage(canvas, { lite = false, reduced = false, onLos
     return { part: h.object.name, zone: zoneOf[h.object.name] ?? 0, p, n };
   }
   const aim = (h) => { shared.uPress.value.set(h.p.x, h.p.y, h.p.z, press.depth); shared.uPressN.value.set(h.n.x, h.n.y, h.n.z, 20); };
+  const side2 = new THREE.WebGLRenderTarget(4, 4); // stands in for the pictures drawn off screen: the shadow, and what shows through the clip
   const api = {
     // everything the first frame needs, done bit by bit: textures, bounds, shaders, uploads
     async prepare(fit) {
       for (const [i, z] of ZONES.entries()) await gently(drawTiles(z.id, fit[i][0])); await gently(drawTiles('lining', 0)); if (!painted) setFit(fit);
     },
     async warm() {
-      for (const m of Object.values(mesh)) { await pause(); gl.compile(m, cam, scene); for (const t of [m.material.normalMap, m.material.map]) if (t) { await pause(); gl.initTexture(t); } }
-      await pause(); await gl.compileAsync(scene, cam); if (gl.getContext().isContextLost()) throw new Error('the graphics context was lost');
+      for (const m of Object.values(mesh)) for (const t of [m.material.normalMap, m.material.map]) if (t) { await pause(); gl.initTexture(t); }
+      await compile(gl, scene, cam, Object.values(mesh).concat(lanes, blob, catcher).map((m) => [m.geometry, m.material]));
+      for (const side of [THREE.BackSide, THREE.DoubleSide]) { depth.side = side; await compile(gl, scene, cam, [[mesh.knit.geometry, depth]], side2); }
+      if (!painted) { step(0); place(); await rehearse(gl, scene, cam, Object.values(mesh).concat(lanes, blob, catcher)); }
+      if (gl.getContext().isContextLost()) throw new Error('the graphics context was lost');
+    },
+    // after the shoe is on screen: the clear clip, then every other finish, so choosing one never waits for a shader
+    async refine() {
+      const all = []; for (const z of ZONES) for (let f = 0; f < 3; f++) { await gently(drawTiles(z.id, f)); if (dead) return; const m = material(z.id, f, lite), slot = z.id === 'foam' ? material('foam', f, lite, 'low') : null; for (const x of [m, slot]) if (x) { all.push([mesh[z.parts[0]].geometry, x]); } }
+      if (!lite) {
+        const now = Object.values(mesh).concat(lanes, blob, catcher).filter((m) => m.name !== 'clip').map((m) => [m.geometry, m.material]);
+        await compile(gl, scene, cam, [[mesh.clip.geometry, material('clip', fit[2][0], false)]]); if (dead) return; await compile(gl, scene, cam, now, side2); if (dead) return;
+        await rehearse(gl, scene, cam, Object.values(mesh).concat(lanes, blob, catcher), side2, mesh.clip); if (dead) return;
+        plain = false; const [f, c] = fit[2]; mesh.clip.material = material('clip', f, false); paint(mesh.clip.material, hexOf(c), true); wake();
+      }
+      await compile(gl, scene, cam, all); if (dead) return; if (!lite) await compile(gl, scene, cam, all.filter(([, m]) => !m.transmission), side2); side2.dispose(); api.refined = true;
     },
     setFit, pulse, wake, hit, resize, user, views: VIEWS, zoneOf,
     set onFrame(f) { onFrame = f; },
@@ -179,7 +196,7 @@ export async function createStage(canvas, { lite = false, reduced = false, onLos
     destroy() { dead = true; cancelAnimationFrame(raf); for (const g of [...Object.values(geo), ...Object.values(probeGeo)]) g.dispose?.(); disposeAll(); scene.environment.dispose(); gl.dispose(); },
   };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; visible = false; onLost?.(); });
-  canvas.addEventListener('webglcontextrestored', () => { scene.environment = envMap(); visible = true; onRestored?.(); wake(); });
+  canvas.addEventListener('webglcontextrestored', async () => { scene.environment = await envMap(); visible = true; onRestored?.(); wake(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else wake(); });
   return api;
 }
