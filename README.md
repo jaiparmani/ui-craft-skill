@@ -8,6 +8,12 @@ A [Claude Code](https://claude.com/claude-code) skill that makes Claude build fr
 
 | Page | What it shows |
 |---|---|
+| [AURUM watch](https://jaiparmani.github.io/ui-craft-skill/demos/aurum/) | Wind a mechanical watch by hand; the movement stores the hours. WebGL, scroll scenes, sound |
+| [VELOCITY shoe](https://jaiparmani.github.io/ui-craft-skill/demos/velocity/) | Set up a running shoe part by part on a live 3D model |
+| [PRISM desktop](https://jaiparmani.github.io/ui-craft-skill/demos/prism/) | A desktop made of cut glass: drag the sun and every window bends the light again |
+| [NOCTURNE player](https://jaiparmani.github.io/ui-craft-skill/demos/nocturne/) | A record player with eight original pieces; installs and works offline |
+| [ATLAS](https://jaiparmani.github.io/ui-craft-skill/demos/atlas/) | One question for a portfolio: what would hurt me most? Pull a border to try another mix. |
+| [PULSE](https://jaiparmani.github.io/ui-craft-skill/demos/pulse/) | A strength log you load like a bar: plates on, set done, rest. |
 | [Tidewise mobile app](https://jaiparmani.github.io/ui-craft-skill/examples/mobile-app.html) | Native-feeling app prototype: scrub the tide curve, drag the sheet, tap a spot |
 | [Proof interactive bench](https://jaiparmani.github.io/ui-craft-skill/examples/interactive-bench.html) | Very interactive: spin the scale dial, scrub any number, poke the dough, drag the bake schedule, undo with ⌘Z |
 | [Encore expressive app](https://jaiparmani.github.io/ui-craft-skill/examples/mobile-expressive.html) | "Crazy" but native mobile: tilt the foil ticket, pull the stub until it rips into your pile, flick the deck |

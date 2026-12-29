@@ -19,6 +19,7 @@ The skill keeps its name, install path and trigger, so installing over an older 
 **Changed**
 - `SKILL.md` is shorter and routes to two to four references per job instead of loading everything.
 - The bundled examples were repaired after an audit: contrast, focus, target size, overflow.
+- The rubber-band formula in the interaction guide and one example was missing a factor, so a drag past its limit met no resistance at first. Fixed.
 
 **Moved**
 - All reference files, from `references/*.md` to topic folders. Links to individual files from outside need updating.

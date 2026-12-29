@@ -54,6 +54,10 @@ Crop into details at full resolution (edges of glass, thin 3D parts, small text)
 
 Write flows for every primary control: at least one drag, one keyboard-only path and one reload.
 
+**Run the main loop to its end.** Finish the workout, empty the cart, play the last track. A control can work on every step but the last: one demo disabled its Next button after the final set, and only a full run found it.
+
+**Wait for the result, not for a time.** A fixed wait that passes on your machine fails on a slower one. Poll for the outcome with a generous limit, and if a check still fails there, try it by hand before calling it a slow machine.
+
 ```json
 {
   "add an expense": [

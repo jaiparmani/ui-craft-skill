@@ -324,7 +324,7 @@
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   const $ = s => document.querySelector(s);
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const rubber = (over, dim) => (over * dim) / (dim + over * 0.55);
+  const rubber = (over, dim) => (over * 0.55 * dim) / (dim + over * 0.55);
   const capture = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch {} };
 
   // ---------- time ----------

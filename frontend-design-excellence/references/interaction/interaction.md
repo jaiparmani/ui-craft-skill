@@ -110,7 +110,7 @@ Iconic ≠ novel for its own sake. Test: *does it make the core job faster, clea
 
 - **Springs, not durations, for anything the user touched.** Interruptible, velocity-aware. Good defaults: snappy UI `stiffness 400, damping 30`; playful `180 / 14`; heavy object `260 / 34`. Motion: `transition={{ type: 'spring', stiffness, damping }}`. Vanilla: a 10-line spring integrator (§9).
 - **Track velocity** over the last ~80ms of pointer samples; on release, pass it to the spring or to momentum decay (`v *= 0.95` per frame at 60fps; snap when `|v| < 0.05`). Project the landing point (`x + v * 0.2s`) to choose the snap target, as iOS does.
-- **Rubber-banding** past limits: `offset = limit + (over * dim) / (dim + over * 0.55)` (iOS formula). Never hard-stop a drag.
+- **Rubber-banding** past limits: `offset = limit + (over * 0.55 * dim) / (dim + over * 0.55)` (the UIScrollView formula: it resists from the first pixel). Never hard-stop a drag.
 - **Detents**: snap values to meaningful steps (whole grams, 5-minute marks, 0/25/50/75/100%) with a visible tick and `navigator.vibrate?.(8)` on supporting phones.
 - **Press feedback on pointerdown**, release on pointerup; a 100ms press animation that waits for click feels laggy.
 - **Lift on grab**: scale 1.03, a deeper shadow, slight rotation by drag velocity (`rotate = vx * 0.02deg`, clamped) — objects feel like they have mass.
@@ -179,7 +179,7 @@ el.addEventListener('pointerdown', e => {
   el.addEventListener('pointerup', up, { once: true });
   el.addEventListener('pointercancel', up, { once: true });
 });
-const rubber = (over, dim) => (over * dim) / (dim + over * 0.55);
+const rubber = (over, dim) => (over * 0.55 * dim) / (dim + over * 0.55);
 ```
 Use `touch-action: none` on the dragged element only (or `pan-y` for horizontal drags inside a vertical page), never on `body`.
 
