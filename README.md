@@ -24,6 +24,8 @@ A [Claude Code](https://claude.com/claude-code) skill that makes Claude build fr
 | [Settings form](https://jaiparmani.github.io/ui-craft-skill/examples/settings-form.html) | Forms done right |
 | [With vs without the skill](https://jaiparmani.github.io/ui-craft-skill/#tested) | The same prompts built by plain Claude and with the skill, side by side |
 
+The demos were operated with automated tests in Chromium, and loaded and checked in Firefox and WebKit at desktop and phone sizes. They have not been tested on real phones.
+
 ## What it does
 
 The skill decides before it draws. It works out the product, the audience, the one main action, the platform and how bold to be (six steps from restrained to maximum), then follows this loop:
