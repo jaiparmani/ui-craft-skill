@@ -71,7 +71,7 @@ Always for Screen and Showpiece: `references/foundations/ai-tells.md` (the tells
 - **Each platform composed on purpose.** A phone layout is its own design with thumb reach; a desktop layout uses its width, keyboard and pointer.
 - **Motion has a cause.** Something the user did, or one opening moment. Interruptible, reversible, springs for anything touched.
 
-**Floors, not options** (whatever the style): WCAG 2.2 AA contrast; visible focus; full keyboard path; a button for every gesture; 44px touch targets, 24px minimum elsewhere; zoom allowed; reduced motion complete and still handsome; content readable without JavaScript where the page is a document; no scroll-jacking, unskippable intro or broken Back; a designed fallback for every WebGL scene; nothing presented as real, photographed or measured that is not.
+**Floors, not options** (whatever the style): WCAG 2.2 AA contrast; visible focus; full keyboard path; a button for every gesture; 44px touch targets, 24px minimum elsewhere, a lone text link or email address included; inputs and selects at 16px or more on phones (smaller makes iOS zoom); an `aria-label` begins with the words on the control; zoom allowed; reduced motion complete and still handsome; content readable without JavaScript where the page is a document; no scroll-jacking, unskippable intro or broken Back; a designed fallback for every WebGL scene; nothing presented as real, photographed or measured that is not.
 
 ## 5. Look, use, criticise, fix
 
