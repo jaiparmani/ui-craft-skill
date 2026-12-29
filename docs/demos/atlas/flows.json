@@ -25,7 +25,7 @@
   "period drives every view": [
     {"eval": "document.querySelector(innerWidth<700?'[data-view=time]':'#t-contrib').click(); true"}, {"wait": 300},
     {"changes": ["#timeSum", {"click": "[data-p='1y']"}]}, {"text": ["#timeSub", "24 Dec 2025"]},
-    {"changes": ["#conSub", {"drag": ["#hA", {"dx": -60}]}]}, {"changes": ["#hB", {"press": "Tab"}]}
+    {"changes": ["#conSub", {"drag": ["#hA", {"dx": -60}]}]}, {"focus": "#hB"}, {"changes": ["#timeSub", {"press": "ArrowLeft"}]}
   ],
   "table: filter, bad term, empty, sort, currency": [
     {"eval": "document.querySelector(innerWidth<700?'[data-view=holdings]':'#t-holdings').click(); true"}, {"wait": 300},
@@ -42,6 +42,6 @@
     {"click": "#sampleBtn"}, {"wait": 3500}, {"text": ["#gridCount", "500 holdings"]}, {"eval": "document.querySelectorAll('#gridBody tr').length<80"}, {"click": "#sampleBtn"}, {"wait": 900}, {"text": ["#gridCount", "30 holdings"]}
   ],
   "theme and display currency persist": [
-    {"click": "[data-act=theme]"}, {"press": "Control+k"}, {"fill": ["#palQ", "japanese yen"]}, {"press": "Enter"}, {"wait": 400}, {"text": ["#statusText", "¥"]}, {"reload": true}, {"text": ["#statusText", "¥"]}, {"eval": "document.documentElement.dataset.theme==='night'"}
+    {"click": "[data-act=theme]"}, {"press": "Control+k"}, {"fill": ["#palQ", "values in japanese yen"]}, {"press": "Enter"}, {"wait": 400}, {"text": ["#statusText", "¥"]}, {"reload": true}, {"text": ["#statusText", "¥"]}, {"eval": "document.documentElement.dataset.theme==='night'"}
   ]
 }

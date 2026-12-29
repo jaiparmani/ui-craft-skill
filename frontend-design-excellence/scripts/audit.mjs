@@ -68,6 +68,10 @@ try {
     if (axe) {
       await page.evaluate(axe);
       const r = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }));
+      // axe cannot see the shapes behind SVG text: it compares with the page background. Those need eyes, not a verdict.
+      const inSvg = await page.evaluate((t) => t.filter((q) => { try { return document.querySelector(q)?.closest('svg'); } catch { return false; } }), r.violations.filter((v) => v.id === 'color-contrast').flatMap((v) => v.nodes.map((n) => n.target.join(' '))));
+      const c = r.violations.find((v) => v.id === 'color-contrast');
+      if (inSvg.length) { c.nodes = c.nodes.filter((n) => !inSvg.includes(n.target.join(' '))); add('warn', 'svg-text-contrast', where, `${inSvg.length} text(s) over shapes: check by eye`); if (!c.nodes.length) r.violations = r.violations.filter((v) => v !== c); }
       for (const v of r.violations) add(['serious', 'critical'].includes(v.impact) ? 'fail' : 'warn', 'axe:' + v.id, where, `${v.nodes.length} node(s): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ') + (n.any[0]?.data?.contrastRatio ? ` ${n.any[0].data.contrastRatio}:1` : '')).join('; ')}`);
     }
     await ctx.close();

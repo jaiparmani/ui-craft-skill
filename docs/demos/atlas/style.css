@@ -121,8 +121,8 @@ main { display: grid; gap: 14px; padding: 14px 16px; } .mapsec, .timesec, .side,
   body { font-size: 15px; } main { grid-template-columns: minmax(0, calc(100% - var(--split, 42) * 1.33%)) 9px minmax(0, 1fr); } .js .side { display: grid; grid-template-columns: 440px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 0 28px; } .side .read { grid-area: 1 / 1; margin-bottom: 14px; } .js #p-shocks { grid-area: 2 / 1 / 4; } .js .tabs { grid-area: 1 / 2; align-self: start; margin-bottom: 10px; } .js .panel:where(:not(#p-shocks)) { grid-area: 1 / 2 / 4; margin-top: 46px; } #answer { font-size: 19px; }
 }
 @media (min-width: 2500px) {
-  main { grid-template-columns: minmax(0, calc(100% - var(--split, 42) * 1.36%)) 9px minmax(0, 1fr); } .js .side { grid-template-columns: minmax(430px, .85fr) minmax(560px, 1.2fr) minmax(460px, 1fr); grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1.55fr); gap: 0 32px; }
-  .js .side .read { margin-bottom: 16px; } .js #p-shocks.open { grid-area: 2 / 1 / 5; } .js .panel:where(:not(#p-shocks)) { margin: 0; } .js #p-holdings.open { grid-area: 1 / 2 / 4; margin-bottom: 20px; } .js #p-scen.open { grid-area: 4 / 2; } .js #p-contrib.open { grid-area: 1 / 3 / 3; margin-bottom: 20px; } .js #p-risk.open { grid-area: 3 / 3 / 5; } }
+  main { grid-template-columns: minmax(0, calc(100% - var(--split, 42) * 1.36%)) 9px minmax(0, 1fr); } .js .side { grid-template-columns: minmax(390px, .85fr) minmax(500px, 1.2fr) minmax(420px, 1fr); grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1.55fr); gap: 0 32px; }
+  .js .side .read { margin-bottom: 16px; } .js #p-shocks.open { grid-area: 2 / 1 / 5; } .js .panel:where(:not(#p-shocks)) { margin: 0; } .js #p-holdings.open { grid-area: 1 / 2 / 4; margin-bottom: 20px; } .js #p-scen.open { grid-area: 4 / 2; } .js #p-contrib.open { grid-area: 1 / 3 / 3; margin-bottom: 20px; } .js #p-risk.open { grid-area: 3 / 3 / 5; }
 }
 @media (max-width: 1099px) { .top { flex-wrap: wrap; gap: 0 14px; padding-block: 4px; } .sample { display: none; } }
 

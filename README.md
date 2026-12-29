@@ -19,18 +19,25 @@ A [Claude Code](https://claude.com/claude-code) skill that makes Claude build fr
 
 ## What it does
 
-First the skill picks a **mode**: Product UI (apps, dashboards, forms), Premium marketing (product and launch pages), or Expressive (portfolios, studio and campaign sites). Interactivity is a third axis: when you ask for UI that is "interactive", "playful" or "iconic" (and on every marketing or expressive page) the main object on screen becomes the control — drag, scrub, spin or flick it, with springs that carry your velocity, live updates while you drag, undo everywhere, one named signature interaction, and a button and key for every gesture. Platform is a second axis: for phones it also applies mobile rules (native skeleton with a branded skin, thumb-first layout, springs that follow the finger, shared-element transitions, meaningful haptics, simulator screenshots); for expressive phone UI it goes further — a signature gesture driven by the finger, tilt or the user's data, physics with weight, haptic choreography and GPU shaders, inside calm native structure. Then it follows six steps:
+The skill decides before it draws. It works out the product, the audience, the one main action, the platform and how bold to be (six steps from restrained to maximum), then follows this loop:
 
-1. **Brief.** Audience, the one primary action, density, a single named visual style, and an anti-template pass: name the generic version, borrow a real-world material, commit to three departures (one structural), write the copy first. Expressive work adds a concept and one signature moment.
-2. **Tokens.** A closed set of spacing, type, color, radius, shadow and motion values.
-3. **Hierarchy.** Size, weight, spacing and contrast first, color last. Every state designed.
-4. **Motion plan.** Only motion that shows hierarchy, creates continuity or rewards interaction, built with the right tool: CSS, GSAP, Motion, Lenis, Three.js/React Three Fiber or Lottie.
-5. **Render & critique.** Screenshot at 1440, 1024 and 390px, at several scroll positions and with reduced motion; run the checklist; fix; repeat.
-6. **Report.** Briefly.
+1. **Decide.** Name the generic version of the request and refuse it. Pick a real-world material, three departures from the template, and one signature interaction.
+2. **Load only what the job needs.** `SKILL.md` is short and points to two to four reference files per job.
+3. **Build.** Riskiest part first, closed token sets, few words, every visible control working, every state designed.
+4. **Look, use, criticise, fix.** It screenshots the page at several sizes, operates it, and runs an accessibility and layout audit. Models cannot judge a UI from its source code, so this step matters most.
+5. **Report.** What was checked, and what was not.
 
-Step 5 is the one that matters: models can't judge a UI from its source code.
+What the references cover:
 
-It also includes a catalog of "AI look" tells, including the newer, tasteful-looking ones (dark bento cards, one electric blue, Geist/Inter, eyebrow labels, launch-voice copy, motion on every element), an anti-template pass that runs before any code, an AI-look audit that runs on screenshots, nine visual directions, a reference library of award-winning and premium sites (Locomotive, Active Theory, Resn, Bruno Simon, Apple, Linear, Stripe, Raycast, Godly, Awwwards, Codrops, Minimal Gallery) with what to study in each, recipes for six motion patterns, a tech-stack guide, design tokens, component patterns, a mobile guide with SwiftUI, Jetpack Compose, React Native/Expo and Flutter recipes, an expressive-mobile guide (14 native-only signature moments, matched spring values across frameworks, Metal/AGSL/Skia/Flutter shaders, Core Haptics and vibration choreography, 120Hz performance, the "crazy" mobile template), an interaction guide (the three laws of very interactive UI, a direct-manipulation pattern catalog, how to design an iconic signature interaction, spring/velocity/rubber-band/detent recipes, keyboard paths, the "interactive" template and an interaction audit), a review checklist, and eight complete example pages (including a very interactive sourdough formula bench, a native-feeling mobile app prototype and an expressive "crazy but native" one).
+| Area | Contents |
+|---|---|
+| Platforms | Web, PWA, iOS, Android, Flutter, React Native, desktop apps, tablets, foldables, ultrawide, kiosk, TV |
+| Styles | 34 visual styles, with what each is for and how it goes wrong |
+| Motion | Timing, scroll stories, type and SVG, page transitions, and a page of working recipes |
+| 3D and materials | three.js scenes, believable objects, shaders, glass, metal, paper, fabric |
+| Products | Commerce, finance and data, media and social, work, learning, health; loading, empty, error and offline states |
+| Type and assets | Typography, Hindi and other scripts, right-to-left, photos, icons, licences |
+| Floors | WCAG 2.2 AA, performance budgets, five quality tiers |
 
 ## Install
 
@@ -39,24 +46,41 @@ git clone https://github.com/jaiparmani/ui-craft-skill
 ```
 
 ```bash
-cp -r ui-craft-skill/frontend-design-excellence ~/.claude/skills/
+mkdir -p ~/.claude/skills && cp -r ui-craft-skill/frontend-design-excellence ~/.claude/skills/
 ```
 
+Updating from an older copy: delete `~/.claude/skills/frontend-design-excellence` first, because reference files moved into subfolders. For one project only, copy the folder into that project's `.claude/skills/` instead.
+
 Then ask Claude Code for any UI. The skill triggers on its own, or type `/frontend-design-excellence`.
+
+## Checking a page yourself
+
+The scripts need [Playwright](https://playwright.dev) and add nothing to your project:
+
+```bash
+npm install --prefix ~/.fde-tools playwright axe-core && npx --prefix ~/.fde-tools playwright install chromium
+```
+
+```bash
+FDE_PLAYWRIGHT=~/.fde-tools node frontend-design-excellence/scripts/audit.mjs page.html
+```
 
 ## Repository layout
 
 | Path | What it is |
 |---|---|
-| `frontend-design-excellence/` | The skill itself: `SKILL.md`, `references/`, `examples/`, `assets/`, `evals/` |
+| `frontend-design-excellence/` | The skill itself: `SKILL.md`, `references/`, `examples/`, `scripts/`, `evals/` |
 | `docs/` | The GitHub Pages website |
+| `upgrade/` | Working notes for version 2: audit, contracts, progress |
 | `frontend-design-excellence-workspace/` | Test runs comparing Claude with and without the skill (open `review.html`) |
 
 ## Sources
 
-The guidance draws on *Refactoring UI*, *Practical Typography*, Laws of UX, WCAG 2.2, Apple HIG, Material 3, Vercel Geist, Radix, shadcn/ui, and products known for design quality such as Linear and Stripe. The full annotated list is in [`frontend-design-excellence/references/sources.md`](frontend-design-excellence/references/sources.md).
+The guidance draws on *Refactoring UI*, *Practical Typography*, Laws of UX, WCAG 2.2, Apple HIG, Material 3, Vercel Geist, Radix, shadcn/ui, and products known for design quality such as Linear and Stripe. The full annotated list is in [`frontend-design-excellence/references/maintenance/sources.md`](frontend-design-excellence/references/maintenance/sources.md).
 
 ## Test results
+
+These three rounds tested version 1. Version 2 has its own benchmark in `frontend-design-excellence/evals/benchmark`; its results are not published yet.
 
 **Round 1, everyday screens** (pricing page, admin users table, signup-form restyle): with and without the skill, both versions passed all 22 objective checks. On everyday screens plain Claude already avoids the obvious mistakes. Every run with the skill screenshotted its own page and fixed real problems; this took about 3.8× longer.
 

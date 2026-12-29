@@ -40,6 +40,7 @@ for (const file of files) {
       for (let i = 0; i < 6 && !ok; i++, d = dirname(d)) ok = await exists(join(d, link.slice(1))) || await exists(join(d, 'references', link.slice(1))) || await exists(join(d, 'frontend-design-excellence', link.slice(1)));
       if (!ok) say(); continue;
     }
+    if (link.startsWith('#/')) continue; // a route inside a single-page app, not an anchor
     const [path, hash] = link.split('#'); const clean = decodeURIComponent(path.split('?')[0]);
     let dest = clean ? resolve(dirname(file), clean) : file;
     if (!await exists(dest)) { say(); continue; }
