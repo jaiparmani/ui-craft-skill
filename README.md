@@ -14,6 +14,7 @@ A [Claude Code](https://claude.com/claude-code) skill that makes Claude build fr
 | [NOCTURNE player](https://jaiparmani.github.io/ui-craft-skill/demos/nocturne/) | A record player with eight original pieces; installs and works offline |
 | [ATLAS](https://jaiparmani.github.io/ui-craft-skill/demos/atlas/) | One question for a portfolio: what would hurt me most? Pull a border to try another mix. |
 | [PULSE](https://jaiparmani.github.io/ui-craft-skill/demos/pulse/) | A strength log you load like a bar: plates on, set done, rest. |
+| [MATTER](https://jaiparmani.github.io/ui-craft-skill/demos/matter/) | One substance, four states. Heat it, stir it, and the same particles boil or freeze. |
 | [Tidewise mobile app](https://jaiparmani.github.io/ui-craft-skill/examples/mobile-app.html) | Native-feeling app prototype: scrub the tide curve, drag the sheet, tap a spot |
 | [Proof interactive bench](https://jaiparmani.github.io/ui-craft-skill/examples/interactive-bench.html) | Very interactive: spin the scale dial, scrub any number, poke the dough, drag the bake schedule, undo with ⌘Z |
 | [Encore expressive app](https://jaiparmani.github.io/ui-craft-skill/examples/mobile-expressive.html) | "Crazy" but native mobile: tilt the foil ticket, pull the stub until it rips into your pile, flick the deck |

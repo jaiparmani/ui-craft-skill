@@ -14,7 +14,8 @@ let bath = 0.5, quality = store.get('quality', 'auto'), autoTier = 'balanced', a
 let until = 0, quiet = 0, box = { w: 1, h: 1 }, dpr = 1;
 const probe = { x: 0.5, y: 0.32, vx: 0, vy: 0 }, keys = new Set(), hold = { heat: false, cool: false }, touches = new Map();
 const sound = new Sound(), ORDER = ['light', 'balanced', 'full'];
-const say = (t) => { live.textContent = ''; requestAnimationFrame(() => { live.textContent = t; }); };
+let said = -1e9;
+const say = (t) => { said = performance.now(); live.textContent = ''; requestAnimationFrame(() => { live.textContent = t; }); };
 
 // ---------------------------------------------------------------- thermometer
 const scale = new Scale($('rule'), $('names'), (k) => { kelvin.textContent = `${Math.round(k)} K`; store.set('kelvin', Math.round(k)); if (!sim) return showStill(); wake(4200); });
@@ -146,7 +147,7 @@ function read() {
   const grow = s.solid - solidWas; solidWas = s.solid; let w;
   if (s.ion > 0.45) w = 'Plasma'; else if (s.gas > 0.9) w = bath > 2.92 ? 'Ionising' : 'Gas'; else if (s.gas > 0.06) w = bath > 2 ? 'Boiling' : 'Condensing';
   else if (s.solid > 0.9 && bath < 1.02) w = 'Solid'; else if (bath >= 1) w = s.solid > 0.03 ? 'Melting' : 'Liquid'; else if (s.solid < 0.012 && bath > 0.8) w = 'Undercooled'; else w = grow > 0.0006 || s.solid < 0.5 ? 'Freezing' : 'Solid';
-  if (w !== was) { was = w; stateEl.textContent = w; root.dataset.state = w.toLowerCase(); clearTimeout(hush); hush = setTimeout(() => say(`${sub.name}: ${was.toLowerCase()}, ${Math.round(scale.k)} kelvin`), 900); }
+  if (w !== was) { was = w; stateEl.textContent = w; root.dataset.state = w.toLowerCase(); clearTimeout(hush); hush = setTimeout(() => say(`${sub.name}: ${was.toLowerCase()}, ${Math.round(scale.k)} kelvin`), Math.max(900, said + 4000 - performance.now())); }  // never talk over the answer to something the person just did
   root.dataset.solid = s.solid.toFixed(3); root.dataset.gas = s.gas.toFixed(3); root.dataset.probe = s.probe.toFixed(2);
   scale.needle(Math.abs(s.probe - bath) > 0.06 && (touches.size || hold.heat || hold.cool || keys.size || Math.abs(s.probe - bath) > 0.15) && s.gas < 0.5 ? reducedToK(Math.max(0, s.probe), sub) : null);
   sound.map({ solid: s.solid, gas: s.gas, ion: s.ion, energy: s.energy, growing: Math.max(0, grow), stir: Math.min(1, Math.hypot(probe.vx, probe.vy)), fold: SUBSTANCES.indexOf(sub) });
