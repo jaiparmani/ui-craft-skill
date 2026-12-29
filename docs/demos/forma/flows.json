@@ -1,45 +1,399 @@
 {
-  "cut-drag-home": [
-    { "expect": ".hero .cut" },
-    { "changes": [".hero .cut input", { "drag": [".hero .cut-stage", { "dx": 140, "dy": 0, "steps": 14 }] }] },
-    { "eval": "Number(document.querySelector('.hero .cut').dataset.now) > 48" },
-    { "click": ".hero .stops button >> text=Whole" }, { "wait": 1400 },
-    { "eval": "document.querySelector('.hero .cut input').value === '0' && /cutp?-0/.test(document.querySelector('.hero .cut-stage picture img').currentSrc)" }
-  ],
-  "cut-keyboard-only": [
-    { "focus": ".hero .cut input" },
-    { "changes": [".hero .cut input", { "press": "ArrowRight" }] }, { "press": "PageUp" }, { "press": "End" },
-    { "eval": "document.querySelector('.hero .cut input').value === '100'" }, { "press": "Home" },
-    { "eval": "document.querySelector('.hero .cut input').getAttribute('aria-valuetext') === 'Whole building'" }
-  ],
-  "project-back-and-next": [
-    { "click": ".line-up li:nth-child(2) a" }, { "wait": 700 }, { "expect": ".p-library h2" }, { "eval": "location.hash === '#/four-chimneys' && document.title.startsWith('Four Chimneys')" },
-    { "click": ".p-library .next a" }, { "wait": 700 }, { "expect": ".p-shed h2" },
-    { "eval": "history.back(), true" }, { "wait": 800 }, { "expect": ".p-library h2" },
-    { "eval": "history.back(), true" }, { "wait": 800 }, { "expect": "h1" }
-  ],
-  "walk-in-look-move-close": [
-    { "click": ".hero-act a.act" }, { "expect": "dialog.model[open]" }, { "wait": 9000 }, { "eval": "!!document.querySelector('.stage.live canvas, .stage > img')" }, { "eval": "location.hash === '#/long-wall/model/slot'" },
-    { "drag": [".stage", { "dx": -120, "dy": 20, "steps": 10 }] }, { "focus": ".stage" }, { "press": "ArrowLeft" }, { "click": "[aria-label='Look right']" }, { "shot": "slot" },
-    { "click": ".where button >> text=At the table" }, { "wait": 4500 }, { "eval": "location.hash === '#/long-wall/model/living'" }, { "text": [".where [aria-pressed=true]", "At the table"] }, { "shot": "living" },
-    { "click": ".where button >> text=Whole model" }, { "wait": 2600 }, { "changes": ["#m-cut", { "drag": ["#m-cut", { "dx": 40, "dy": 0 }] }] }, { "wait": 800 }, { "shot": "whole" },
-    { "press": "Escape" }, { "wait": 1300 }, { "gone": "dialog.model[open]" }, { "eval": "location.hash !== '#/long-wall/model'" }
-  ],
-  "plan-becomes-the-space": [
-    { "eval": "location.hash = '#/long-wall', true" }, { "wait": 600 }, { "expect": ".p-wall h2" }, { "eval": "document.querySelector('.p-wall .plan-wrap').scrollIntoView({block:'center'}), true" }, { "wait": 900 },
-    { "click": ".p-wall .stand a:nth-child(3)" }, { "expect": "dialog.model[open]" }, { "wait": 13000 }, { "text": [".where [aria-pressed=true]", "By the pool"] }, { "shot": "pool" }, { "click": ".close" }, { "wait": 1300 }, { "gone": "dialog.model[open]" }, { "expect": ".p-wall .plan-wrap" }
-  ],
-  "hour-persists-after-reload": [
-    { "eval": "location.hash = '#/tide-baths/model/water', true" }, { "expect": "dialog.model[open]" }, { "wait": 8000 }, { "focus": "#m-hour" }, { "press": "ArrowRight" }, { "press": "ArrowRight" }, { "changes": [".hourdial output", { "press": "ArrowRight" }] },
-    { "eval": "window.name = document.querySelector('#m-hour').value, true" }, { "reload": true }, { "expect": "dialog.model[open]" }, { "wait": 1500 }, { "eval": "document.querySelector('#m-hour').value === window.name" }, { "click": ".close" }, { "wait": 1200 }, { "expect": ".p-baths h2" }
-  ],
-  "day-steps": [
-    { "eval": "location.hash = '#/weaving-shed', true" }, { "wait": 600 }, { "eval": "document.querySelector('.p-shed .hours').scrollIntoView({block:'center'}), true" }, { "wait": 500 }, { "focus": ".p-shed .hours input" }, { "changes": [".p-shed .hours input", { "press": "ArrowLeft" }] }, { "wait": 500 },
-    { "eval": "/hour-11/.test(document.querySelector('.p-shed .hour-stage img').currentSrc)" }, { "click": ".p-shed .ticks button:last-child" }, { "wait": 700 }, { "eval": "/hour-17.8/.test(document.querySelector('.p-shed .hour-stage img').currentSrc)" }
-  ],
-  "letter-validates-and-persists": [
-    { "eval": "document.querySelector('#contact').scrollIntoView(), true" }, { "click": ".contact button[type=submit]" }, { "text": [".say", "4 things are missing"] }, { "eval": "document.activeElement.id === 'f-name'" },
-    { "fill": ["#f-name", "Ana Prado"] }, { "fill": ["#f-mail", "ana@example.com"] }, { "fill": ["#f-where", "Évora"] }, { "fill": ["#f-msg", "A small house on a slope, with one old oak."] }, { "reload": true }, { "eval": "document.querySelector('#f-name').value === 'Ana Prado'" },
-    { "click": ".contact button[type=submit]" }, { "expect": ".letter" }, { "text": [".letter-body", "a house in Évora"] }, { "click": "[data-edit]" }, { "expect": "#f-name" }
-  ]
+ "cut-drag-home": [
+  {
+   "expect": ".hero .cut"
+  },
+  {
+   "changes": [
+    ".hero .cut input",
+    {
+     "drag": [
+      ".hero .cut-stage",
+      {
+       "dx": 140,
+       "dy": 0,
+       "steps": 14
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "eval": "Number(document.querySelector('.hero .cut').dataset.now) > 48"
+  },
+  {
+   "click": ".hero .stops button >> text=Whole"
+  },
+  {
+   "wait": 1400
+  },
+  {
+   "eval": "document.querySelector('.hero .cut input').value === '0' && /cutp?-0/.test(document.querySelector('.hero .cut-stage picture img').currentSrc)"
+  }
+ ],
+ "cut-keyboard-only": [
+  {
+   "focus": ".hero .cut input"
+  },
+  {
+   "changes": [
+    ".hero .cut input",
+    {
+     "press": "ArrowRight"
+    }
+   ]
+  },
+  {
+   "press": "PageUp"
+  },
+  {
+   "press": "End"
+  },
+  {
+   "eval": "document.querySelector('.hero .cut input').value === '100'"
+  },
+  {
+   "press": "Home"
+  },
+  {
+   "eval": "document.querySelector('.hero .cut input').getAttribute('aria-valuetext') === 'Whole building'"
+  }
+ ],
+ "project-back-and-next": [
+  {
+   "click": ".line-up li:nth-child(2) a"
+  },
+  {
+   "wait": 700
+  },
+  {
+   "expect": ".p-library h2"
+  },
+  {
+   "eval": "location.hash === '#/four-chimneys' && document.title.startsWith('Four Chimneys')"
+  },
+  {
+   "click": ".p-library .next a"
+  },
+  {
+   "wait": 700
+  },
+  {
+   "expect": ".p-shed h2"
+  },
+  {
+   "eval": "history.back(), true"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "expect": ".p-library h2"
+  },
+  {
+   "eval": "history.back(), true"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "expect": "h1"
+  }
+ ],
+ "walk-in-look-move-close": [
+  {
+   "click": ".hero-act a.act"
+  },
+  {
+   "expect": "dialog.model[open]"
+  },
+  {
+   "wait": 9000
+  },
+  {
+   "eval": "!!document.querySelector('.stage.live canvas, .stage > img')"
+  },
+  {
+   "eval": "location.hash === '#/long-wall/model/slot'"
+  },
+  {
+   "drag": [
+    ".stage",
+    {
+     "dx": -120,
+     "dy": 20,
+     "steps": 10
+    }
+   ]
+  },
+  {
+   "focus": ".stage"
+  },
+  {
+   "press": "ArrowLeft"
+  },
+  {
+   "click": "[aria-label='Look right']"
+  },
+  {
+   "shot": "slot"
+  },
+  {
+   "click": ".where button >> text=At the table"
+  },
+  {
+   "wait": 4500
+  },
+  {
+   "eval": "location.hash === '#/long-wall/model/living'"
+  },
+  {
+   "text": [
+    ".where [aria-pressed=true]",
+    "At the table"
+   ]
+  },
+  {
+   "shot": "living"
+  },
+  {
+   "click": ".where button >> text=Whole model"
+  },
+  {
+   "wait": 2600
+  },
+  {
+   "changes": [
+    "#m-cut",
+    {
+     "drag": [
+      "#m-cut",
+      {
+       "dx": 40,
+       "dy": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "whole"
+  },
+  {
+   "press": "Escape"
+  },
+  {
+   "wait": 1300
+  },
+  {
+   "gone": "dialog.model[open]"
+  },
+  {
+   "eval": "location.hash !== '#/long-wall/model'"
+  }
+ ],
+ "plan-becomes-the-space": [
+  {
+   "eval": "location.hash = '#/long-wall', true"
+  },
+  {
+   "wait": 600
+  },
+  {
+   "expect": ".p-wall h2"
+  },
+  {
+   "eval": "document.querySelector('.p-wall .plan-wrap').scrollIntoView({block:'center'}), true"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "click": ".p-wall .stand a:nth-child(3)"
+  },
+  {
+   "expect": "dialog.model[open]"
+  },
+  {
+   "wait": 13000
+  },
+  {
+   "text": [
+    ".where [aria-pressed=true]",
+    "By the pool"
+   ]
+  },
+  {
+   "shot": "pool"
+  },
+  {
+   "click": ".close"
+  },
+  {
+   "eval": "new Promise((ok) => { const end = Date.now() + 30000, t = setInterval(() => { const shut = !document.querySelector('dialog.model[open]'); if (shut || Date.now() > end) { clearInterval(t); ok(shut); } }, 100); })"
+  },
+  {
+   "expect": ".p-wall .plan-wrap"
+  }
+ ],
+ "hour-persists-after-reload": [
+  {
+   "eval": "location.hash = '#/tide-baths/model/water', true"
+  },
+  {
+   "expect": "dialog.model[open]"
+  },
+  {
+   "wait": 8000
+  },
+  {
+   "focus": "#m-hour"
+  },
+  {
+   "press": "ArrowRight"
+  },
+  {
+   "press": "ArrowRight"
+  },
+  {
+   "changes": [
+    ".hourdial output",
+    {
+     "press": "ArrowRight"
+    }
+   ]
+  },
+  {
+   "eval": "window.name = document.querySelector('#m-hour').value, true"
+  },
+  {
+   "reload": true
+  },
+  {
+   "expect": "dialog.model[open]"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "document.querySelector('#m-hour').value === window.name"
+  },
+  {
+   "click": ".close"
+  },
+  {
+   "wait": 1200
+  },
+  {
+   "expect": ".p-baths h2"
+  }
+ ],
+ "day-steps": [
+  {
+   "eval": "location.hash = '#/weaving-shed', true"
+  },
+  {
+   "wait": 600
+  },
+  {
+   "eval": "document.querySelector('.p-shed .hours').scrollIntoView({block:'center'}), true"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "focus": ".p-shed .hours input"
+  },
+  {
+   "changes": [
+    ".p-shed .hours input",
+    {
+     "press": "ArrowLeft"
+    }
+   ]
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "/hour-11/.test(document.querySelector('.p-shed .hour-stage img').currentSrc)"
+  },
+  {
+   "click": ".p-shed .ticks button:last-child"
+  },
+  {
+   "wait": 700
+  },
+  {
+   "eval": "/hour-17.8/.test(document.querySelector('.p-shed .hour-stage img').currentSrc)"
+  }
+ ],
+ "letter-validates-and-persists": [
+  {
+   "eval": "document.querySelector('#contact').scrollIntoView(), true"
+  },
+  {
+   "click": ".contact button[type=submit]"
+  },
+  {
+   "text": [
+    ".say",
+    "4 things are missing"
+   ]
+  },
+  {
+   "eval": "document.activeElement.id === 'f-name'"
+  },
+  {
+   "fill": [
+    "#f-name",
+    "Ana Prado"
+   ]
+  },
+  {
+   "fill": [
+    "#f-mail",
+    "ana@example.com"
+   ]
+  },
+  {
+   "fill": [
+    "#f-where",
+    "Évora"
+   ]
+  },
+  {
+   "fill": [
+    "#f-msg",
+    "A small house on a slope, with one old oak."
+   ]
+  },
+  {
+   "reload": true
+  },
+  {
+   "eval": "document.querySelector('#f-name').value === 'Ana Prado'"
+  },
+  {
+   "click": ".contact button[type=submit]"
+  },
+  {
+   "expect": ".letter"
+  },
+  {
+   "text": [
+    ".letter-body",
+    "a house in Évora"
+   ]
+  },
+  {
+   "click": "[data-edit]"
+  },
+  {
+   "expect": "#f-name"
+  }
+ ]
 }

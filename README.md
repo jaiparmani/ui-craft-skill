@@ -13,6 +13,7 @@ A [Claude Code](https://claude.com/claude-code) skill that makes Claude build fr
 | [PRISM desktop](https://jaiparmani.github.io/ui-craft-skill/demos/prism/) | A desktop made of cut glass: drag the sun and every window bends the light again |
 | [NOCTURNE player](https://jaiparmani.github.io/ui-craft-skill/demos/nocturne/) | A record player with eight original pieces; installs and works offline |
 | [ATLAS](https://jaiparmani.github.io/ui-craft-skill/demos/atlas/) | One question for a portfolio: what would hurt me most? Pull a border to try another mix. |
+| [FORMA](https://jaiparmani.github.io/ui-craft-skill/demos/forma/) | Four buildings by a fictional practice: cut them open, walk in, change the hour |
 | [PULSE](https://jaiparmani.github.io/ui-craft-skill/demos/pulse/) | A strength log you load like a bar: plates on, set done, rest. |
 | [MATTER](https://jaiparmani.github.io/ui-craft-skill/demos/matter/) | One substance, four states. Heat it, stir it, and the same particles boil or freeze. |
 | [Tidewise mobile app](https://jaiparmani.github.io/ui-craft-skill/examples/mobile-app.html) | Native-feeling app prototype: scrub the tide curve, drag the sheet, tap a spot |

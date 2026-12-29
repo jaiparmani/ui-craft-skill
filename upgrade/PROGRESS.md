@@ -16,7 +16,7 @@ QA harness: `export FDE_PLAYWRIGHT=<folder with playwright + axe-core>`; see `fr
 - [x] 11 Accessibility, performance
 - [x] 12 QA scripts and guide
 - [ ] 13 Architecture and routing
-- [ ] 14 Demos: aurum velocity prism nocturne atlas pulse matter are live and pass audit and flows. Forma: pictures still rendering. Site: comparator and per-demo platform support still to do
+- [ ] 14 Demos: all eight are live and pass audit and flows in Chromium. Site: real benchmark pages in the comparator still to do
 - [ ] 15 Benchmark: 18 pages built (6 prompts x 3 arms); audits and screenshots running; blinded scoring next
 - [ ] 16 Sources and refresh process
 - [x] Existing examples repaired
