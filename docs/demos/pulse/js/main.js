@@ -48,7 +48,7 @@ function renderToday() {
     dragDays();
   } else {
     el.innerHTML = `<p class="when">${when}</p>${loads(n.k, innerWidth < 350 ? 66 : 78)}<div class="stick">${startBtn(n)}<button class="line" data-plan="${n.k}">Edit</button></div>${sample}
-    <h2>This week</h2><p class="when">${sum}</p><ol class="strip7">${days.map((d) => { const nm = d.done?.name || (d.k && S.plan.days[d.k].name); return `<li><button data-dayn="${d.i}" class="${d.done ? 'done' : ''} ${d.today ? 'today' : ''} ${nm ? '' : 'rest'}" aria-label="${WDL[d.i]}: ${nm ? `${nm}, ${d.done ? 'logged' : d.past ? 'not logged' : 'planned'}` : 'rest'}"><span class="bx"><i style="height:${nm ? 18 + (d.vol / max) * 58 : 3}px"></i></span><b>${WD[d.i]}</b><span>${nm ? short(nm) : 'Rest'}</span></button></li>`; }).join('')}</ol><p class="key"><i class="k1"></i> logged <i class="k2"></i> planned. Height is total weight lifted.</p>`;
+    <h2>This week</h2><p class="when">${sum}</p><ol class="strip7">${days.map((d) => { const nm = d.done?.name || (d.k && S.plan.days[d.k].name); return `<li><button data-dayn="${d.i}" class="${d.done ? 'done' : ''} ${d.today ? 'today' : ''} ${nm ? '' : 'rest'}"><span class="bx"><i style="height:${nm ? 18 + (d.vol / max) * 58 : 3}px"></i></span><b>${WD[d.i]}</b><span>${nm ? short(nm) : 'Rest'}</span>${nm ? `<span class="sr">, ${d.done ? 'logged' : d.past ? 'not logged' : 'planned'}</span>` : ''}</button></li>`; }).join('')}</ol><p class="key"><i class="k1"></i> logged <i class="k2"></i> planned. Height is total weight lifted.</p>`;
   }
 }
 const block = (d, max) => `<p class="vol" style="height:${Math.round(34 + (d.vol / max) * 130)}px"><b>${D.big(d.vol, u())}</b> ${u()}</p>`;

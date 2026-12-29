@@ -371,7 +371,7 @@
   },
   {
    "text": [
-    "#card-list li:nth-child(2)",
+    "#card-list > li:nth-child(2)",
     "Barbell row"
    ]
   },

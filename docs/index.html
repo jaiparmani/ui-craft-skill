@@ -47,6 +47,10 @@
   .nav .gh { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border: 1px solid var(--rule); text-decoration: none; font-weight: 500; font-size: 14px; white-space: nowrap; }
   .nav .gh:hover { background: var(--ink); color: var(--paper); }
 
+  .logo, footer a { min-height: 44px; } footer a { display: inline-flex; align-items: center; }
+  .nav ul a { display: flex; align-items: center; min-height: 44px; min-width: 24px; }
+  .nav .gh, .switch button { min-height: 44px; }
+
   /* Hero */
   .hero { display: grid; grid-template-columns: 7fr 5fr; border-bottom: 1px solid var(--rule); }
   .hero-copy { padding: 88px 48px 72px 0; border-right: 1px solid var(--rule); }
@@ -401,7 +405,7 @@
       <h1>Claude Code, minus the <span>AI look.</span></h1>
       <p class="lede">A skill that makes Claude design like the best product teams and studios — from Linear-grade product UI to scroll storytelling, kinetic type, 3D and native-feeling mobile apps. It decides first, builds with intent, then renders the page and critiques what it actually made.</p>
       <div class="install">
-        <code id="cmd"><span class="p">$ </span>git clone https://github.com/jaiparmani/ui-craft-skill
+        <code id="cmd" tabindex="0" role="group" aria-label="Install commands"><span class="p">$ </span>git clone https://github.com/jaiparmani/ui-craft-skill
 <span class="p">$ </span>cp -r ui-craft-skill/frontend-design-excellence ~/.claude/skills/</code>
         <button class="copy" type="button" data-copy="cmd" aria-label="Copy install command"><svg class="i" style="width:14px;height:14px"><use href="#i-copy"/></svg><span>Copy</span></button>
       </div>
@@ -414,7 +418,7 @@
         <button type="button" data-mode="craft" aria-pressed="false">With the skill</button>
       </div>
       <div class="stage">
-        <div class="card">
+        <div class="card" aria-hidden="true" inert>
           <span class="emoji" aria-hidden="true">💰</span>
           <span class="ico" aria-hidden="true"><svg class="i"><use href="#i-wallet"/></svg></span>
           <div class="lbl">Revenue (Nov)</div>
@@ -430,9 +434,10 @@
   <!-- demos:start -->
   <section class="block" id="demos">
     <div class="wrap">
-      <div class="head"><span class="n">Demos</span><div><h2>Two working products to try.</h2><p>Fictional products, built with the skill in plain HTML, CSS and JavaScript. Each has its own look, one signature interaction, and a layout of its own on a phone.</p></div></div>
+      <div class="head"><span class="n">Demos</span><div><h2>Three working products to try.</h2><p>Fictional products, built with the skill in plain HTML, CSS and JavaScript. Each has its own look, one signature interaction, and a layout of its own on a phone.</p></div></div>
       <div class="ex dms">
         <div class="dm"><a class="main" href="demos/aurum/"><div class="shot"><img src="img/demo-aurum.webp" width="1200" height="750" alt="A gold watch with a silver engine-turned dial on green cloth" loading="lazy"></div><h3>AURUM <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></h3></a><p>A mechanical watch you wind by hand. Drag the crown and the movement stores the hours.</p><p class="d">Watch · WebGL, scroll scenes, sound. <a href="https://github.com/jaiparmani/ui-craft-skill/tree/main/docs/demos/aurum">Source</a></p></div>
+        <div class="dm"><a class="main" href="demos/nocturne/"><div class="shot"><img src="img/demo-nocturne.webp" width="1200" height="750" alt="A music player with a tuning dial" loading="lazy"></div><h3>NOCTURNE <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></h3></a><p>A record player for late listening, with eight original pieces. Installs and works offline.</p><p class="d">Music · PWA, gestures, audio. <a href="https://github.com/jaiparmani/ui-craft-skill/tree/main/docs/demos/nocturne">Source</a></p></div>
         <div class="dm"><a class="main" href="demos/atlas/"><div class="shot"><img src="img/demo-atlas.webp" width="1200" height="750" alt="A portfolio map in blues beside a table of shocks" loading="lazy"></div><h3>ATLAS <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></h3></a><p>One question for a portfolio: what would hurt me most? Pull a border to try another mix.</p><p class="d">Finance · charts, keyboard, dense data. <a href="https://github.com/jaiparmani/ui-craft-skill/tree/main/docs/demos/atlas">Source</a></p></div>
       </div>
     </div>
@@ -576,11 +581,11 @@
         </div>
         <div>
           <h3>Color · OKLCH ramps</h3>
-          <div class="ramp" aria-label="Neutral ramp from 50 to 950">
+          <div class="ramp" role="img" aria-label="Neutral ramp from 50 to 950">
             <i style="background:oklch(0.985 0.003 260)"></i><i style="background:oklch(0.967 0.005 260)"></i><i style="background:oklch(0.925 0.008 260)"></i><i style="background:oklch(0.87 0.01 260)"></i><i style="background:oklch(0.71 0.015 260)"></i><i style="background:oklch(0.55 0.018 260)"></i><i style="background:oklch(0.45 0.018 260)"></i><i style="background:oklch(0.37 0.017 260)"></i><i style="background:oklch(0.27 0.014 260)"></i><i style="background:oklch(0.21 0.012 260)"></i><i style="background:oklch(0.15 0.01 260)"></i>
           </div>
           <div class="lbls"><span>50</span><span>neutral</span><span>950</span></div>
-          <div class="ramp" aria-label="Accent ramp">
+          <div class="ramp" role="img" aria-label="Accent ramp">
             <i style="background:oklch(0.97 0.02 255)"></i><i style="background:oklch(0.93 0.045 255)"></i><i style="background:oklch(0.87 0.08 255)"></i><i style="background:oklch(0.78 0.12 255)"></i><i style="background:oklch(0.7 0.15 255)"></i><i style="background:oklch(0.62 0.18 255)"></i><i style="background:oklch(0.55 0.19 255)"></i><i style="background:oklch(0.48 0.17 255)"></i><i style="background:oklch(0.4 0.14 255)"></i><i style="background:oklch(0.32 0.11 255)"></i><i style="background:oklch(0.25 0.08 255)"></i>
           </div>
           <div class="lbls"><span>50</span><span>accent</span><span>950</span></div>
@@ -761,13 +766,13 @@
       <div class="inst">
         <div>
           <ol>
-            <li><div><b>Get the skill</b><pre>git clone https://github.com/jaiparmani/ui-craft-skill</pre></div></li>
-            <li><div><b>Install it for all projects</b><pre>mkdir -p ~/.claude/skills &amp;&amp; cp -r ui-craft-skill/frontend-design-excellence ~/.claude/skills/</pre><p>Or copy it into one project's <code style="font:13px var(--mono)">.claude/skills/</code> folder.</p></div></li>
+            <li><div><b>Get the skill</b><pre tabindex="0">git clone https://github.com/jaiparmani/ui-craft-skill</pre></div></li>
+            <li><div><b>Install it for all projects</b><pre tabindex="0">mkdir -p ~/.claude/skills &amp;&amp; cp -r ui-craft-skill/frontend-design-excellence ~/.claude/skills/</pre><p>Or copy it into one project's <code style="font:13px var(--mono)">.claude/skills/</code> folder.</p></div></li>
             <li><div><b>Ask for any UI</b><p>“Build a pricing page”, “this form looks amateur”, “make the dashboard look professional” — the skill triggers on its own. Type <code style="font:13px var(--mono)">/frontend-design-excellence</code> to call it directly.</p></div></li>
           </ol>
         </div>
         <div>
-<pre class="tree"><b>frontend-design-excellence/</b>
+<pre tabindex="0" class="tree"><b>frontend-design-excellence/</b>
 ├── <b>SKILL.md</b>              <em>the workflow, kept short</em>
 ├── references/           <em>loaded only when a job needs them</em>
 │   ├── foundations/      <em>brief, principles, tokens, states, AI tells</em>

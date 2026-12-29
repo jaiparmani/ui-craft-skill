@@ -191,7 +191,7 @@ export function paintLift() {
 }
 function paintPrimary() {
   const e = curEx(), i = nextSet(e), b = $('#log'), more = A().ex.some((x) => !allDone(x));
-  $('#controls').classList.toggle('off', i < 0); $$('#controls button,#controls input').forEach((x) => { x.disabled = i < 0; });
+  $('#controls').classList.toggle('off', i < 0); $$('#controls :is(button:not(#log),input)').forEach((x) => { x.disabled = i < 0; });
   b.innerHTML = i >= 0 ? `<span>Log set ${i + 1}</span> <span class="v">${W(kgNow(), e.id)} × ${A().reps}</span>` : more ? `<span>Next</span> <span class="v">${nextName()}</span>` : '<span>Finish workout</span>';
   b.dataset.do = i >= 0 ? 'log' : more ? 'next' : 'finish';
 }

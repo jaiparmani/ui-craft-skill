@@ -219,3 +219,5 @@ select{min-height:44px;border:2px solid var(--ink);border-radius:4px;background:
 body:not(.js) :is(.tabs,#set-btn){display:none}.still .mini{width:min(100%,640px);height:auto}
 
 .sr3 { margin-left: .5em; font-weight: 400; white-space: nowrap; }
+.lg-n,#log-view td b{word-spacing:.18em}
+.sv{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .25em}.sv em{margin-left:6px}
