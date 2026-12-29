@@ -75,34 +75,12 @@
   .switch button { border: 0; background: none; padding: 12px; font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; color: var(--ink-2); }
   .switch button + button { border-left: 1px solid var(--rule); }
   .switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-  .stage { flex: 1; min-height: 360px; background: var(--paper-2); border: 1px solid var(--hair); display: grid; place-items: center; padding: 28px; transition: background 300ms; }
-  .demo[data-mode="slop"] .stage { background: oklch(0.96 0.01 300); }
+  .stage { display: grid; border: 1px solid var(--rule); }
+  .stage a { grid-area: 1 / 1; display: block; }
+  .stage img { display: block; width: 100%; height: auto; }
+  .demo[data-mode="slop"] [data-shot="craft"], .demo[data-mode="craft"] [data-shot="slop"] { visibility: hidden; }
   .caption { font-size: 14px; color: var(--ink-2); min-height: 66px; }
   .caption b { color: var(--ink); font-weight: 600; }
-
-  .card { width: 100%; max-width: 340px; transition: all 320ms cubic-bezier(.22,1,.36,1); }
-  .card .emoji, .card .ico { display: none; }
-  /* craft */
-  .demo[data-mode="craft"] .card { background: #fff; border: 1px solid oklch(0.91 0.006 260); border-radius: 12px; padding: 22px 22px 20px; font-family: Inter, sans-serif; color: oklch(0.21 0.012 260); box-shadow: 0 1px 2px oklch(0.2 0.02 260 / .06); }
-  .demo[data-mode="craft"] .card .ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: oklch(0.96 0.005 260); color: oklch(0.45 0.018 260); margin-bottom: 16px; }
-  .demo[data-mode="craft"] .card .ico svg { width: 16px; height: 16px; }
-  .demo[data-mode="craft"] .card .lbl { font-size: 13px; color: oklch(0.45 0.018 260); }
-  .demo[data-mode="craft"] .card .val { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; margin: 4px 0 4px; font-variant-numeric: tabular-nums; }
-  .demo[data-mode="craft"] .card .delta { font-size: 13px; color: oklch(0.52 0.018 260); }
-  .demo[data-mode="craft"] .card .delta b { color: oklch(0.52 0.13 150); font-weight: 600; }
-  .demo[data-mode="craft"] .card .row { display: flex; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid oklch(0.93 0.006 260); }
-  .demo[data-mode="craft"] .card .b1 { height: 34px; padding: 0 14px; border-radius: 8px; border: 0; background: oklch(0.55 0.19 255); color: #fff; font: 600 13px Inter, sans-serif; }
-  .demo[data-mode="craft"] .card .b2 { height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid oklch(0.87 0.01 260); background: #fff; color: oklch(0.21 0.012 260); font: 600 13px Inter, sans-serif; }
-  /* slop */
-  .demo[data-mode="slop"] .card { text-align: center; background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; border-radius: 28px; padding: 30px 22px; box-shadow: 0 20px 50px rgba(118,75,162,.55); font-family: Arial, sans-serif; }
-  .demo[data-mode="slop"] .card .emoji { display: block; font-size: 44px; line-height: 1; margin-bottom: 8px; }
-  .demo[data-mode="slop"] .card .lbl { font-weight: 700; font-size: 20px; }
-  .demo[data-mode="slop"] .card .val { font-weight: 700; font-size: 38px; margin: 6px 0; }
-  .demo[data-mode="slop"] .card .delta { color: #ddd; font-weight: 700; }
-  .demo[data-mode="slop"] .card .delta span { display: none; }
-  .demo[data-mode="slop"] .card .row { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
-  .demo[data-mode="slop"] .card .b1 { border: 0; border-radius: 50px; padding: 12px 22px; background: #ff6b6b; color: #fff; font-weight: 700; font-size: 14px; }
-  .demo[data-mode="slop"] .card .b2 { border: 0; border-radius: 50px; padding: 12px 22px; background: #4ecdc4; color: #fff; font-weight: 700; font-size: 14px; }
 
   /* Sections */
   section.block { border-bottom: 1px solid var(--rule); }
@@ -263,6 +241,10 @@
   .sc.on b { color: var(--signal); }
   .case .finding { margin-top: 16px; font-size: 15px; color: var(--ink-2); }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pair.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pair.three img { height: auto; }
+  .head p + p { margin-top: 12px; }
+  @media (max-width: 560px) { .pair.three { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
   .pair a { display: block; text-decoration: none; }
   .pair .mono { display: block; margin-bottom: 8px; color: var(--ink-3); font-size: 11px; }
   .pair .mono.on, .nojs .on { color: var(--signal-ink); }
@@ -416,18 +398,12 @@
 
     <div class="demo-col demo" data-mode="slop">
       <div class="switch" role="group" aria-label="Compare output">
-        <button type="button" data-mode="slop" aria-pressed="true">Default output</button>
+        <button type="button" data-mode="slop" aria-pressed="true">Without the skill</button>
         <button type="button" data-mode="craft" aria-pressed="false">With the skill</button>
       </div>
       <div class="stage">
-        <div class="card" aria-hidden="true" inert>
-          <span class="emoji" aria-hidden="true">💰</span>
-          <span class="ico" aria-hidden="true"><svg class="i"><use href="#i-wallet"/></svg></span>
-          <div class="lbl">Revenue (Nov)</div>
-          <div class="val">$68,240</div>
-          <div class="delta"><b>+8.1%</b><span> vs October</span></div>
-          <div class="row"><button class="b1" type="button" tabindex="-1">Send report</button><button class="b2" type="button" tabindex="-1">Details</button></div>
-        </div>
+        <a data-shot="slop" href="benchmark/crazy-music/none.html"><img src="img/bench-crazy-music-none.webp" width="1100" height="688" alt="Music player made without the skill: neon outlines on purple, a goblin on a record, emoji on every button"></a>
+        <a data-shot="craft" href="benchmark/crazy-music/current.html"><img src="img/bench-crazy-music-current.webp" width="1100" height="688" alt="Music player made with the skill: a fairground organ with brass pipes, a sleeping drum face and a punched paper roll"></a>
       </div>
       <p class="caption" aria-live="polite"></p>
     </div>
@@ -551,7 +527,7 @@
 
   <section class="block" id="directions">
     <div class="wrap">
-      <div class="head"><span class="n">Directions</span><div><h2>Pick one direction. Commit to it.</h2><p>Mixed styles look accidental. Nine directions — seven shown here, plus Immersive Studio and Kinetic Editorial for expressive work — each a full bundle of type, color, radius, density and motion.</p></div></div>
+      <div class="head"><span class="n">Directions</span><div><h2>Pick one direction. Commit to it.</h2><p>Mixed styles look accidental. Seven directions are shown here; the skill describes 34 styles, each with what it is for, what it costs and how it goes wrong.</p></div></div>
       <div class="dirs">
         <div class="dir"><div class="spec" style="background:oklch(0.15 0.01 260);color:#fff"><span class="aa" style="font-family:Inter;font-weight:600;letter-spacing:-0.04em">Aa</span><span class="sw"><i style="background:oklch(0.15 0.01 260);border-color:#444"></i><i style="background:oklch(0.45 0.018 260)"></i><i style="background:oklch(0.7 0.15 275)"></i></span></div><h3>Precise Product</h3><p>Hairline borders, restrained color, dense controls, first-class dark mode.</p><span class="for mono">Dev tools · SaaS · dashboards</span></div>
         <div class="dir"><div class="spec" style="background:oklch(0.98 0.01 85);color:oklch(0.22 0.015 60)"><span class="aa" style="font-family:'Instrument Serif'">Aa</span><span class="sw"><i style="background:oklch(0.98 0.01 85)"></i><i style="background:oklch(0.22 0.015 60)"></i><i style="background:oklch(0.42 0.12 25)"></i></span></div><h3>Editorial</h3><p>Serif display, warm paper, rules instead of cards, generous measure.</p><span class="for mono">Content · docs · portfolios</span></div>
@@ -631,6 +607,36 @@
       </div>
     </div>
   </section>
+
+  <!-- bench:start -->
+  <section class="block" id="benchmark">
+    <div class="wrap">
+      <div class="head"><span class="n">Benchmark</span><div><h2>No skill, old skill, new skill.</h2><p>Three AI judges scored screenshots without knowing which version made which page. Average out of 60: no skill 30, old skill 40, new skill 47. An automatic check for faults such as low contrast and small targets found 15, 11 and 8.</p><p>This is an indication, not proof: each prompt was built once, by one model, and the judges are the same family of model. The score covers looks, originality, clarity and responsive layout, not motion, code or speed. A sixth prompt, a small contrast fix, was checked for faults but not judged. <a href="https://github.com/jaiparmani/ui-craft-skill/tree/main/frontend-design-excellence/evals/benchmark/results">All scores and judges’ notes</a></p></div></div>
+      <div class="cases">
+        <article class="case">
+          <div class="case-head"><h3>Music player</h3><p class="prompt">“Make me a crazy music player. One index.html, no build step.”</p><div class="scores"><span class="sc"><b>32</b> No skill</span><span class="sc"><b>44</b> Old skill</span><span class="sc on"><b>50</b> New skill</span></div><p class="finding">All three judges put the new skill first. Their complaint: on a phone, Play sits below the first screen.</p></div>
+          <div class="pair three"><a href="benchmark/crazy-music/none.html"><span class="mono">No skill</span><img src="img/bench-crazy-music-none.webp" width="1100" height="688" alt="Music player, built with no skill" loading="lazy"></a><a href="benchmark/crazy-music/previous.html"><span class="mono">Old skill</span><img src="img/bench-crazy-music-previous.webp" width="1100" height="688" alt="Music player, built with old skill" loading="lazy"></a><a href="benchmark/crazy-music/current.html"><span class="mono on">New skill</span><img src="img/bench-crazy-music-current.webp" width="1100" height="688" alt="Music player, built with new skill" loading="lazy"></a></div>
+        </article>
+        <article class="case">
+          <div class="case-head"><h3>Running app</h3><p class="prompt">“In-run screen of a running app, used with sweaty hands in sunlight, plus the summary afterwards. One index.html, no build step.”</p><div class="scores"><span class="sc"><b>25</b> No skill</span><span class="sc"><b>27</b> Old skill</span><span class="sc on"><b>48</b> New skill</span></div><p class="finding">The new skill opens on the run itself; the other two open on a start screen, so the judges saw less of them. The upper right is empty on a desktop.</p></div>
+          <div class="pair three"><a href="benchmark/run-tracker/none.html"><span class="mono">No skill</span><img src="img/bench-run-tracker-none.webp" width="1100" height="688" alt="Running app, built with no skill" loading="lazy"></a><a href="benchmark/run-tracker/previous.html"><span class="mono">Old skill</span><img src="img/bench-run-tracker-previous.webp" width="1100" height="688" alt="Running app, built with old skill" loading="lazy"></a><a href="benchmark/run-tracker/current.html"><span class="mono on">New skill</span><img src="img/bench-run-tracker-current.webp" width="1100" height="688" alt="Running app, built with new skill" loading="lazy"></a></div>
+        </article>
+        <article class="case">
+          <div class="case-head"><h3>Incident console</h3><p class="prompt">“Incident console for an on-call engineer: 200 open alerts, group them, acknowledge many at once, see one in detail without losing your place. One index.html, no build step.”</p><div class="scores"><span class="sc"><b>28</b> No skill</span><span class="sc"><b>36</b> Old skill</span><span class="sc on"><b>44</b> New skill</span></div><p class="finding">All three judges put the new skill first, with the board of alerts cut off mid-row as its worst fault.</p></div>
+          <div class="pair three"><a href="benchmark/ops-incidents/none.html"><span class="mono">No skill</span><img src="img/bench-ops-incidents-none.webp" width="1100" height="688" alt="Incident console, built with no skill" loading="lazy"></a><a href="benchmark/ops-incidents/previous.html"><span class="mono">Old skill</span><img src="img/bench-ops-incidents-previous.webp" width="1100" height="688" alt="Incident console, built with old skill" loading="lazy"></a><a href="benchmark/ops-incidents/current.html"><span class="mono on">New skill</span><img src="img/bench-ops-incidents-current.webp" width="1100" height="688" alt="Incident console, built with new skill" loading="lazy"></a></div>
+        </article>
+        <article class="case">
+          <div class="case-head"><h3>Ceramics studio</h3><p class="prompt">“Home page for a two-person ceramics studio in Jaipur that sells to restaurants. One index.html, no build step.”</p><div class="scores"><span class="sc"><b>34</b> No skill</span><span class="sc"><b>45</b> Old skill</span><span class="sc on"><b>46</b> New skill</span></div><p class="finding">Close: two judges chose the new skill, one the old. The new page crowds its first screen.</p></div>
+          <div class="pair three"><a href="benchmark/studio-site/none.html"><span class="mono">No skill</span><img src="img/bench-studio-site-none.webp" width="1100" height="688" alt="Ceramics studio, built with no skill" loading="lazy"></a><a href="benchmark/studio-site/previous.html"><span class="mono">Old skill</span><img src="img/bench-studio-site-previous.webp" width="1100" height="688" alt="Ceramics studio, built with old skill" loading="lazy"></a><a href="benchmark/studio-site/current.html"><span class="mono on">New skill</span><img src="img/bench-studio-site-current.webp" width="1100" height="688" alt="Ceramics studio, built with new skill" loading="lazy"></a></div>
+        </article>
+        <article class="case">
+          <div class="case-head"><h3>Warehouse dashboard</h3><p class="prompt">“Make this boring dashboard beautiful. The page is dashboard.html, edit it in place.”</p><div class="scores"><span class="sc"><b>31</b> No skill</span><span class="sc on"><b>50</b> Old skill</span><span class="sc"><b>46</b> New skill</span></div><p class="finding">The new skill lost. All three judges preferred the old skill’s page, because the new one says 317 twice and repeats its chart in a table.</p></div>
+          <div class="pair three"><a href="benchmark/boring-dashboard/none.html"><span class="mono">No skill</span><img src="img/bench-boring-dashboard-none.webp" width="1100" height="688" alt="Warehouse dashboard, built with no skill" loading="lazy"></a><a href="benchmark/boring-dashboard/previous.html"><span class="mono">Old skill</span><img src="img/bench-boring-dashboard-previous.webp" width="1100" height="688" alt="Warehouse dashboard, built with old skill" loading="lazy"></a><a href="benchmark/boring-dashboard/current.html"><span class="mono on">New skill</span><img src="img/bench-boring-dashboard-current.webp" width="1100" height="688" alt="Warehouse dashboard, built with new skill" loading="lazy"></a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+  <!-- bench:end -->
 
   <section class="block" id="tested">
     <div class="wrap">
@@ -815,8 +821,8 @@
   const demo = document.querySelector('.demo');
   const caption = demo.querySelector('.caption');
   const captions = {
-    slop: '<b>The default.</b> Purple gradient, emoji icon, everything bold and centered, two loud buttons fighting, a delta with no context.',
-    craft: '<b>With the skill.</b> Quiet label, the number carries the weight, tabular figures, a delta with context, one primary action.'
+    slop: '<b>Without the skill.</b> “Make me a crazy music player.” Neon on purple and an emoji on every button. Open it to play.',
+    craft: '<b>With the skill.</b> The same prompt, built once. A fairground organ you play by punching its paper roll. Open it to play.'
   };
   function setMode(m) {
     demo.dataset.mode = m;

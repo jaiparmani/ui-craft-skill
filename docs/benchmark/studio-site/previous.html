@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaar Haath Pottery · Tableware for restaurants, made in Jaipur</title>
+<meta name="description" content="A two-person ceramics studio in Jaipur making plates, bowls and tumblers for restaurants.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<!--
+Brief: a chef or restaurant owner; job: decide whether to order, and ask for samples.
+Template refused: beige hero photo, "handcrafted with love", three product cards, contact form.
+Material: the glaze bucket, the dip line, the order chit. Signature: "dip the bowl".
+The studio name, email, sizes, rates of work and timings are PLACEHOLDERS: edit the markup and CONFIG below.
+-->
+<style>
+:root{
+  --lime:#e8e6df; --paper:#f8f7f2; --ink:#1f231f; --soft:#545a53; --rule:#bdbcb1;
+  --clay:#b98d6b; --glaze:#2d4f8f;
+  --display:"Young Serif",Georgia,serif; --text:"Hanken Grotesk",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--lime);color:var(--ink);font:400 1.0625rem/1.5 var(--text);-webkit-text-size-adjust:100%}
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+h1,h2{font-family:var(--display);font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.6rem,6.2vw,5rem)}
+h2{font-size:clamp(1.75rem,3.4vw,2.75rem);margin-bottom:24px}
+p{margin:0 0 16px;max-width:52ch}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button,input{font:inherit;color:inherit}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:16px;border-bottom:1px solid var(--rule)}
+.name{font:400 1.25rem var(--display)}
+header a{white-space:nowrap;display:inline-flex;align-items:center;min-height:44px}
+
+.hero{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:32px;align-items:center;padding-block:40px 56px}
+.lede{font-size:1.25rem;margin-top:20px;color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:1.5px solid var(--ink);border-radius:2px;background:none;cursor:pointer;text-decoration:none;font-weight:600}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+
+.bench{margin:0;text-align:center}
+.stage{position:relative;max-width:440px;margin-inline:auto}
+.stage svg{display:block;width:100%;height:auto;overflow:visible;user-select:none;-webkit-user-select:none}
+#handle{position:absolute;left:14%;width:72%;height:31.25%;top:20.8%;touch-action:none;cursor:grab;border-radius:8px}
+#handle:active{cursor:grabbing}
+.vat{fill:var(--glaze)}
+.glaze{fill:var(--glaze)}
+.vat,.glaze,.pot,.sw i{transition:fill .25s,background-color .25s}
+.glazes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0;border:0;padding:0}
+.glazes legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sw{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;font-size:.875rem;cursor:pointer}
+.sw input{position:absolute;opacity:0}
+.sw i{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 -6px 10px #0004,inset 0 4px 6px #fff5;border:1px solid #0003}
+.sw input:checked+i{outline:2px solid var(--ink);outline-offset:3px}
+.sw input:focus-visible+i{outline:4px solid var(--ink);outline-offset:3px}
+.status{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px}
+#say{font-weight:600;min-width:15ch;margin:0}
+
+section{padding-block:56px;border-top:1px solid var(--rule)}
+.shelf{overflow-x:auto}
+.shelf ul{list-style:none;margin:0;padding:0;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;min-width:760px;border-bottom:6px solid #8a7660}
+.shelf li{flex:0 0 auto;text-align:center}
+.shelf button{background:none;border:0;padding:8px 4px 0;cursor:pointer;display:block}
+.shelf svg{display:block;margin:auto;transition:transform .2s}
+.shelf button:hover svg,.shelf button[aria-expanded="true"] svg{transform:translateY(-8px)}
+.shelf span{display:block;padding:8px 0;font-weight:600;text-decoration:underline dotted;text-underline-offset:4px;white-space:nowrap}
+#detail{min-height:3em;margin-top:20px}
+
+.order{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;align-items:start}
+.covers{display:flex;align-items:center;gap:12px;margin:8px 0}
+.covers button{width:48px;height:48px;padding:0;font-size:1.5rem}
+#covers{width:3.4em;text-align:center;font:400 3rem var(--display);background:none;border:0;border-bottom:3px solid var(--glaze);cursor:ew-resize;touch-action:pan-y;-moz-appearance:textfield;appearance:textfield}
+#covers::-webkit-inner-spin-button{-webkit-appearance:none}
+#range{width:100%;max-width:360px;accent-color:var(--ink);height:44px}
+.chit{background:var(--paper);padding:24px;box-shadow:0 1px 2px #0002,0 12px 28px -18px #0006;border-top:8px solid var(--glaze)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:4px 0;border-bottom:1px solid var(--rule);text-align:left;font-weight:400}
+td:last-child,th:last-child{text-align:right}
+th label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
+th input{width:20px;height:20px;accent-color:var(--ink)}
+tr.off{color:var(--soft)}
+tfoot th,tfoot td{font-weight:600;padding-block:12px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.note{font-size:.875rem;color:var(--soft)}
+
+.weeks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:2fr 3fr 2fr 1fr;gap:4px}
+.weeks li{border-top:10px solid var(--clay);padding-top:12px}
+.weeks li:nth-child(3){border-color:var(--glaze)}
+.weeks b{display:block}
+details{border-bottom:1px solid var(--rule);max-width:680px}
+summary{min-height:48px;padding-block:12px;cursor:pointer;font-weight:600}
+.faq{margin-top:40px}
+footer{background:var(--ink);color:var(--paper);padding-block:56px}
+footer a:focus-visible{outline-color:var(--paper)}
+
+@media (max-width:800px){
+  .hero,.order{grid-template-columns:minmax(0,1fr)}
+  .hero{padding-top:28px}
+  .weeks{grid-template-columns:minmax(0,1fr)}
+  .weeks li{border-top:0;border-left:8px solid var(--clay);padding:4px 0 12px 16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- one dip line shared by every piece on the shelf -->
+  <clipPath id="line" clipPathUnits="objectBoundingBox"><path id="linePath" d="M0 .4 C.25 .36 .4 .45 .6 .4 S.9 .37 1 .41 V1 H0Z"/></clipPath>
+</svg>
+
+<header class="wrap">
+  <span class="name">Chaar Haath Pottery</span>
+  <a href="#order">Plan an order</a>
+</header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <h1>Tableware for your restaurant, dipped by hand.</h1>
+    <p class="lede">Two potters in Jaipur. Pick a glaze, then pull the bowl down into the bucket.</p>
+    <a class="btn solid" href="#order">Plan an order</a>
+  </div>
+  <figure class="bench">
+    <div class="stage">
+      <svg viewBox="0 0 400 480" aria-hidden="true">
+        <defs><clipPath id="heroClip"><path id="heroLine" d=""/></clipPath></defs>
+        <g id="bowl">
+          <path class="pot" fill="#b98d6b" d="M70 108 H330 C326 188 285 232 245 238 L242 250 H158 L155 238 C115 232 74 188 70 108Z"/>
+          <path class="glaze" clip-path="url(#heroClip)" d="M70 108 H330 C326 188 285 232 245 238 H155 C115 232 74 188 70 108Z"/>
+          <ellipse class="glaze" cx="200" cy="108" rx="130" ry="17"/>
+          <ellipse cx="200" cy="110" rx="118" ry="12" fill="#0003"/>
+          <path d="M94 132 C100 172 118 200 142 214" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="7" stroke-linecap="round"/>
+        </g>
+        <path d="M28 300 H372 L350 470 H50Z" fill="#d5d2c8"/>
+        <path class="vat" fill-opacity=".94" d="M36 300 H364 L343 462 H57Z"/>
+        <ellipse class="vat" cx="200" cy="300" rx="164" ry="9"/>
+        <ellipse cx="200" cy="300" rx="164" ry="9" fill="#fff" fill-opacity=".2"/>
+        <path d="M28 300 L50 470 H350 L372 300" fill="none" stroke="#6d6a60" stroke-width="5" stroke-linejoin="round"/>
+      </svg>
+      <div id="handle" role="slider" tabindex="0" aria-label="Dip the bowl. Arrow keys move the glaze line." aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" aria-valuetext="60% glazed"></div>
+    </div>
+    <fieldset class="glazes">
+      <legend>Glaze</legend>
+      <label class="sw"><input type="radio" name="g" value="0" checked><i style="background:#2d4f8f"></i>Neel</label>
+      <label class="sw"><input type="radio" name="g" value="1"><i style="background:#668a70"></i>Celadon</label>
+      <label class="sw"><input type="radio" name="g" value="2"><i style="background:#17808a"></i>Firozi</label>
+      <label class="sw"><input type="radio" name="g" value="3"><i style="background:#5a3121"></i>Iron</label>
+      <label class="sw"><input type="radio" name="g" value="4"><i style="background:#e9e4d3"></i>Chalk</label>
+    </fieldset>
+    <div class="status">
+      <p id="say" aria-live="polite">Neel, 60% glazed</p>
+      <button class="btn" id="dip" type="button">Dip deeper</button>
+      <button class="btn" id="undo" type="button" disabled>Undo</button>
+    </div>
+  </figure>
+</div>
+
+<section class="wrap" aria-labelledby="shelfH">
+  <h2 id="shelfH">Your glaze, across the shelf</h2>
+  <div class="shelf" tabindex="0" role="region" aria-label="Pieces, drawn to scale">
+    <ul>
+      <li><button type="button" aria-expanded="false" data-note="Dinner plate, 27 cm across. Wide flat well, low rim so servers can carry two.">
+        <svg width="216" height="30" viewBox="0 0 216 30" aria-hidden="true"><path class="pot" fill="#b98d6b" d="M0 0H216C206 20 184 27 160 27V30H56V27C32 27 10 20 0 0Z"/><path class="glaze" clip-path="url(#line)" d="M0 0H216C206 20 184 27 160 27H56C32 27 10 20 0 0Z"/></svg><span>Dinner plate</span></button></li>
+      <li><button type="button" aria-expanded="false" data-note="Quarter plate, 18 cm. Starters, breads, or under a bowl.">
+        <svg width="144" height="24" viewBox="0 0 144 24" aria-hidden="true"><path class="pot" fill="#b98d6b" d="M0 0H144C136 16 120 21 106 21V24H38V21C24 21 8 16 0 0Z"/><path class="glaze" clip-path="url(#line)" d="M0 0H144C136 16 120 21 106 21H38C24 21 8 16 0 0Z"/></svg><span>Quarter plate</span></button></li>
+      <li><button type="button" aria-expanded="false" data-note="Katori, 11 cm. Dal, chutney and dessert. Stacks in sixes.">
+        <svg width="88" height="50" viewBox="0 0 88 50" aria-hidden="true"><path class="pot" fill="#b98d6b" d="M0 0H88C87 30 72 45 60 46V50H28V46C16 45 1 30 0 0Z"/><path class="glaze" clip-path="url(#line)" d="M0 0H88C87 30 72 45 60 46H28C16 45 1 30 0 0Z"/></svg><span>Katori</span></button></li>
+      <li><button type="button" aria-expanded="false" data-note="Tumbler, 10 cm tall, about 250 ml. Water, chaas or coffee.">
+        <svg width="64" height="80" viewBox="0 0 64 80" aria-hidden="true"><path class="pot" fill="#b98d6b" d="M0 0H64L56 76H52V80H12V76H8Z"/><path class="glaze" clip-path="url(#line)" d="M0 0H64L56 76H8Z"/></svg><span>Tumbler</span></button></li>
+      <li><button type="button" aria-expanded="false" data-note="Serving bowl, 22 cm. Biryani or salad for the middle of the table.">
+        <svg width="176" height="80" viewBox="0 0 176 80" aria-hidden="true"><path class="pot" fill="#b98d6b" d="M0 0H176C174 46 146 72 118 74V80H58V74C30 72 2 46 0 0Z"/><path class="glaze" clip-path="url(#line)" d="M0 0H176C174 46 146 72 118 74H58C30 72 2 46 0 0Z"/></svg><span>Serving bowl</span></button></li>
+    </ul>
+  </div>
+  <p id="detail" aria-live="polite">Tap a piece for its size and use.</p>
+</section>
+
+<section class="wrap order" id="order" aria-labelledby="orderH">
+  <div>
+    <h2 id="orderH">How many covers?</h2>
+    <div class="covers">
+      <button class="btn" type="button" data-step="-4" aria-label="4 fewer covers">−</button>
+      <input id="covers" type="number" min="8" max="200" value="40" inputmode="numeric" aria-label="Covers. Drag sideways or type.">
+      <button class="btn" type="button" data-step="4" aria-label="4 more covers">+</button>
+    </div>
+    <input id="range" type="range" min="8" max="200" value="40" aria-label="Covers">
+    <p>We count spares in, so a breakage on Saturday doesn’t leave a bare table.</p>
+  </div>
+  <div class="chit">
+    <table>
+      <thead><tr><th scope="col">Your order in <strong id="chitGlaze">Neel</strong></th><th scope="col">Pieces</th></tr></thead>
+      <tbody id="rows"></tbody>
+      <tfoot><tr><th scope="row">Total</th><td id="total">–</td></tr></tfoot>
+    </table>
+    <p id="ready" style="margin:12px 0 0">Ticked pieces and timing appear here.</p>
+    <div class="actions">
+      <a class="btn solid" id="send" href="mailto:hello@chaarhaath.example?subject=Tableware%20enquiry">Ask for samples</a>
+      <button class="btn" id="copy" type="button">Copy order</button>
+    </div>
+    <p class="note" id="copied" aria-live="polite">Estimate only. We confirm quantities, price and date in writing.</p>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="timeH">
+  <h2 id="timeH">From first sample to your table</h2>
+  <ol class="weeks">
+    <li><b>Samples</b>About 2 weeks</li>
+    <li><b>Throwing and drying</b>About 3 weeks</li>
+    <li><b>Glazing and firing</b>About 2 weeks</li>
+    <li><b>Delivery</b>About 1 week</li>
+  </ol>
+  <div class="faq">
+    <details><summary>Will every piece match?</summary><p>Close, not identical. Hand-dipped lines and glaze pooling vary from piece to piece.</p></details>
+    <details><summary>Can they go in a dishwasher?</summary><p>Ask us for test pieces and run them through your own machine for a week before ordering.</p></details>
+    <details><summary>Can we reorder later?</summary><p>Yes. We note your glaze and shapes. A new batch may differ slightly in shade.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Come and hold a few.</h2>
+    <p>Visit the studio in Jaipur by appointment, or ask us to send samples to your kitchen.</p>
+    <p><a href="mailto:hello@chaarhaath.example">hello@chaarhaath.example</a></p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  // PLACEHOLDER figures: replace with the studio's real ones.
+  const CONFIG = {
+    email: 'hello@chaarhaath.example',
+    pieces: [ // name, pieces per cover incl. spares, ticked at start
+      ['Dinner plate', 1.25, true], ['Quarter plate', 1.25, true], ['Katori', 2.5, true],
+      ['Tumbler', 1.25, true], ['Serving bowl', 0.3, false]
+    ],
+    baseWeeks: 6, piecesPerWeek: 120
+  };
+  const GLAZES = [['Neel','#2d4f8f'],['Celadon','#668a70'],['Firozi','#17808a'],['Iron','#5a3121'],['Chalk','#e9e4d3']];
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const state = { glaze: 0, dip: 0.6, covers: 40, on: CONFIG.pieces.map(p => p[2]) };
+  const history = [];
+  const snap = () => JSON.stringify(state);
+  let before = null;
+  const begin = () => { before ??= snap(); };
+  const commit = () => {
+    if (before && before !== snap()) history.push(before);
+    before = null; $('#undo').disabled = !history.length;
+  };
+
+  /* ---- order chit ---- */
+  $('#rows').innerHTML = CONFIG.pieces.map((p, i) =>
+    `<tr><th scope="row"><label><input type="checkbox" data-i="${i}">${p[0]}</label></th><td></td></tr>`).join('');
+
+  let orderText = '';
+  function render() {
+    const [name, colour] = GLAZES[state.glaze], pct = Math.round(state.dip * 100);
+    document.documentElement.style.setProperty('--glaze', colour);
+    // shared dip line (bounding-box units: 0 = rim, 1 = foot)
+    const y = 1 - state.dip;
+    $('#linePath').setAttribute('d', pct >= 100 ? 'M0 0H1V1H0Z' : pct <= 0 ? '' :
+      `M0 ${y} C.25 ${y - .04} .4 ${y + .05} .6 ${y} S.9 ${y - .03} 1 ${y + .01} V1 H0Z`);
+    const h = 238 - 108, hy = 238 - state.dip * h;
+    $('#heroLine').setAttribute('d', pct >= 100 ? 'M0 0H400V480H0Z' : pct <= 0 ? '' :
+      `M60 ${hy} C130 ${hy - 6} 160 ${hy + 8} 220 ${hy} S310 ${hy - 4} 340 ${hy + 2} V480 H60Z`);
+    const say = `${name}, ${pct}% glazed`;
+    if ($('#say').textContent !== say) $('#say').textContent = say;
+    handle.setAttribute('aria-valuenow', pct);
+    handle.setAttribute('aria-valuetext', say);
+    $('#dip').textContent = pct >= 100 ? 'Wipe and redo' : 'Dip deeper';
+    $('#chitGlaze').textContent = name;
+    $$('input[name=g]').forEach(r => r.checked = +r.value === state.glaze);
+
+    let total = 0; const lines = [];
+    $$('#rows tr').forEach((tr, i) => {
+      const on = state.on[i], n = Math.ceil(state.covers * CONFIG.pieces[i][1]);
+      tr.querySelector('input').checked = on;
+      tr.classList.toggle('off', !on);
+      tr.lastElementChild.textContent = on ? n : '–';
+      if (on) { total += n; lines.push(`${CONFIG.pieces[i][0]}: ${n}`); }
+    });
+    if (document.activeElement !== $('#covers')) $('#covers').value = state.covers;
+    $('#range').value = state.covers;
+    $('#total').textContent = total;
+    const weeks = CONFIG.baseWeeks + Math.ceil(total / CONFIG.piecesPerWeek);
+    const date = new Date(Date.now() + weeks * 7 * 864e5).toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' });
+    $('#ready').textContent = total ? `About ${weeks} weeks: around ${date} if we start today.` : 'Tick at least one piece.';
+    orderText = `Hello,\nWe have ${state.covers} covers. Glaze: ${name}, dipped to ${pct}%.\n${lines.join('\n')}\nTotal: ${total} pieces.\nPlease send samples.\n`;
+    $('#send').href = `mailto:${CONFIG.email}?subject=${encodeURIComponent('Tableware enquiry')}&body=${encodeURIComponent(orderText)}`;
+  }
+
+  /* ---- the dip ---- */
+  const handle = $('#handle'), bowl = $('#bowl');
+  const MAX = 180; // drop in SVG units that glazes right up to the rim
+  let offset = 0, vel = 0, raf = 0, drag = null;
+  function place(o) {
+    offset = o;
+    bowl.setAttribute('transform', `translate(0 ${o})`);
+    handle.style.top = `${(100 + o) / 4.8}%`;
+  }
+  // glaze reaches as far as the bowl went under the surface (y = 300; bowl foot rests at 250)
+  const depth = o => clamp((o + 250 - 300) / 130, 0, 1);
+  function spring() {
+    cancelAnimationFrame(raf);
+    if (still.matches) return place(0);
+    let last = performance.now();
+    raf = requestAnimationFrame(function step(t) {
+      const dt = Math.min((t - last) / 1000, 0.032); last = t;
+      vel += (-220 * offset - 22 * vel) * dt;
+      place(offset + vel * dt);
+      if (Math.abs(offset) > .5 || Math.abs(vel) > 5) raf = requestAnimationFrame(step); else place(0);
+    });
+  }
+  handle.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    cancelAnimationFrame(raf); begin();
+    handle.setPointerCapture(e.pointerId);
+    const scale = 400 / handle.parentElement.clientWidth;
+    drag = { y: e.clientY, from: offset, scale, start: snap(), last: offset, t: e.timeStamp };
+    vel = 0;
+  });
+  handle.addEventListener('pointermove', e => {
+    if (!drag) return;
+    let o = drag.from + (e.clientY - drag.y) * drag.scale;
+    if (o > MAX) o = MAX + (o - MAX) * .2;          // rubber band at the bottom of the bucket
+    if (o < 0) o *= .2;
+    vel = (o - drag.last) / Math.max(e.timeStamp - drag.t, 8) * 1000;
+    drag.last = o; drag.t = e.timeStamp;
+    place(o);
+    const d = depth(o);
+    // a fresh dip replaces the old line once the bowl touches the glaze
+    if (d > 0) { if (!drag.wet) { drag.wet = true; state.dip = 0; navigator.vibrate?.(8); } state.dip = Math.max(state.dip, d); render(); }
+  });
+  function release(cancelled) {
+    if (!drag) return;
+    if (cancelled === true) Object.assign(state, JSON.parse(drag.start));
+    drag = null; vel = clamp(vel, -900, 900);
+    render(); commit(); spring();
+  }
+  handle.addEventListener('pointerup', () => release());
+  handle.addEventListener('pointercancel', () => release(true));
+
+  function setDip(v) { begin(); state.dip = clamp(Math.round(v * 100) / 100, 0, 1); render(); commit(); }
+  handle.addEventListener('keydown', e => {
+    const step = e.shiftKey ? .2 : .05;
+    const next = { ArrowDown: state.dip + step, ArrowRight: state.dip + step, ArrowUp: state.dip - step,
+      ArrowLeft: state.dip - step, Home: 0, End: 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault(); setDip(next);
+  });
+  $('#dip').addEventListener('click', () => {
+    setDip(state.dip >= 1 ? .3 : state.dip + .2);
+    if (!still.matches) { vel = 700; spring(); }
+  });
+
+  /* ---- undo, glaze, covers ---- */
+  function undo() {
+    if (!history.length) return;
+    Object.assign(state, JSON.parse(history.pop()));
+    $('#undo').disabled = !history.length;
+    $('#covers').value = state.covers; render();
+  }
+  $('#undo').addEventListener('click', undo);
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && drag) return release(true);
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+  });
+  $$('input[name=g]').forEach(r => r.addEventListener('change', () => { begin(); state.glaze = +r.value; render(); commit(); }));
+  $('#rows').addEventListener('change', e => { begin(); state.on[e.target.dataset.i] = e.target.checked; render(); commit(); });
+
+  const setCovers = v => { state.covers = clamp(Math.round(v) || 8, 8, 200); render(); };
+  $$('[data-step]').forEach(b => b.addEventListener('click', () => { begin(); setCovers(state.covers + +b.dataset.step); commit(); }));
+  $('#range').addEventListener('input', e => { begin(); setCovers(e.target.value); });
+  $('#range').addEventListener('change', commit);
+  const num = $('#covers');
+  num.addEventListener('input', () => { if (+num.value >= 8) { begin(); setCovers(+num.value); } });
+  num.addEventListener('change', () => { begin(); setCovers(+num.value); num.value = state.covers; commit(); });
+  let scrub = null;
+  num.addEventListener('pointerdown', e => { if (e.button) return; begin(); scrub = { x: e.clientX, v: state.covers }; });
+  addEventListener('pointermove', e => {
+    if (!scrub || Math.abs(e.clientX - scrub.x) < 4) return;
+    num.blur(); setCovers(scrub.v + (e.clientX - scrub.x) / 3);
+  });
+  const endScrub = () => { if (scrub) { scrub = null; commit(); } };
+  addEventListener('pointerup', endScrub);
+  addEventListener('pointercancel', endScrub);
+
+  /* ---- shelf and copy ---- */
+  $$('.shelf button').forEach(b => b.addEventListener('click', () => {
+    $$('.shelf button').forEach(o => o.setAttribute('aria-expanded', String(o === b)));
+    $('#detail').textContent = b.dataset.note;
+  }));
+  $('#copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(orderText); $('#copied').textContent = `Copied. Paste it into WhatsApp or email to ${CONFIG.email}.`; }
+    catch { $('#copied').textContent = orderText; }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

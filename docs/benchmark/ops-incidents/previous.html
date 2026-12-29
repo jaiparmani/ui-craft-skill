@@ -1,0 +1,462 @@
+<!doctype html>
+<!--
+  Strip board: an incident console for one on-call engineer.
+  Material: air-traffic flight progress strips (bays, holder colours, controller initials).
+  Departures: bays of one-line strips (no KPI cards, no sidebar); warm console and paper, not neon dark;
+  signature "initial run": drag down the left margin to mark many strips, then stamp them with your initials.
+  Acked strips stay where they are until you file them, so the board never moves under your hand.
+  Motion: stamp on ack (you did it), detail slide on narrow screens (you opened it). Nothing on load.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strip board: on-call</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --desk:#c9ccc0; --bay:#b9bdb0; --strip:#f6f1dd; --strip-2:#ece5ca; --ink:#1c2320; --ink-2:#4a524c;
+  --line:#9a9e8f; --p1:#b3261e; --p2:#c77700; --p3:#41708f; --stamp:#2b3f9e; --mark:#ffe36e; --bar:#232a27; --bar-ink:#f2efe0;
+  --sans:"IBM Plex Sans Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --row:36px; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --desk:#171a18; --bay:#242926; --strip:#2e332d; --strip-2:#373d35; --ink:#ebe7d6; --ink-2:#b4b5a6;
+  --line:#515850; --p1:#ff7b6e; --p2:#f0a93c; --p3:#7fb2d3; --stamp:#a9b8ff; --mark:#5c5217; --bar:#0c0e0d; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--desk);color:var(--ink);font:15px/1.35 var(--sans);display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--strip);border:1px solid var(--line);border-radius:3px;min-height:32px;padding:0 10px}
+button:hover{background:var(--strip-2)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+:focus-visible{outline:2px solid var(--stamp);outline-offset:-2px}
+.mono,time{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 12px;background:var(--bar);color:var(--bar-ink)}
+header h1{font-size:18px;font-weight:600;margin:0;white-space:nowrap}
+header button,header select,header input{color:var(--ink);background:var(--strip);border:1px solid var(--line);border-radius:3px;height:32px}
+header .seg{display:flex}
+header .seg button{border-radius:0;margin-left:-1px;white-space:nowrap}
+header .seg button[aria-pressed=true]{background:var(--mark);font-weight:600}
+header label{display:flex;gap:6px;align-items:center}
+#q{width:220px;padding:0 8px}
+.grow{flex:1}
+
+main{flex:1;display:flex;min-height:0;position:relative}
+#board{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 80px;container-type:inline-size}
+.bay{margin-top:8px}
+.bayhead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;height:36px;padding-right:4px;background:var(--bay);border-bottom:2px solid var(--line)}
+.bayhead .fold{flex:1;min-width:0;display:flex;gap:8px;align-items:baseline;background:none;border:0;text-align:left;padding:0 4px;white-space:nowrap;overflow:hidden}
+.bayhead .fold b{font-size:16px;overflow:hidden;text-overflow:ellipsis}
+.bayhead .fold span{color:var(--ink-2)}
+.bayhead .fold .hot{color:var(--p1);font-weight:600}
+.bayhead .ackbay{min-height:28px;white-space:nowrap}
+
+.row{display:flex;height:var(--row);background:var(--strip);border-bottom:1px solid var(--line);border-left:8px solid var(--p3);scroll-margin:40px 0 8px}
+.row.s1{border-left-color:var(--p1)} .row.s2{border-left-color:var(--p2)}
+.mark,.row .mark:hover{flex:none;width:40px;min-height:0;border:0;border-right:1px solid var(--line);border-radius:0;background:none;touch-action:none;display:grid;place-items:center;padding:0}
+.mark i{width:16px;height:16px;border:1.5px solid var(--ink-2);border-radius:2px;display:grid;place-items:center;font-style:normal;line-height:1}
+.bayhead .mark{height:34px;border:0}
+.row.sel{background:var(--mark)}
+.row.sel .mark i{background:var(--ink);color:var(--strip);border-color:var(--ink)}
+.row.sel .mark i::after{content:"✓";font-size:13px}
+.open,.row .open:hover{flex:1;min-width:0;min-height:0;display:grid;grid-template-columns:28px 150px minmax(0,1fr) 150px 48px 62px;gap:8px;align-items:center;text-align:left;background:none;border:0;border-radius:0;padding:0 8px 0 0;transform:none}
+.open>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.open .sev{font-weight:600;text-align:center;border-right:1px solid var(--line);align-self:stretch;line-height:var(--row)}
+.s1 .sev{color:var(--p1)}
+.open time{text-align:right}
+.row:not(.sel):hover{background:var(--strip-2)}
+.row.cur{box-shadow:inset 0 0 0 2px var(--ink)}
+.row.acked .open>:not(.ini){color:var(--ink-2)}
+.row.acked{border-left-style:double}
+.ini{justify-self:center;font:600 12px var(--mono);color:var(--stamp)}
+.row.acked .ini{border:2px solid var(--stamp);border-radius:3px;padding:0 4px;transform:rotate(-5deg)}
+.row.fresh .ini{animation:stamp .26s cubic-bezier(.3,1.5,.5,1)}
+@keyframes stamp{from{transform:scale(2.2) rotate(-14deg);opacity:0}}
+@container (max-width:720px){.open{grid-template-columns:28px 110px minmax(0,1fr) 48px 44px}.open .host{display:none}}
+@container (max-width:520px){
+  .row{height:52px}
+  .open{grid-template-columns:28px minmax(0,1fr) 46px 40px;grid-template-rows:auto auto;row-gap:0;align-content:center}
+  .open .sev{grid-row:1/3;line-height:50px}
+  .open .name{grid-column:2;grid-row:1}.open .svc{grid-column:2;grid-row:2;font-size:13px;color:var(--ink-2)}
+  .open time{grid-column:3;grid-row:1/3}.open .ini{grid-column:4;grid-row:1/3}
+  .mark{width:44px}
+}
+.empty{padding:48px 16px;text-align:center}
+.empty p{margin:0 0 12px;font-size:18px}
+
+#detail{width:min(440px,42vw);flex:none;overflow-y:auto;background:var(--strip);border-left:3px solid var(--bar);padding:0 16px 24px}
+#detail[hidden]{display:none}
+.dtop{position:sticky;top:0;background:var(--strip);display:flex;gap:6px;padding:8px 0;border-bottom:1px solid var(--line);z-index:1}
+.dtop .primary{background:var(--stamp);color:var(--strip);border-color:var(--stamp);font-weight:600;min-width:96px}
+#detail h2{margin:12px 0 2px;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+#detail h3{font-size:14px;margin:20px 0 4px;border-bottom:2px solid var(--line)}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:12px 0}
+dt{color:var(--ink-2)} dd{margin:0;overflow-wrap:anywhere}
+svg{display:block;width:100%;height:96px;background:var(--strip-2)}
+figure{margin:12px 0 0}figcaption{color:var(--ink-2);display:flex;justify-content:space-between}
+ul,ol{margin:4px 0;padding-left:20px}
+.plain{list-style:none;padding:0}
+.plain button{width:100%;display:flex;justify-content:space-between;gap:8px;text-align:left;border-width:0 0 1px;background:none;border-radius:0}
+summary{cursor:pointer;margin-top:20px;font-weight:600}
+form{display:flex;gap:6px;margin-top:8px}
+form input{flex:1;min-width:0;background:var(--strip-2);border:1px solid var(--line);border-radius:3px;padding:0 8px;height:32px}
+
+#bulk,#toast{position:fixed;left:50%;translate:-50% 0;z-index:5;display:flex;gap:10px;align-items:center;background:var(--bar);color:var(--bar-ink);border-radius:6px;padding:8px 8px 8px 14px;box-shadow:0 8px 24px #0005;white-space:nowrap;max-width:calc(100vw - 16px);overflow-x:auto}
+#bulk,#toast{z-index:7}
+#bulk{bottom:12px}#toast{bottom:68px}
+#bulk[hidden],#toast[hidden]{display:none}
+#bulk button,#toast button{color:var(--ink)}
+#bulk .go{background:var(--mark);font-weight:600}
+[popover]{background:var(--strip);color:var(--ink);border:2px solid var(--bar);border-radius:6px;padding:16px 20px}
+kbd{font:600 12px var(--mono);border:1px solid var(--line);border-radius:3px;padding:0 5px}
+
+@media (max-width:860px){
+  #detail{position:absolute;inset:25% 0 0 0;width:auto;border-left:0;border-top:3px solid var(--bar);z-index:6;box-shadow:0 -8px 24px #0004;animation:up .2s ease-out}
+  main:has(#detail:not([hidden])) #board{padding-bottom:70vh}
+  @keyframes up{from{transform:translateY(40px);opacity:0}}
+  header{gap:8px}#q{width:100%}header .search{flex:1 1 100%}.hide-s{display:none}
+  header .seg button,header select,header input,.dtop button{height:44px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">On-call</h1>
+  <div class="seg" role="group" aria-label="Show">
+    <button data-view="open"></button><button data-view="acked"></button><button data-view="all"></button>
+  </div>
+  <label>Group <select id="group">
+    <option value="service">Service</option><option value="name">Alert</option><option value="host">Host</option>
+    <option value="sev">Severity</option><option value="none">None</option></select></label>
+  <label class="search"><span class="sr">Filter alerts</span><input id="q" type="search" placeholder="Filter: checkout, p1, disk" autocomplete="off"></label>
+  <span class="grow hide-s"></span>
+  <button id="file" hidden></button>
+  <button class="hide-s" popovertarget="keys">Keys <kbd>?</kbd></button>
+</header>
+<main>
+  <div id="board" aria-label="Alerts"></div>
+  <aside id="detail" aria-label="Alert detail" hidden></aside>
+</main>
+<div id="bulk" hidden></div>
+<div id="toast" hidden><span id="msg"></span><button data-act="undo">Undo</button></div>
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="keys" popover>
+  <p><kbd>J</kbd> <kbd>K</kbd> or arrows: move. Add <kbd>Shift</kbd> to mark.</p>
+  <p><kbd>Enter</kbd> open, <kbd>Esc</kbd> close or unmark</p>
+  <p><kbd>X</kbd> mark, <kbd>⌘/Ctrl A</kbd> mark all shown</p>
+  <p><kbd>A</kbd> acknowledge, <kbd>U</kbd> unacknowledge</p>
+  <p><kbd>⌘/Ctrl Z</kbd> undo, <kbd>/</kbd> filter</p>
+  <p>Drag down the boxes to mark a run.</p>
+</div>
+
+<script>
+"use strict";
+/* ---- sample data (seeded, so every reload shows the same board) ---- */
+let seed = 7;
+const rnd = n => (seed = (seed * 16807) % 2147483647) % n;
+const pick = a => a[rnd(a.length)];
+const SERVICES = ["checkout-api","payments","auth","search","ingest-pipeline","postgres-primary","edge-proxy","notifications","billing-worker","redis-cache"];
+const CHECKS = [
+  {name:"Error rate above 2%", unit:"%", limit:2, steps:["Compare with the last deploy time.","Read the top error in the service logs.","Roll back if errors began with a deploy."]},
+  {name:"p99 latency above 800 ms", unit:" ms", limit:800, steps:["Check downstream latency first.","Look for a saturated connection pool.","Add replicas if CPU is also high."]},
+  {name:"CPU above 90%", unit:"%", limit:90, steps:["Find the busiest process.","Check for a traffic spike.","Scale out, then profile."]},
+  {name:"Disk above 85% full", unit:"%", limit:85, steps:["Find the largest directories.","Rotate or prune logs.","Grow the volume if growth is steady."]},
+  {name:"Pod restarting repeatedly", unit:" restarts", limit:3, steps:["Read the previous container log.","Check for out-of-memory kills.","Roll back the image if it is new."]},
+  {name:"Queue backlog above 10k", unit:" msgs", limit:10000, steps:["Confirm consumers are running.","Look for a poison message.","Add consumers."]},
+  {name:"TLS certificate expires soon", unit:" days left", limit:14, steps:["Check the renewal job log.","Renew by hand if it failed."]}
+];
+const T0 = Date.now();
+const alerts = Array.from({length:200}, (_, i) => {
+  const service = pick(SERVICES), check = pick(CHECKS), r = rnd(100);
+  const sev = r < 8 ? 1 : r < 38 ? 2 : 3;
+  const value = check.name.startsWith("TLS") ? 2 + rnd(11) : Math.min(check.unit === "%" ? 99 : Infinity, Math.round(check.limit * (1.05 + rnd(80) / 100) * 10) / 10);
+  return {id:i, code:"A-" + (4100 + i), service, check, name:check.name, sev, value,
+    host:service + "-" + pick(["use1","euw1","aps1"]) + "-" + (1 + rnd(4)),
+    at:T0 - (1 + rnd(sev === 1 ? 45 : 360)) * 60000, ack:null, notes:[]};
+});
+
+/* ---- state ---- */
+const state = {view:"open", group:"service", q:"", sel:new Set(), cur:null, open:false, folded:new Set(), held:new Set()};
+const undo = [];
+let shown = [], groups = [], fresh = new Set(), anchor = null, toastTimer;
+const $ = s => document.querySelector(s);
+const board = $("#board"), detail = $("#detail");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const age = t => { const m = Math.max(1, Math.round((Date.now() - t) / 60000)); return m < 60 ? m + "m" : Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0"); };
+const clock = t => new Date(t).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+const say = t => { $("#live").textContent = t; };
+const plural = n => n + (n === 1 ? " alert" : " alerts");
+
+/* held = strips acked (or unacked) here that stay put until filed */
+function matches(a) {
+  if (!state.held.has(a.id) && (state.view === "open" ? a.ack : state.view === "acked" ? !a.ack : false)) return false;
+  const hay = `${a.code} p${a.sev} ${a.service} ${a.name} ${a.host}`.toLowerCase();
+  return state.q.toLowerCase().split(/\s+/).every(w => hay.includes(w));
+}
+function build() {
+  const map = new Map();
+  alerts.filter(matches).sort((a, b) => a.sev - b.sev || a.at - b.at).forEach(a => {
+    const key = state.group === "none" ? "All alerts, worst first" : state.group === "sev" ? "P" + a.sev : a[state.group];
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(a);
+  });
+  groups = [...map];
+  shown = groups.flatMap(([k, list]) => state.folded.has(k) ? [] : list);
+  const all = new Set(groups.flatMap(g => g[1].map(a => a.id)));
+  state.sel.forEach(id => all.has(id) || state.sel.delete(id));   // never act on filtered-out alerts
+}
+
+const rowHTML = a => `<div class="row s${a.sev}${a.ack ? " acked" : ""}${fresh.has(a.id) ? " fresh" : ""}" data-id="${a.id}">
+  <button class="mark" role="checkbox" aria-label="Mark ${a.code} ${esc(a.name)} on ${a.host}" tabindex="-1"><i></i></button>
+  <button class="open" tabindex="-1" title="${esc(a.name)} on ${a.host}">
+    <span class="sev">P${a.sev}</span><span class="svc">${a.service}</span><span class="name">${esc(a.name)}</span>
+    <span class="host mono">${a.host.slice(a.service.length + 1)}</span><time>${age(a.at)}</time><span class="ini">${a.ack ? "ME" : ""}</span>
+  </button></div>`;
+
+function render() {
+  const top = board.scrollTop, hadFocus = board.contains(document.activeElement);
+  build();
+  if (!groups.length) {
+    const msg = state.q ? `Nothing matches “${esc(state.q)}”.` : state.view === "acked" ? "Nothing acknowledged yet." : "Board clear. No unacknowledged alerts.";
+    board.innerHTML = `<div class="empty"><p>${msg}</p>${state.q ? '<button data-act="clearq">Clear filter</button>' : state.view === "open" ? '<button data-act="showacked">Show acknowledged</button>' : ""}</div>`;
+  } else board.innerHTML = groups.map(([k, list], i) => {
+    const folded = state.folded.has(k), left = list.filter(a => !a.ack).length, p1 = list.filter(a => a.sev === 1 && !a.ack).length;
+    return `<section class="bay"><div class="bayhead" data-g="${i}">
+      <button class="mark" role="checkbox" data-act="markbay" aria-label="Mark all in ${esc(k)}"><i></i></button>
+      <button class="fold" data-act="fold" aria-expanded="${!folded}"><span>${folded ? "▸" : "▾"}</span><b>${esc(k)}</b><span>${list.length}</span>${p1 ? `<span class="hot">${p1} P1</span>` : ""}</button>
+      <button class="ackbay" data-act="ackbay" ${left ? "" : "disabled"}>${left ? "Ack " + left : "Done"}</button>
+    </div>${folded ? "" : list.map(rowHTML).join("")}</section>`;
+  }).join("");
+  board.scrollTop = top;
+  fresh = new Set();
+  const counts = {open:alerts.filter(a => !a.ack).length};
+  counts.acked = 200 - counts.open; counts.all = 200;
+  document.querySelectorAll("[data-view]").forEach(b => {
+    const v = b.dataset.view;
+    b.textContent = {open:"Open ", acked:"Acked ", all:"All "}[v] + counts[v];
+    b.setAttribute("aria-pressed", v === state.view);
+  });
+  const p1 = alerts.filter(a => a.sev === 1 && !a.ack).length;
+  $("#title").textContent = p1 ? `On-call: ${p1} P1 unacked` : "On-call: no P1 unacked";
+  document.title = `(${counts.open}) Strip board`;
+  const filed = state.view === "all" ? 0 : [...state.held].filter(id => !!alerts[id].ack === (state.view === "open")).length;
+  $("#file").hidden = !filed; $("#file").textContent = `File ${filed} ${state.view === "open" ? "acked" : "reopened"}`;
+  paint();
+  if (hadFocus) focusCur();
+}
+
+/* marks and cursor only: cheap enough to run on every pointer move */
+function paint() {
+  board.querySelectorAll(".row").forEach(el => {
+    const id = +el.dataset.id, sel = state.sel.has(id), cur = id === state.cur;
+    el.classList.toggle("sel", sel); el.classList.toggle("cur", cur);
+    el.firstElementChild.setAttribute("aria-checked", sel);
+    el.lastElementChild.tabIndex = cur || (state.cur === null && shown[0]?.id === id) ? 0 : -1;
+    el.lastElementChild.setAttribute("aria-current", cur);
+  });
+  board.querySelectorAll(".bayhead").forEach(h => {
+    const list = groups[h.dataset.g][1], n = list.filter(a => state.sel.has(a.id)).length;
+    h.firstElementChild.setAttribute("aria-checked", n === 0 ? false : n === list.length ? true : "mixed");
+    h.querySelector("i").textContent = n === 0 ? "" : n === list.length ? "✓" : "–";
+  });
+  const picked = [...state.sel].map(id => alerts[id]), bulk = $("#bulk");
+  bulk.hidden = !picked.length;
+  if (!picked.length) return;
+  const todo = picked.filter(a => !a.ack).length, done = picked.length - todo, p1 = picked.filter(a => a.sev === 1 && !a.ack).length;
+  const vis = new Set(shown.map(a => a.id)), hid = picked.filter(a => !vis.has(a.id)).length;
+  bulk.innerHTML = `<span>${picked.length} marked${hid ? `, ${hid} folded` : ""}</span>
+    ${todo ? `<button class="go" data-act="ack">Ack ${todo}${p1 ? `, ${p1} P1` : ""}</button>` : ""}
+    ${done ? `<button data-act="unack">Unack ${done}</button>` : ""}<button data-act="none">Clear</button>`;
+}
+
+function setAck(ids, on) {
+  const changed = ids.map(id => alerts[id]).filter(a => !!a.ack !== on);
+  if (!changed.length) return;
+  undo.push(changed.map(a => [a.id, a.ack, state.held.has(a.id)]));
+  const now = Date.now();
+  changed.forEach(a => { a.ack = on ? now : null; a.notes.push([now, on ? "Acknowledged by you" : "Reopened by you"]); state.held.add(a.id); if (on) fresh.add(a.id); });
+  state.sel.clear();
+  render(); renderDetail();
+  toast(`${on ? "Acknowledged" : "Reopened"} ${plural(changed.length)}`);
+}
+function undoLast() {
+  const step = undo.pop();
+  if (!step) return say("Nothing to undo");
+  step.forEach(([id, ack, held]) => { const a = alerts[id]; a.ack = ack; a.notes.push([Date.now(), "Undone by you"]); held ? state.held.add(id) : state.held.delete(id); });
+  render(); renderDetail();
+  $("#toast").hidden = true; say("Undid " + plural(step.length));
+}
+function toast(t) {
+  $("#msg").textContent = t; $("#toast").hidden = false; say(t);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $("#toast").hidden = true, 6000);
+}
+
+/* ---- detail pane: sits beside the list, the list never moves ---- */
+function spark(a) {
+  const low = a.name.startsWith("TLS"), lim = a.check.limit, max = Math.max(a.value, lim) * 1.15;
+  const pts = Array.from({length:30}, (_, i) => {
+    const wob = ((a.id * 31 + i * 17) % 13 - 6) / 100;
+    const base = low ? a.value + (29 - i) * .3 : i < 19 ? lim * .55 : lim * .55 + (a.value - lim * .55) * Math.min(1, (i - 18) / 6);
+    return i === 29 ? a.value : Math.max(0, base * (1 + wob));
+  });
+  const top = low ? Math.max(lim, pts[0]) * 1.15 : max, y = v => (96 - v / top * 92).toFixed(1);
+  return `<figure><svg viewBox="0 0 290 96" preserveAspectRatio="none" role="img" aria-label="Now ${a.value}${a.check.unit}, threshold ${lim}${a.check.unit}">
+    <line x1="0" x2="290" y1="${y(lim)}" y2="${y(lim)}" stroke="var(--p1)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+    <polyline points="${pts.map((v, i) => i * 10 + "," + y(v)).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+    <figcaption><span>Now <b>${a.value}${a.check.unit}</b></span><span>Limit ${lim}${a.check.unit} (sample trend)</span></figcaption></figure>`;
+}
+function renderDetail() {
+  detail.hidden = !state.open || state.cur === null;
+  if (detail.hidden) return;
+  const a = alerts[state.cur], same = alerts.filter(b => b.id !== a.id && !b.ack && b.service === a.service).sort((x, y) => x.sev - y.sev || x.at - y.at);
+  const i = shown.findIndex(b => b.id === a.id), keep = detail.dataset.id === String(a.id), top = detail.scrollTop;
+  const draft = keep ? $("#note")?.value || "" : "", focus = detail.contains(document.activeElement) ? document.activeElement.dataset.act || document.activeElement.id : null;
+  detail.dataset.id = a.id;
+  detail.innerHTML = `<div class="dtop">
+      <button class="primary" data-act="one">${a.ack ? "Unack" : "Ack"}</button>
+      <button data-act="prev" aria-label="Previous alert" ${i <= 0 ? "disabled" : ""}>↑</button>
+      <button data-act="next" aria-label="Next alert" ${i < 0 || i >= shown.length - 1 ? "disabled" : ""}>↓</button>
+      <span class="grow"></span><button data-act="close">Close</button></div>
+    <h2>${esc(a.name)}</h2><div class="mono">P${a.sev} · ${a.code} · ${a.ack ? "acked " + clock(a.ack) : "unacked"}</div>
+    ${spark(a)}
+    <dl><dt>Service</dt><dd>${a.service}</dd><dt>Host</dt><dd class="mono">${a.host}</dd><dt>Firing</dt><dd>${age(a.at)}, since ${clock(a.at)}</dd></dl>
+    <h3>Runbook</h3><ol>${a.check.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+    <h3>Log</h3><ul class="plain">${[[a.at, "Fired"], ...a.notes].map(([t, x]) => `<li><time>${clock(t)}</time> ${esc(x)}</li>`).join("")}</ul>
+    <form><label class="sr" for="note">Note</label><input id="note" placeholder="Add a note" autocomplete="off"><button>Add</button></form>
+    <details ${keep && detail.wasOpen ? "open" : ""}><summary>${same.length} more open on ${a.service}</summary>
+      <ul class="plain">${same.map(b => `<li><button data-act="jump" data-to="${b.id}"><span>P${b.sev} ${esc(b.name)}</span><time>${age(b.at)}</time></button></li>`).join("")}</ul>
+      ${same.length ? '<button data-act="marksame">Mark these on the board</button>' : ""}</details>`;
+  $("#note").value = draft;
+  detail.scrollTop = keep ? top : 0;
+  if (focus) (detail.querySelector(`[data-act="${focus}"]:not(:disabled),#${focus}`) || detail.querySelector(".primary")).focus({preventScroll:true});
+}
+detail.addEventListener("toggle", e => { detail.wasOpen = e.target.open; }, true);
+detail.addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("#note").value.trim();
+  if (!v) return;
+  alerts[state.cur].notes.push([Date.now(), v]); $("#note").value = ""; renderDetail(); say("Note added");
+});
+
+const rowEl = id => board.querySelector(`.row[data-id="${id}"]`);
+const reveal = () => rowEl(state.cur)?.scrollIntoView({block:state.open && matchMedia("(max-width:860px)").matches ? "start" : "nearest"});
+const focusCur = () => rowEl(state.cur)?.querySelector(".open").focus({preventScroll:true});
+function go(id, open = state.open) {
+  state.cur = id; state.open = open;
+  paint(); renderDetail(); reveal();
+}
+function step(d, extend) {
+  if (!shown.length) return;
+  const i = shown.findIndex(a => a.id === state.cur), j = i < 0 ? 0 : Math.max(0, Math.min(shown.length - 1, i + d));
+  if (extend) { if (i >= 0) state.sel.add(state.cur); state.sel.add(shown[j].id); }
+  go(shown[j].id);
+  if (!detail.contains(document.activeElement)) focusCur();
+}
+function closeDetail() { state.open = false; renderDetail(); reveal(); focusCur(); }
+function markRange(from, to, on, base) {
+  const a = shown.findIndex(x => x.id === from), b = shown.findIndex(x => x.id === to);
+  if (a < 0 || b < 0) return;
+  state.sel = new Set(base);
+  shown.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(x => on ? state.sel.add(x.id) : state.sel.delete(x.id));
+  paint();
+}
+
+/* ---- initial run: drag down the boxes ---- */
+let run = null;
+board.addEventListener("pointerdown", e => {
+  const mark = e.target.closest(".row .mark");
+  if (!mark || e.button) return;
+  e.preventDefault();
+  const id = +mark.parentElement.dataset.id;
+  if (e.shiftKey && anchor !== null) return markRange(anchor, id, true, state.sel);
+  run = {from:id, on:!state.sel.has(id), base:new Set(state.sel), x:e.clientX, y:e.clientY};
+  anchor = id;
+  markRange(id, id, run.on, run.base);
+  board.setPointerCapture(e.pointerId);
+  requestAnimationFrame(autoScroll);
+});
+function extendRun() {
+  if (!run.moved) return;
+  const el = document.elementFromPoint(run.x, run.y)?.closest(".row");
+  if (el) markRange(run.from, +el.dataset.id, run.on, run.base);
+}
+function autoScroll() {
+  if (!run) return;
+  const r = board.getBoundingClientRect(), d = !run.moved ? 0 : run.y < r.top + 56 ? -9 : run.y > r.bottom - 56 ? 9 : 0;
+  if (d) { board.scrollTop += d; extendRun(); }
+  requestAnimationFrame(autoScroll);
+}
+board.addEventListener("pointermove", e => { if (run) { run.moved ||= Math.hypot(e.clientX - run.x, e.clientY - run.y) > 6; run.x = e.clientX; run.y = e.clientY; extendRun(); } });
+["pointerup", "pointercancel", "lostpointercapture"].forEach(t => board.addEventListener(t, () => run = null));
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.view) { state.view = b.dataset.view; state.held.clear(); render(); renderDetail(); return; }
+  if (b.id === "file") { state.held.clear(); render(); renderDetail(); return; }
+  const row = b.closest(".row"), act = b.dataset.act;
+  if (row) {
+    const id = +row.dataset.id;
+    if (b.classList.contains("open")) return go(id, true);
+    if (e.detail === 0) { state.sel.has(id) ? state.sel.delete(id) : state.sel.add(id); anchor = id; paint(); }  // keyboard; pointer handled above
+    return;
+  }
+  const g = b.closest(".bayhead") && groups[b.closest(".bayhead").dataset.g];
+  if (act === "fold") { const i = b.parentElement.dataset.g; state.folded.has(g[0]) ? state.folded.delete(g[0]) : state.folded.add(g[0]); render(); renderDetail(); board.querySelector(`[data-g="${i}"] .fold`).focus({preventScroll:true}); }
+  else if (act === "markbay") { const all = g[1].every(a => state.sel.has(a.id)); g[1].forEach(a => all ? state.sel.delete(a.id) : state.sel.add(a.id)); paint(); }
+  else if (act === "ackbay") setAck(g[1].map(a => a.id), true);
+  else if (act === "ack" || act === "unack") setAck([...state.sel], act === "ack");
+  else if (act === "none") { state.sel.clear(); paint(); }
+  else if (act === "undo") undoLast();
+  else if (act === "one") setAck([state.cur], !alerts[state.cur].ack);
+  else if (act === "prev" || act === "next") step(act === "next" ? 1 : -1);
+  else if (act === "close") closeDetail();
+  else if (act === "jump") { const a = alerts[+b.dataset.to]; if (matches(a)) state.folded.delete(groups.find(x => x[1].includes(a))?.[0]); render(); go(a.id); }
+  else if (act === "marksame") {
+    const svc = alerts[state.cur].service;
+    const list = groups.flatMap(x => x[1]).filter(a => a.service === svc && !a.ack && a.id !== state.cur);
+    list.forEach(a => state.sel.add(a.id)); paint(); say(plural(list.length) + " marked");
+  }
+  else if (act === "clearq") { state.q = $("#q").value = ""; render(); renderDetail(); }
+  else if (act === "showacked") { state.view = "acked"; state.held.clear(); render(); renderDetail(); }
+});
+
+$("#group").addEventListener("change", e => { state.group = e.target.value; state.folded.clear(); render(); renderDetail(); state.cur === null ? board.scrollTop = 0 : reveal(); });
+$("#q").addEventListener("input", e => { state.q = e.target.value.trim(); render(); renderDetail(); board.scrollTop = 0; });
+
+document.addEventListener("keydown", e => {
+  const typing = e.target.matches("input,select"), mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
+  if (e.key === "Escape") {
+    if ($("#keys").matches(":popover-open")) return;
+    if (typing) return e.target.blur();
+    if (state.sel.size) { state.sel.clear(); paint(); } else if (state.open) closeDetail();
+    return;
+  }
+  if (typing) return;
+  if (mod && k === "z" && !e.shiftKey) { e.preventDefault(); undoLast(); }
+  else if (mod && k === "a") { e.preventDefault(); shown.forEach(a => state.sel.add(a.id)); paint(); say(plural(state.sel.size) + " marked"); }
+  else if (mod || e.altKey) return;
+  else if (k === "j" || e.key === "ArrowDown") { e.preventDefault(); step(1, e.shiftKey); }
+  else if (k === "k" || e.key === "ArrowUp") { e.preventDefault(); step(-1, e.shiftKey); }
+  else if (k === "x" && state.cur !== null) { state.sel.has(state.cur) ? state.sel.delete(state.cur) : state.sel.add(state.cur); anchor = state.cur; paint(); }
+  else if ((k === "a" || k === "u") && !e.repeat) {
+    const ids = state.sel.size ? [...state.sel] : state.cur !== null && (state.open || shown.some(a => a.id === state.cur)) ? [state.cur] : [];
+    setAck(ids, k === "a");
+  }
+  else if (k === "/") { e.preventDefault(); $("#q").focus(); }
+  else if (k === "?") $("#keys").togglePopover();
+});
+
+setInterval(() => { if (!run) { render(); if (!detail.contains(document.activeElement)) renderDetail(); } }, 60000);
+render();
+</script>
+</body>
+</html>

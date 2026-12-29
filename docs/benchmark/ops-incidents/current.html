@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alarm board: on-call console</title>
+<style>
+:root{
+  --bg:#dde1de;--panel:#f7f8f6;--sunk:#e9ece9;--ink:#141817;--mute:#48524e;--line:#b9c0bc;--edge:#6d7773;
+  --focus:#0b57c2;--mark:#d6e5fb;
+  --p1:#b3221c;--p1i:#fff;--p2:#ec8a0d;--p2i:#1a1000;--p3:#f0d23c;--p3i:#1a1600;
+  --sans:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#101314;--panel:#1a1f20;--sunk:#141819;--ink:#e9edeb;--mute:#a7b2ae;--line:#343d3f;--edge:#7c8885;
+  --focus:#7db1ff;--mark:#1f3350;--p1:#c7302a;color-scheme:dark;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 var(--sans);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button,select,input[type=search],input[type=text]{min-height:32px;border:1px solid var(--edge);background:var(--panel);border-radius:3px;padding:4px 10px}
+button{cursor:pointer}
+button:hover{background:var(--sunk)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+button.go{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:650}
+:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+kbd{font:11px var(--mono);border:1px solid currentColor;border-radius:3px;padding:0 4px;opacity:.8;margin-left:6px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;border-bottom:2px solid var(--ink)}
+h1{font-size:18px;margin:0;font-stretch:condensed;letter-spacing:0}
+h1 small{font-size:12px;font-weight:400;color:var(--mute);margin-left:8px}
+#tally{font-weight:650;margin-right:auto}
+#q{width:min(260px,40vw)}
+.seg{display:inline-flex}
+.seg button{border-radius:0;margin-left:-1px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+
+#board{display:flex;flex-wrap:wrap;gap:8px 18px;align-content:flex-start;padding:10px 12px;max-height:31vh;overflow:auto;flex:none;border-bottom:1px solid var(--edge);background:var(--sunk);user-select:none}
+.cluster{max-width:100%}
+.cluster>button{display:block;border:0;background:none;padding:0 0 3px;min-height:24px;font:600 12px var(--mono);text-align:left}
+.lamps{display:flex;flex-wrap:wrap;gap:2px;max-width:310px}
+.lamp{width:24px;height:24px;min-height:0;padding:0;border:2px solid transparent;border-radius:2px;font:700 11px var(--mono);touch-action:none}
+.lamp.s1,.sev.s1{background:var(--p1);color:var(--p1i)}
+.lamp.s2,.sev.s2{background:var(--p2);color:var(--p2i)}
+.lamp.s3,.sev.s3{background:var(--p3);color:var(--p3i)}
+.lamp:hover{filter:brightness(1.15)}
+.lamp.acked{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.lamp.sel{border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--panel)}
+.lamp.cur{outline:3px solid var(--focus);outline-offset:0;position:relative}
+.lamp.fresh:not(.acked){animation:blink 1.4s steps(1) infinite}
+@keyframes blink{50%{filter:brightness(1.55)}}
+
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,34vw,500px)}
+#left{display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+#list{flex:1;overflow:auto;overflow-anchor:none;scroll-padding:44px 0 8px}
+.ghead{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:2px 12px 2px 6px;background:var(--sunk);border-block:1px solid var(--line);margin-top:-1px}
+.ghead .fold{border:0;background:none;font-weight:700;text-align:left;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ghead span{font:12px var(--mono);color:var(--mute);white-space:nowrap}
+.tick{display:grid;place-items:center;width:32px;height:32px;flex:none;cursor:pointer}
+.tick input{width:17px;height:17px;margin:0;accent-color:var(--focus);cursor:pointer}
+.row{display:flex;align-items:center;gap:8px;padding:0 12px 0 6px;border-bottom:1px solid var(--line);min-height:36px}
+.row.sel{background:var(--mark)}
+.row.cur{box-shadow:inset 4px 0 0 var(--focus)}
+.sev{flex:none;font:700 11px var(--mono);border-radius:2px;width:24px;text-align:center;padding:2px 0}
+.row .open{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 4.5em;gap:10px;text-align:left;border:0;background:none;padding:6px 0;border-radius:0;align-items:baseline}
+.row .open>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .where{font:12px var(--mono);color:var(--mute)}
+.row .age{font:12px var(--mono);text-align:right}
+.row.acked .what{color:var(--mute);text-decoration:line-through}
+.row.acked .sev{background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.row.acked .age::before{content:"✓ "}
+.empty{padding:40px 20px;text-align:center}
+
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;border-top:2px solid var(--ink);background:var(--panel)}
+#count{margin-right:auto;font-weight:650}
+#toast{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 12px;background:var(--ink);color:var(--panel)}
+#toast button{background:var(--panel);color:var(--ink)}
+
+#detail{min-height:0;overflow:auto;border-left:2px solid var(--ink);background:var(--panel);padding:0 16px 24px}
+.dbar{position:sticky;top:0;background:var(--panel);display:flex;gap:6px;padding:8px 0;border-bottom:1px solid var(--line);z-index:1}
+.dbar .go{margin-left:auto}
+#detail h2{font-size:20px;line-height:1.25;margin:14px 0 4px;overflow-wrap:anywhere}
+#detail h3{font-size:13px;margin:20px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:12px 0}
+dt{color:var(--mute)}dd{margin:0;font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+svg.chart{width:100%;height:90px;display:block;background:var(--sunk)}
+ol,ul{margin:0;padding-left:20px}
+.peers{list-style:none;padding:0}
+.peers button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;display:flex;gap:8px;align-items:center}
+.note{display:flex;gap:6px}.note input{flex:1;min-width:0}
+#help{border:2px solid var(--ink);background:var(--panel);color:var(--ink);padding:16px 20px;max-width:min(360px,92vw)}
+#help dt{font-family:var(--mono);color:var(--ink)}
+#boardbtn,#back{display:none}
+
+@media (max-width:860px){
+  main{grid-template-columns:minmax(0,1fr)}
+  #detail{display:none;position:fixed;inset:0;z-index:5;border:0}
+  body.showing #detail{display:block;padding-bottom:72px}
+  body.showing #toast{position:fixed;left:0;right:0;bottom:0;z-index:6}
+  #boardbtn,#back{display:inline-block}
+  #board{display:none;max-height:38vh}
+  body.boarding #board{display:flex}
+  .row .open{grid-template-columns:minmax(0,1fr) 4em;gap:0 8px}
+  .row .what{grid-column:1}.row .where{grid-column:1;grid-row:2}.row .age{grid-column:2;grid-row:1}
+  kbd,#keys{display:none}
+  h1 small{display:none}
+  #q{flex:1;width:auto}
+}
+@media (pointer:coarse){button,select,input[type=search],input[type=text]{min-height:44px}.tick{width:44px;height:44px}.lamp{width:30px;height:30px;min-height:0}}
+@media (max-height:560px) and (min-width:861px){#board{max-height:22vh}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}button:active{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Alarm board <small>sample data</small></h1>
+  <div id="tally" class="mono"></div>
+  <label class="sr" for="q">Filter alerts</label>
+  <input id="q" type="search" placeholder="Filter: host, service, check  ( / )" autocomplete="off">
+  <div class="seg" role="group" aria-label="State" id="state">
+    <button data-v="open" aria-pressed="true">Open</button><button data-v="acked" aria-pressed="false">Acked</button><button data-v="all" aria-pressed="false">All</button>
+  </div>
+  <div class="seg" role="group" aria-label="Severity" id="sevs">
+    <button data-v="1" aria-pressed="true">P1</button><button data-v="2" aria-pressed="true">P2</button><button data-v="3" aria-pressed="true">P3</button>
+  </div>
+  <label>Group <select id="group"><option value="service">Service</option><option value="check">Check</option><option value="host">Host</option><option value="sev">Severity</option></select></label>
+  <button id="boardbtn" aria-pressed="false">Board</button>
+  <button id="keys" aria-haspopup="dialog">Keys<kbd>?</kbd></button>
+</header>
+<noscript><p style="padding:16px">This console needs JavaScript to list alerts.</p></noscript>
+<div id="board" role="group" aria-label="Alarm lamps. Drag across lamps to select. The list below offers the same actions by keyboard."></div>
+<main>
+  <section id="left" aria-label="Alerts">
+    <div id="list"></div>
+    <div id="toast" hidden><span id="msg"></span><button id="undo">Undo<kbd>u</kbd></button></div>
+    <div id="bar">
+      <span id="count"></span>
+      <button id="tidy" hidden></button>
+      <button id="all">Select all shown</button>
+      <button id="none">Clear<kbd>Esc</kbd></button>
+      <button id="unack" hidden>Unacknowledge</button>
+      <button id="ack" class="go">Acknowledge</button>
+    </div>
+  </section>
+  <aside id="detail" aria-label="Alert detail" tabindex="-1"></aside>
+</main>
+<div id="live" class="sr" aria-live="polite"></div>
+<dialog id="help" aria-label="Keyboard shortcuts">
+  <dl>
+    <dt>j k ↑ ↓</dt><dd>move</dd><dt>Enter</dt><dd>open detail</dd><dt>x / Space</dt><dd>select</dd>
+    <dt>Shift+x, Shift+click</dt><dd>select range</dd><dt>g</dt><dd>select whole group</dd><dt>a</dt><dd>acknowledge selection, else current</dd>
+    <dt>u / Ctrl+Z</dt><dd>undo</dd><dt>/</dt><dd>filter</dd><dt>Esc</dt><dd>clear or close</dd>
+  </dl>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- sample data: deterministic, fictional ---------- */
+let seed = 7;
+const rnd = n => (seed = (seed * 48271) % 2147483647) % n;
+const SERVICES = ['checkout-api','payments','search','auth','ingest','notifications','postgres','edge-proxy','billing-worker'];
+const CHECKS = [
+  ['Error rate high','%',5,['Open the error breakdown by route.','Compare with the last deploy time.','Roll back if errors started with it.']],
+  ['p99 latency high','ms',800,['Check downstream dependency latency.','Look for connection pool exhaustion.','Shed non-critical traffic if rising.']],
+  ['CPU saturated','%',90,['Find the top process on the host.','Check for a traffic step change.','Add capacity or drain the host.']],
+  ['Disk almost full','%',85,['List the largest directories.','Rotate or delete old logs.','Grow the volume if data is legitimate.']],
+  ['Memory pressure','%',92,['Check for a leak since last restart.','Capture a heap profile.','Restart one instance at a time.']],
+  ['Queue backlog growing','msgs',10000,['Confirm consumers are running.','Look for a poison message.','Scale consumers.']],
+  ['Health check failing','fails',3,['Curl the health endpoint from a peer.','Read the last 100 log lines.','Remove from the load balancer.']],
+  ['Certificate expiring','days',14,['Check the renewal job.','Renew by hand if it failed.','Verify the served chain.']]
+];
+const START = Date.now();
+const ALERTS = Array.from({length:200}, (_, i) => {
+  const service = SERVICES[Math.min(rnd(SERVICES.length), rnd(SERVICES.length + 3)) % SERVICES.length];
+  const c = rnd(CHECKS.length), [check, unit, limit, steps] = CHECKS[c];
+  const r = rnd(100), sev = r < 14 ? 1 : r < 48 ? 2 : 3;
+  const host = `${service}-${['a','b','c'][rnd(3)]}${1 + rnd(4)}`;
+  const mins = i % 23 === 0 ? 1 + rnd(4) : 5 + rnd(360);
+  const value = unit === 'days' ? 1 + rnd(limit - 1) : Math.round(limit * (1.02 + rnd(40) / 100) * 10) / 10;
+  return {id:'AL-' + (4100 + i), service, check, unit, limit, steps, sev, host, value:unit === '%' ? Math.min(value, 99.4) : value,
+    at:START - mins * 60000, fires:1 + rnd(30), region:['ap-south-1','eu-west-1','us-east-1'][rnd(3)], ack:null, note:''};
+});
+const byId = new Map(ALERTS.map(a => [a.id, a]));
+
+const KEY = 'alarmboard.v1';
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  for (const [id, [ack, note]] of Object.entries(saved)) if (byId.has(id)) Object.assign(byId.get(id), {ack, note});
+} catch (e) {}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(ALERTS.filter(a => a.ack || a.note).map(a => [a.id, [a.ack, a.note]])))); } catch (e) {}
+}
+
+/* ---------- state ---------- */
+const ui = {state:'open', sevs:new Set([1,2,3]), q:'', group:'service'};
+const selected = new Set(), folded = new Set(), history_ = [];
+let groups = [], cursor = null, anchor = null, open = null;
+
+const age = a => { const m = Math.max(0, Math.round((Date.now() - a.at) / 60000)); return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2,'0') + 'm'; };
+const clock = t => new Date(t).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+const keyOf = a => ui.group === 'sev' ? 'P' + a.sev : a[ui.group];
+const visible = () => groups.flatMap(g => folded.has(g.key) ? [] : g.items);
+const shown = () => groups.flatMap(g => g.items);
+
+/* Membership and order are frozen here. Acknowledging never calls this, so nothing moves under you. */
+function rebuild() {
+  const q = ui.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const items = ALERTS.filter(a =>
+    (ui.state === 'all' || (ui.state === 'acked') === !!a.ack) && ui.sevs.has(a.sev) &&
+    q.every(w => `${a.id} ${a.service} ${a.host} ${a.check} p${a.sev} ${a.region}`.toLowerCase().includes(w)));
+  const map = new Map();
+  for (const a of items) { const k = keyOf(a); if (!map.has(k)) map.set(k, []); map.get(k).push(a); }
+  groups = [...map].map(([key, list]) => ({key, items:list.sort((x,y) => x.sev - y.sev || y.at - x.at)}))
+    .sort((x,y) => x.items[0].sev - y.items[0].sev ||
+      y.items.filter(a => a.sev === 1).length - x.items.filter(a => a.sev === 1).length || y.items.length - x.items.length);
+  const ids = new Set(items.map(a => a.id));
+  for (const id of selected) if (!ids.has(id)) selected.delete(id);   // never act on what you cannot see
+  if (!ids.has(cursor)) cursor = visible()[0]?.id || null;
+  anchor = null;
+}
+
+/* ---------- rendering ---------- */
+function renderBoard() {
+  const box = $('board'), top = box.scrollTop;
+  box.innerHTML = groups.map((g, i) => `<div class="cluster"><button data-jump="${i}">${esc(g.key)} ${g.items.filter(a => !a.ack).length}</button><div class="lamps">${
+    g.items.map(a => `<button tabindex="-1" data-id="${a.id}" class="lamp s${a.sev}${a.ack ? ' acked' : ''}${selected.has(a.id) ? ' sel' : ''}${open === a.id ? ' cur' : ''}${Date.now() - a.at < 300000 ? ' fresh' : ''}" title="${esc(`P${a.sev} ${a.check}, ${a.host}, ${age(a)}${a.ack ? ', acked' : ''}`)}" aria-label="${esc(`P${a.sev} ${a.check} on ${a.host}`)}">${a.ack ? '✓' : a.sev}</button>`).join('')
+  }</div></div>`).join('');
+  box.scrollTop = top;
+}
+
+function renderList() {
+  const box = $('list'), top = box.scrollTop;
+  const had = box.contains(document.activeElement) ? document.activeElement.dataset.f : null;
+  box.innerHTML = groups.length ? groups.map((g, i) => {
+    const sel = g.items.filter(a => selected.has(a.id)).length, openN = g.items.filter(a => !a.ack).length, shut = folded.has(g.key);
+    return `<div role="group" aria-label="${esc(g.key)}" data-g="${i}"><div class="ghead">
+      <label class="tick"><input type="checkbox" data-gsel="${i}" data-f="g${i}" aria-label="Select all ${g.items.length} in ${esc(g.key)}" ${sel === g.items.length ? 'checked' : ''} data-mixed="${sel > 0 && sel < g.items.length}"></label>
+      <button class="fold" data-fold="${i}" data-f="f${i}" aria-expanded="${!shut}">${shut ? '▸' : '▾'} ${esc(g.key)}</button>
+      <span>${openN} of ${g.items.length} open</span>
+      <button data-gack="${i}" data-f="a${i}" aria-label="Acknowledge ${openN} open in ${esc(g.key)}" ${openN ? '' : 'disabled'}>Ack ${openN}</button></div>${
+      shut ? '' : g.items.map(a => `<div class="row${a.ack ? ' acked' : ''}${selected.has(a.id) ? ' sel' : ''}${cursor === a.id ? ' cur' : ''}" data-row="${a.id}">
+        <label class="tick"><input type="checkbox" tabindex="-1" data-sel="${a.id}" data-f="c${a.id}" aria-label="Select ${a.id}" ${selected.has(a.id) ? 'checked' : ''}></label>
+        <span class="sev s${a.sev}">P${a.sev}</span>
+        <button class="open" data-open="${a.id}" data-f="o${a.id}" tabindex="${cursor === a.id ? 0 : -1}" aria-current="${open === a.id}">
+          <span class="what">${esc(a.check)}${a.ack ? '<span class="sr">, acknowledged</span>' : ''}</span><span class="where">${esc(a.host)}</span><span class="age">${age(a)}</span></button></div>`).join('')
+    }</div>`;
+  }).join('') : emptyHTML();
+  box.querySelectorAll('[data-mixed="true"]').forEach(c => c.indeterminate = true);
+  box.scrollTop = top;
+  if (had) box.querySelector(`[data-f="${had}"]`)?.focus({preventScroll:true});
+}
+
+function emptyHTML() {
+  const left = ALERTS.filter(a => !a.ack).length;
+  const msg = ui.state === 'open' && !left ? 'All 200 alerts are acknowledged.' : 'No alerts match these filters.';
+  return `<div class="empty"><p>${msg}</p><button data-reset>Show all alerts</button></div>`;
+}
+
+function renderBar() {
+  const picked = [...selected].map(id => byId.get(id));
+  const toAck = picked.filter(a => !a.ack).length, toUn = picked.length - toAck;
+  const stale = ui.state === 'all' ? 0 : shown().filter(a => (ui.state === 'open') === !!a.ack).length;
+  $('count').textContent = picked.length ? `${picked.length} selected` : `${shown().length} shown`;
+  $('ack').textContent = toAck ? `Acknowledge ${toAck}` : 'Acknowledge';
+  $('ack').disabled = !toAck;
+  $('unack').hidden = !toUn; $('unack').textContent = `Unacknowledge ${toUn}`;
+  $('none').disabled = !picked.length;
+  $('all').disabled = !shown().length;
+  $('tidy').hidden = !stale; $('tidy').textContent = ui.state === 'open' ? `Hide ${stale} acked` : `Hide ${stale} reopened`;
+  const openA = ALERTS.filter(a => !a.ack);
+  $('tally').textContent = `${openA.length} open · ${openA.filter(a => a.sev === 1).length} P1`;
+}
+
+function chart(a) {
+  let s = +a.id.slice(3);
+  const low = a.unit === 'days';
+  const pts = Array.from({length:40}, (_, i) => {
+    s = (s * 48271) % 2147483647;
+    const t = Math.max(0, (i - 22) / 12);
+    const base = low ? a.limit * 1.8 : a.limit * .55;
+    return base + (a.value - base) * Math.min(1, t) + (i < 39 ? (s % 100 - 50) / 800 * a.limit : 0);
+  });
+  const max = Math.max(...pts, a.limit) * 1.1, y = v => (86 - v / max * 80).toFixed(1);
+  return `<svg class="chart" viewBox="0 0 390 90" preserveAspectRatio="none" role="img" aria-label="Sample trend: now ${a.value} ${a.unit}, threshold ${a.limit} ${a.unit}">
+    <line x1="0" x2="390" y1="${y(a.limit)}" y2="${y(a.limit)}" stroke="var(--p1)" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>
+    <polyline fill="none" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke" points="${pts.map((v,i) => i * 10 + ',' + y(v)).join(' ')}"/></svg>`;
+}
+
+function renderDetail() {
+  const box = $('detail'), a = byId.get(open);
+  if (!a) { box.innerHTML = '<div class="empty"><p>Pick an alert or a lamp.<br>The list stays where it is.</p></div>'; box.dataset.id = ''; return; }
+  const top = box.dataset.id === a.id ? box.scrollTop : 0;
+  const had = box.contains(document.activeElement) ? document.activeElement.dataset.f : null;
+  const draft = box.dataset.id === a.id ? $('note')?.value : undefined;
+  const peers = ALERTS.filter(p => p.host === a.host && p.id !== a.id), peersOpen = peers.filter(p => !p.ack).length;
+  box.innerHTML = `<div class="dbar"><button id="back" data-act="close" data-f="back">← List</button>
+      <button data-act="prev" data-f="prev" aria-label="Previous alert">↑</button><button data-act="next" data-f="next" aria-label="Next alert">↓</button>
+      <button class="go" data-act="toggle" data-f="toggle">${a.ack ? 'Unacknowledge' : 'Acknowledge'}</button></div>
+    <h2>${esc(a.check)}</h2>
+    <div><span class="sev s${a.sev}" style="display:inline-block">P${a.sev}</span> <span class="mono">${a.id}</span> · <strong>${a.ack ? 'Acked ' + clock(a.ack) : 'Open'}</strong></div>
+    <dl><dt>Host</dt><dd>${esc(a.host)}</dd><dt>Service</dt><dd>${esc(a.service)}</dd><dt>Region</dt><dd>${a.region}</dd>
+      <dt>Value</dt><dd>${a.value} ${a.unit} (threshold ${a.limit})</dd><dt>Started</dt><dd>${clock(a.at)}, ${age(a)} ago</dd><dt>Fired</dt><dd>${a.fires}×</dd></dl>
+    ${chart(a)}
+    <h3>Runbook</h3><ol>${a.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    <h3>Note</h3><form class="note"><label class="sr" for="note">Note</label><input id="note" type="text" data-f="note" maxlength="200" value="${esc(draft ?? a.note)}" placeholder="What you saw"><button data-f="save">Save</button></form>
+    <h3>Same host: ${peersOpen} open</h3>
+    ${peers.length ? `<ul class="peers">${peers.slice(0,8).map(p => `<li><button data-peer="${p.id}" data-f="p${p.id}"><span class="sev s${p.sev}">P${p.sev}</span><span>${esc(p.check)}</span><span class="mono" style="margin-left:auto">${p.ack ? '✓' : age(p)}</span></button></li>`).join('')}</ul>
+      ${peers.length > 8 ? `<p>${peers.length - 8} more: filter by ${esc(a.host)}.</p>` : ''}
+      ${peersOpen ? `<p><button data-act="host" data-f="host">Acknowledge all ${peersOpen + (a.ack ? 0 : 1)} on this host</button></p>` : ''}` : '<p>Nothing else on this host.</p>'}`;
+  box.dataset.id = a.id;
+  box.scrollTop = top;
+  if (had) box.querySelector(`[data-f="${had}"]`)?.focus({preventScroll:true});
+}
+
+function render() { renderBoard(); renderList(); renderBar(); renderDetail(); }
+
+/* ---------- actions ---------- */
+function say(text) { $('msg').textContent = text; $('toast').hidden = false; $('live').textContent = text; }
+
+function setAck(ids, value) {
+  const changed = ids.map(id => byId.get(id)).filter(a => !!a.ack !== value);
+  if (!changed.length) return;
+  history_.push(changed.map(a => [a, a.ack]));
+  const now = Date.now();
+  for (const a of changed) { a.ack = value ? now : null; selected.delete(a.id); }
+  save(); render();
+  $('undo').hidden = false;
+  say(`${value ? 'Acknowledged' : 'Reopened'} ${changed.length === 1 ? changed[0].id + ', ' + changed[0].check : changed.length + ' alerts'}`);
+}
+function undo() {
+  const last = history_.pop();
+  if (!last) return;
+  for (const [a, was] of last) a.ack = was;
+  save(); render();
+  $('undo').hidden = !history_.length;
+  say(`Undone: ${last.length} alert${last.length > 1 ? 's' : ''}`);
+}
+
+function select(id, on, range) {
+  const list = visible().map(a => a.id);
+  if (range && list.includes(anchor) && list.includes(id)) {
+    const [i, j] = [list.indexOf(anchor), list.indexOf(id)].sort((a,b) => a - b);
+    list.slice(i, j + 1).forEach(k => on ? selected.add(k) : selected.delete(k));
+  } else on ? selected.add(id) : selected.delete(id);
+  anchor = id;
+}
+
+const narrow = () => matchMedia('(max-width:860px)').matches;
+function reveal(id) {
+  $('list').querySelector(`[data-row="${id}"]`)?.scrollIntoView({block:'nearest'});
+}
+function show(id, {scroll = false, focus = false} = {}) {
+  open = cursor = id;
+  const a = byId.get(id);
+  if (scroll) folded.delete(keyOf(a));
+  if (narrow() && !document.body.classList.contains('showing')) history.pushState({detail:true}, '');
+  document.body.classList.add('showing');
+  render();
+  if (scroll) reveal(id);
+  if (focus || narrow()) $('detail').focus({preventScroll:true});
+}
+function hide() {
+  if (narrow() && history.state?.detail) { history.back(); return; }
+  closed();
+}
+function closed() {
+  const was = open;
+  open = null; document.body.classList.remove('showing'); render();
+  $('list').querySelector(`[data-open="${was}"]`)?.focus({preventScroll:true});
+}
+addEventListener('popstate', () => { if (document.body.classList.contains('showing')) closed(); });
+
+function step(d) {
+  const list = visible().map(a => a.id);
+  if (!list.length) return;
+  const i = list.indexOf(cursor);
+  cursor = list[i < 0 ? 0 : Math.max(0, Math.min(list.length - 1, i + d))];
+  const inDetail = $('detail').contains(document.activeElement);
+  if (open) open = cursor;
+  render(); reveal(cursor);
+  if (!inDetail) $('list').querySelector(`[data-open="${cursor}"]`)?.focus({preventScroll:true});
+}
+
+function refilter() { rebuild(); render(); $('list').scrollTop = 0; }
+
+/* ---------- events ---------- */
+$('list').addEventListener('click', e => {
+  const t = e.target.closest('button,input');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.sel) { select(d.sel, t.checked, e.shiftKey); cursor = d.sel; render(); }
+  else if (d.gsel) { groups[d.gsel].items.forEach(a => t.checked ? selected.add(a.id) : selected.delete(a.id)); render(); }
+  else if (d.fold) { const k = groups[d.fold].key; folded.has(k) ? folded.delete(k) : folded.add(k); render(); }
+  else if (d.gack) setAck(groups[d.gack].items.map(a => a.id), true);
+  else if (d.open) { if (e.shiftKey) { select(d.open, !selected.has(d.open), true); cursor = d.open; render(); } else show(d.open); }
+  else if ('reset' in d) {
+    ui.state = 'all'; ui.q = $('q').value = ''; ui.sevs = new Set([1,2,3]); folded.clear(); syncFilters(); refilter();
+  }
+});
+
+$('detail').addEventListener('click', e => {
+  const t = e.target.closest('button');
+  if (!t) return;
+  const act = t.dataset.act, a = byId.get(open);
+  if (act === 'close') hide();
+  else if (act === 'prev') step(-1);
+  else if (act === 'next') step(1);
+  else if (act === 'toggle') setAck([open], !a.ack);
+  else if (act === 'host') setAck(ALERTS.filter(p => p.host === a.host).map(p => p.id), true);
+  else if (t.dataset.peer) show(t.dataset.peer, {scroll:true, focus:true});
+});
+$('detail').addEventListener('submit', e => {
+  e.preventDefault();
+  byId.get(open).note = $('note').value.trim(); save();
+  $('undo').hidden = !history_.length; say('Note saved in this browser');
+});
+
+/* lamps: tap opens, drag sweeps a selection, Shift/Ctrl tap toggles */
+let sweep = null, swallow = false;
+const lampAt = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('.lamp');
+function paint(id) {
+  sweep.on ? selected.add(id) : selected.delete(id);
+  $('board').querySelector(`[data-id="${id}"]`)?.classList.toggle('sel', sweep.on);
+}
+$('board').addEventListener('pointerdown', e => {
+  const lamp = e.target.closest('.lamp');
+  swallow = false;
+  if (!lamp || e.button) return;
+  sweep = {first:lamp.dataset.id, on:!selected.has(lamp.dataset.id), moved:false};
+});
+addEventListener('pointermove', e => {
+  if (!sweep) return;
+  const id = lampAt(e)?.dataset.id;
+  if (!id || (!sweep.moved && id === sweep.first)) return;
+  if (!sweep.moved) { sweep.moved = true; paint(sweep.first); }
+  paint(id); renderBar();
+});
+const endSweep = () => { if (sweep?.moved) { swallow = true; render(); $('live').textContent = `${selected.size} selected`; } sweep = null; };
+addEventListener('pointerup', endSweep);
+addEventListener('pointercancel', endSweep);
+$('board').addEventListener('click', e => {
+  if (swallow) { swallow = false; return; }
+  const t = e.target.closest('button');
+  if (!t) return;
+  if (t.dataset.jump) {
+    const g = groups[t.dataset.jump];
+    folded.delete(g.key); cursor = g.items[0].id; render();
+    const el = $('list').querySelector(`[data-g="${t.dataset.jump}"]`);
+    $('list').scrollTop += el.getBoundingClientRect().top - $('list').getBoundingClientRect().top;
+  } else if (e.shiftKey || e.metaKey || e.ctrlKey) { select(t.dataset.id, !selected.has(t.dataset.id)); render(); }
+  else show(t.dataset.id, {scroll:true});
+});
+
+function syncFilters() {
+  for (const b of $('state').children) b.setAttribute('aria-pressed', b.dataset.v === ui.state);
+  for (const b of $('sevs').children) b.setAttribute('aria-pressed', ui.sevs.has(+b.dataset.v));
+}
+$('state').addEventListener('click', e => { const v = e.target.dataset.v; if (v) { ui.state = v; syncFilters(); refilter(); } });
+$('sevs').addEventListener('click', e => { const v = +e.target.dataset.v; if (v) { ui.sevs.has(v) ? ui.sevs.delete(v) : ui.sevs.add(v); syncFilters(); refilter(); } });
+$('q').addEventListener('input', () => { ui.q = $('q').value; refilter(); });
+$('group').addEventListener('change', () => { ui.group = $('group').value; folded.clear(); refilter(); });
+$('ack').onclick = () => setAck([...selected], true);
+$('unack').onclick = () => setAck([...selected], false);
+$('undo').onclick = undo;
+$('all').onclick = () => { shown().forEach(a => selected.add(a.id)); render(); };
+$('none').onclick = () => { selected.clear(); render(); };
+$('tidy').onclick = () => { rebuild(); render(); };
+$('keys').onclick = () => $('help').showModal();
+$('boardbtn').onclick = () => $('boardbtn').setAttribute('aria-pressed', document.body.classList.toggle('boarding'));
+
+addEventListener('keydown', e => {
+  if ($('help').open) return;
+  const typing = e.target.matches('input[type=search],input[type=text],select');
+  if (e.key === 'Escape') {
+    if (typing) e.target.blur();
+    else if (selected.size) { selected.clear(); render(); }
+    else if (open) hide();
+    return;
+  }
+  if (typing) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  const onControl = e.target.matches('button:not(.open),input');
+  if (k === 'j' || k === 'ArrowDown' && e.target.closest('#list')) { e.preventDefault(); step(1); }
+  else if (k === 'k' || k === 'ArrowUp' && e.target.closest('#list')) { e.preventDefault(); step(-1); }
+  else if (k === '/') { e.preventDefault(); $('q').focus(); }
+  else if (k === '?') $('help').showModal();
+  else if (k === 'u') undo();
+  else if ((k === 'x' || k === 'X' || k === ' ' && !onControl) && cursor) { e.preventDefault(); select(cursor, !selected.has(cursor), e.shiftKey); render(); }
+  else if (k === 'g' && cursor) {
+    const g = groups.find(g => g.items.some(a => a.id === cursor));
+    if (g) { const on = !g.items.every(a => selected.has(a.id)); g.items.forEach(a => on ? selected.add(a.id) : selected.delete(a.id)); render(); }
+  }
+  else if (k === 'a') {
+    if (selected.size) setAck([...selected], true);
+    else if (e.target.closest('#detail') && open) setAck([open], true);
+    else if (cursor && visible().some(a => a.id === cursor)) setAck([cursor], true);
+  }
+});
+
+rebuild();
+render();
+/* ages advance; skipped mid-gesture or while typing */
+setInterval(() => { if (!sweep && !document.activeElement?.matches('input[type=text]')) render(); }, 60000);
+</script>
+</body>
+</html>

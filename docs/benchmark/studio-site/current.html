@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaar Haath: restaurant tableware, made by two people in Jaipur</title>
+<meta name="description" content="Stoneware plates, bowls and cups for restaurants, thrown and fired by a two-person studio in Jaipur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..800&display=swap">
+<style>
+:root{
+  --cloth:#1d2b55; --cloth-2:#27386a; --chalk:#f1f3ee; --ink:#141b30; --soft:#4a5270; --mist:#c3cbe3;
+  --haldi:#f4b73f; --line:#c5cbc0; --error:#a3261b;
+  --s1:4px; --s2:8px; --s3:16px; --s4:24px; --s5:40px; --s6:72px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--chalk);color:var(--ink);font:400 17px/1.5 "Anek Latin",system-ui,sans-serif}
+h1,h2,h3{margin:0;line-height:1.02;font-stretch:80%;font-weight:700;text-wrap:balance}
+h1{font-size:clamp(40px,5.4vw,76px)}
+h2{font-size:clamp(32px,4vw,52px);margin-bottom:var(--s4)}
+h3{font-size:24px}
+p{margin:0 0 var(--s3);max-width:60ch}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--haldi);outline-offset:3px}
+.light :focus-visible{outline-color:var(--cloth)}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--chalk);color:var(--ink);padding:var(--s3);z-index:2}
+
+/* the table: an indigo hand-blocked cloth */
+.cloth{color:var(--chalk);background-color:var(--cloth);
+  background-image:radial-gradient(circle at 50% 50%,var(--cloth-2) 3px,transparent 3.5px),radial-gradient(circle at 50% 50%,var(--cloth-2) 1.5px,transparent 2px);
+  background-size:38px 38px,19px 19px;padding-bottom:var(--s5)}
+header{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);align-items:center;justify-content:space-between;padding-block:var(--s3)}
+.name{font-size:26px;font-weight:800;font-stretch:75%}
+header nav{display:flex;gap:var(--s4)}
+header a,footer a{display:inline-flex;align-items:center;min-height:44px}
+.hero{display:grid;gap:var(--s4) var(--s5);grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"intro table" "order table";align-items:start;padding-top:var(--s4)}
+.intro{grid-area:intro}.intro p{color:var(--mist);margin:var(--s3) 0 0}
+.tablearea{grid-area:table;position:sticky;top:var(--s3);margin:0}
+#setting{display:block;width:100%;height:auto}
+figcaption{color:var(--mist);font-size:15px;text-align:center}
+.order{grid-area:order}
+fieldset{border:0;padding:0;margin:0 0 var(--s4);min-width:0}
+legend,.lab{font-weight:700;padding:0;margin-bottom:var(--s2);display:block}
+.covers{display:flex;align-items:center;gap:var(--s3)}
+.covers output{font-size:56px;font-weight:300;line-height:1;min-width:3ch;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--haldi)}
+.glazes,.pieces{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.glazes label,.pieces label{display:flex;align-items:center;gap:var(--s2);min-height:44px;padding:0 var(--s3);border:2px solid #7f8cb8;border-radius:40px;background:var(--cloth);cursor:pointer}
+label:has(input:checked){border-color:var(--haldi)!important}
+input[type=radio],input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--haldi)}
+.dot{width:20px;height:20px;border-radius:50%;background:var(--c);border:1px solid #fff}
+.total{border-top:2px solid var(--haldi);padding-top:var(--s3)}
+.total p{font-size:22px;line-height:1.35}
+.total b{font-variant-numeric:tabular-nums}
+.total small{display:block;color:var(--mist);font-size:15px;margin-bottom:var(--s3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 var(--s4);border:2px solid var(--haldi);border-radius:4px;background:var(--haldi);color:var(--ink);font:700 17px "Anek Latin",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn.plain{background:transparent;border-color:var(--ink)}
+
+section.light{padding-block:var(--s6);border-bottom:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--s5)}
+/* kiln calendar */
+.weeks{list-style:none;padding:0;margin:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
+.weeks li{border-top:14px solid var(--c,var(--cloth));padding-top:var(--s2);font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.weeks b{display:block;font-size:17px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:var(--s3) var(--s3) var(--s3) 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{border-bottom:2px solid var(--ink);font-size:15px}
+td.n,th.n{text-align:right;padding-right:0;white-space:nowrap}
+.steps{margin:0;padding:0;list-style:none}
+.steps li{padding:var(--s3) 0;border-bottom:1px solid var(--line)}
+.steps p{margin:var(--s2) 0 0;color:var(--soft)}
+form{display:grid;gap:var(--s3);grid-template-columns:1fr 1fr}
+form .full{grid-column:1/-1}
+form label{font-weight:700;display:block}
+input[type=text],input[type=tel],textarea{display:block;width:100%;min-height:48px;margin-top:var(--s1);padding:var(--s2) var(--s3);font:400 17px/1.4 "Anek Latin",system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid #727a70;border-radius:4px}
+[aria-invalid=true]{border-color:var(--error)!important}
+.err{color:var(--error);font-size:15px;display:block;min-height:1.5em}
+.actions{display:flex;flex-wrap:wrap;gap:var(--s3)}
+.note{color:var(--soft);font-size:15px}
+footer{padding-block:var(--s5);font-size:15px}
+html:not(.js) .js-only,.js .no-js{display:none}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "table" "order"}
+  .tablearea{position:static;max-width:520px;width:100%;justify-self:center}
+  .split{grid-template-columns:minmax(0,1fr);gap:var(--s3)}
+}
+@media (max-width:560px){
+  form{grid-template-columns:minmax(0,1fr)}
+  .weeks{grid-auto-flow:row}
+  .weeks li{border-top:0;border-left:14px solid var(--c,var(--cloth));padding:var(--s2) 0 var(--s2) var(--s3)}
+  th,td{padding-right:var(--s2);font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.piece{transition:opacity .2s}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="cloth">
+  <div class="wrap">
+    <header>
+      <span class="name">Chaar Haath</span>
+      <nav aria-label="Page">
+        <a href="#pieces">Pieces and prices</a>
+        <a href="#enquire">Enquire</a>
+      </nav>
+    </header>
+    <main id="main" class="hero">
+      <div class="intro">
+        <h1>Restaurant plates, made by two people in Jaipur.</h1>
+        <p>Stoneware plates, bowls and cups, thrown and fired by the two of us. Set your covers and see what we would make, what it costs and when it could reach your kitchen.</p>
+      </div>
+
+      <figure class="tablearea">
+        <svg id="setting" viewBox="0 0 56 52" role="img" aria-labelledby="stitle">
+          <title id="stitle">One place setting seen from above: dinner plate, side plate, bowl and cup</title>
+          <g id="art">
+            <circle cx="33" cy="32" r="13.5" fill="#e8e6dc"/><circle cx="33" cy="32" r="10" fill="none" stroke="#b9b5a5" stroke-width=".25"/>
+            <circle cx="11" cy="16" r="9" fill="#e8e6dc"/><circle cx="39" cy="10" r="8" fill="#e8e6dc"/><circle cx="51" cy="24" r="4" fill="#e8e6dc"/>
+          </g>
+          <g stroke="#c3cbe3" stroke-width=".2"><path d="M19.5 48.5h27M19.5 47.5v2M46.5 47.5v2"/></g>
+          <text x="33" y="51.2" text-anchor="middle" fill="#c3cbe3" font-size="2.1">27 cm</text>
+        </svg>
+        <figcaption>One cover, pieces drawn to scale with each other.</figcaption>
+      </figure>
+
+      <div class="order">
+        <p class="no-js">With JavaScript off the order calculator is unavailable. All sizes and prices are <a href="#pieces">listed below</a>.</p>
+        <div class="js-only">
+          <label class="lab" for="covers">Covers (seats to set)</label>
+          <div class="covers"><output id="coversOut" for="covers">40</output><input id="covers" type="range" min="10" max="120" step="2" value="40"></div>
+          <fieldset>
+            <legend>Glaze</legend>
+            <div class="glazes">
+              <label style="--c:#e8e6dc"><input type="radio" name="glaze" value="Chalk" checked><span class="dot"></span>Chalk</label>
+              <label style="--c:#8fb09a"><input type="radio" name="glaze" value="Neem"><span class="dot"></span>Neem green</label>
+              <label style="--c:#6b3a24"><input type="radio" name="glaze" value="Kattha"><span class="dot"></span>Kattha brown</label>
+            </div>
+          </fieldset>
+          <fieldset aria-describedby="pieceErr">
+            <legend>Pieces per cover</legend>
+            <div class="pieces" id="pieceChecks"></div>
+            <span id="pieceErr" role="status"></span>
+          </fieldset>
+          <div class="total">
+            <p id="summary" aria-live="polite"></p>
+            <small>Sample prices for illustration, before GST and freight. Includes 10% spare pieces for breakage.</small>
+            <a class="btn" href="#enquire">Enquire about this order</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<section class="light js-only" aria-labelledby="h-kiln">
+  <div class="wrap">
+    <h2 id="h-kiln">One kiln, so here is the queue</h2>
+    <p id="kilnText"></p>
+    <ol class="weeks" id="weeks"></ol>
+    <p class="note">An estimate, assuming we start this week. We confirm the date before you pay anything.</p>
+  </div>
+</section>
+
+<section class="light" id="pieces" aria-labelledby="h-pieces">
+  <div class="wrap split">
+    <div>
+      <h2 id="h-pieces">Four pieces</h2>
+      <p>Made to stack on a pass shelf. Hand-thrown, so expect a few millimetres of difference between two plates.</p>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th scope="col">Piece</th><th scope="col">Width</th><th scope="col">For</th><th scope="col" class="n">Each</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Dinner plate</th><td>27 cm</td><td>Mains, thali service</td><td class="n">₹650</td></tr>
+          <tr><th scope="row">Side plate</th><td>18 cm</td><td>Breads, starters</td><td class="n">₹380</td></tr>
+          <tr><th scope="row">Bowl</th><td>16 cm</td><td>Dal, curries, dessert</td><td class="n">₹420</td></tr>
+          <tr><th scope="row">Cup</th><td>8 cm</td><td>Chai, coffee</td><td class="n">₹260</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Sample sizes and prices. Ask us for test results on food safety, dishwasher and microwave use before ordering.</p>
+    </div>
+  </div>
+</section>
+
+<section class="light" aria-labelledby="h-how">
+  <div class="wrap split">
+    <h2 id="h-how">How an order goes</h2>
+    <ol class="steps">
+      <li><h3>Try a sample set</h3><p>One of each piece in your glaze. Put your food on it and run it through your dishwasher.</p></li>
+      <li><h3>Confirm count and date</h3><p>We send a written quote with the delivery date. Half is paid to start, half before dispatch.</p></li>
+      <li><h3>We make and pack it</h3><p>Thrown, dried, fired, glazed and fired again. Every piece is checked by one of us before it is wrapped.</p></li>
+      <li><h3>Reorder what breaks</h3><p>We keep a record of your glaze and sizes. Colour can shift slightly between firings, which is why spares come with the first delivery.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="light" id="enquire" aria-labelledby="h-enq">
+  <div class="wrap split">
+    <div>
+      <h2 id="h-enq">Tell us about your tables</h2>
+      <p>Write to <a href="mailto:hello@example.com">hello@example.com</a>.</p>
+      <p class="note">Placeholder address: replace with the studio's own before publishing.</p>
+    </div>
+    <div>
+      <p class="no-js">Email us your restaurant name, city, number of covers and the pieces you want.</p>
+      <form id="form" class="js-only" novalidate>
+        <div><label for="who">Your name</label><input type="text" id="who" autocomplete="name" required aria-describedby="whoErr"><span class="err" id="whoErr"></span></div>
+        <div><label for="rest">Restaurant and city</label><input type="text" id="rest" required aria-describedby="restErr"><span class="err" id="restErr"></span></div>
+        <div class="full"><label for="msg">Anything else (optional)</label><textarea id="msg" rows="3"></textarea></div>
+        <p class="full note">Your current order is added to the message: <span id="attached"></span></p>
+        <div class="full actions">
+          <button class="btn" type="submit">Open in your email app</button>
+          <button class="btn plain" type="button" id="copy">Copy message</button>
+        </div>
+        <p class="full" id="status" role="status"></p>
+        <div class="full" id="manual" hidden><label for="manualText">Message to copy</label><textarea id="manualText" rows="6" readonly></textarea></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">Chaar Haath is a sample studio name. Jaipur, Rajasthan. <a href="#main">Back to top</a></footer>
+
+<script>
+(function(){
+  var PIECES=[
+    {id:'dinner',name:'Dinner plate',price:650,load:4,r:13.5,x:33,y:32},
+    {id:'side',name:'Side plate',price:380,load:2,r:9,x:11,y:16},
+    {id:'bowl',name:'Bowl',price:420,load:2,r:8,x:39,y:10},
+    {id:'cup',name:'Cup',price:260,load:1,r:4,x:51,y:24}
+  ];
+  /* glaze body, breaking edge (thin glaze on the rim), speckle */
+  var GLAZE={Chalk:['#e8e6dc','#b98d66','#5c4a3a'],Neem:['#8fb09a','#5f7a55','#2f4a3a'],Kattha:['#6b3a24','#b9733f','#24120a']};
+  var KILN=160; /* loading units per glaze firing: sample figure */
+  var $=function(id){return document.getElementById(id)};
+  var covers=$('covers'),order='';
+  var rupee=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0});
+  var day=new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short'});
+  var full=new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'long',year:'numeric'});
+
+  $('pieceChecks').innerHTML=PIECES.map(function(p){
+    return '<label><input type="checkbox" value="'+p.id+'" checked>'+p.name+'</label>';
+  }).join('');
+
+  /* seeded so each piece keeps its own speckles and wobble */
+  function rng(s){return function(){s=(s*16807)%2147483647;return (s-1)/2147483646}}
+  function rim(p,r,rand){
+    var a=rand()*6,d='';
+    for(var i=0;i<=72;i++){
+      var t=i/72*Math.PI*2,q=r*(1+.008*Math.sin(3*t+a)+.005*Math.sin(5*t-a));
+      d+=(i?'L':'M')+(p.x+q*Math.cos(t)).toFixed(2)+' '+(p.y+q*Math.sin(t)).toFixed(2);
+    }
+    return d+'Z';
+  }
+  function draw(glaze,on){
+    var g=GLAZE[glaze];
+    $('art').innerHTML=PIECES.map(function(p,n){
+      var rand=rng(97+n*131),dots='',well=p.id==='bowl'?.82:p.id==='cup'?.78:.72;
+      for(var i=0;i<p.r*14;i++){
+        var t=rand()*6.283,q=Math.sqrt(rand())*p.r*.94;
+        dots+='<circle cx="'+(p.x+q*Math.cos(t)).toFixed(2)+'" cy="'+(p.y+q*Math.sin(t)).toFixed(2)+'" r="'+(.05+rand()*.1).toFixed(2)+'"/>';
+      }
+      var out=rim(p,p.r,rand),handle=p.id==='cup'?'<path d="M'+(p.x+2.8)+' '+(p.y+2.8)+'l2 2" stroke="'+g[0]+'" stroke-width="1.6" stroke-linecap="round"/>':'';
+      return '<g class="piece" opacity="'+(on[p.id]?1:.12)+'">'+
+        '<path d="'+out+'" transform="translate(.7 1)" fill="#000" opacity=".3"/>'+handle+
+        '<path d="'+out+'" fill="'+g[0]+'" stroke="'+g[1]+'" stroke-width=".45"/>'+
+        '<circle cx="'+p.x+'" cy="'+p.y+'" r="'+p.r*well+'" fill="#000" fill-opacity="'+(p.id==='cup'?.3:.05)+'" stroke="#000" stroke-opacity=".2" stroke-width=".3"/>'+
+        '<g fill="'+g[2]+'" opacity=".6">'+dots+'</g></g>';
+    }).join('');
+  }
+
+  function plural(n,w){return n+' '+w+(n===1?'':'s')}
+  function update(){
+    var n=+covers.value,glaze=document.querySelector('[name=glaze]:checked').value,on={},count=0,cost=0,load=0,list=[];
+    document.querySelectorAll('#pieceChecks input').forEach(function(c){on[c.value]=c.checked});
+    var each=Math.ceil(n*11/10);
+    PIECES.forEach(function(p){
+      if(!on[p.id])return;
+      count+=each;cost+=each*p.price;load+=each*p.load;list.push(p.name.toLowerCase());
+    });
+    $('coversOut').textContent=n;
+    covers.setAttribute('aria-valuetext',n+' covers');
+    draw(glaze,on);
+    $('pieceErr').textContent=count?'':'Choose at least one piece to see a price and date.';
+
+    var steps=[],firings=Math.ceil(load/KILN);
+    if(count){
+      var glazeWeeks=Math.ceil(firings/2);
+      steps=[['Throwing','var(--cloth)'],['Drying and trimming','#4d6196'],['First firing, glazing','#8393bf']];
+      for(var i=0;i<glazeWeeks;i++)steps.push(['Glaze firing','#c98a12']);
+      steps.push(['Packing and dispatch','#4f7560']);
+    }
+    var start=new Date(),at=function(w){var d=new Date(start);d.setDate(d.getDate()+w*7);return d};
+    $('weeks').innerHTML=steps.map(function(s,i){
+      return '<li style="--c:'+s[1]+'"><b>'+day.format(at(i))+'</b>'+s[0]+'</li>';
+    }).join('');
+    if(count){
+      var ready=full.format(at(steps.length));
+      $('summary').innerHTML='<b>'+count+' pieces</b> in '+glaze+' for <b>'+rupee.format(cost)+'</b>, ready to leave Jaipur around <b>'+ready+'</b>.';
+      $('kilnText').textContent='Your '+count+' pieces need '+plural(firings,'glaze firing')+'. We fire up to twice a week, so the whole order takes about '+plural(steps.length,'week')+'.';
+      order=n+' covers, '+glaze+' glaze: '+each+' each of '+list.join(', ')+' ('+count+' pieces). Shown estimate '+rupee.format(cost)+' before GST and freight, ready around '+ready+'.';
+    }else{
+      $('summary').textContent='No pieces chosen.';
+      $('kilnText').textContent='Choose at least one piece above to see the schedule.';
+      order='No pieces chosen yet.';
+    }
+    $('attached').textContent=order;
+    $('manual').hidden=true;$('status').textContent='';
+  }
+
+  function message(){
+    return 'Name: '+$('who').value.trim()+'\nRestaurant and city: '+$('rest').value.trim()+'\nOrder: '+order+($('msg').value.trim()?'\n\n'+$('msg').value.trim():'');
+  }
+  function check(input){
+    var ok=input.value.trim()!=='';
+    input.setAttribute('aria-invalid',!ok);
+    $(input.id+'Err').textContent=ok?'':input.id==='who'?'Enter your name.':'Enter the restaurant name and city.';
+    return ok;
+  }
+  function valid(){
+    var bad=[$('who'),$('rest')].filter(function(i){return !check(i)});
+    if(bad.length)bad[0].focus();
+    return !bad.length;
+  }
+  ['who','rest'].forEach(function(id){
+    $(id).addEventListener('input',function(){if(this.getAttribute('aria-invalid')==='true')check(this)});
+  });
+  $('form').addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!valid())return;
+    location.href='mailto:hello@example.com?subject='+encodeURIComponent('Tableware enquiry: '+$('rest').value.trim())+'&body='+encodeURIComponent(message());
+    $('status').textContent='Your email app should open with the message. Nothing is sent until you press send there. If nothing opened, use Copy message.';
+  });
+  $('copy').addEventListener('click',function(){
+    if(!valid())return;
+    var text=message();
+    function manual(){$('manual').hidden=false;$('manualText').value=text;$('manualText').select();$('status').textContent='Copying was blocked. The message is selected below: copy it by hand.'}
+    if(!navigator.clipboard)return manual();
+    navigator.clipboard.writeText(text).then(function(){$('status').textContent='Message copied. Paste it into an email to hello@example.com.'},manual);
+  });
+  covers.addEventListener('input',update);
+  document.querySelectorAll('[name=glaze],#pieceChecks input').forEach(function(c){c.addEventListener('change',update)});
+  update();
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 (unreleased)
+## 2.0.0 (2026-12-29)
 
 The skill keeps its name, install path and trigger, so installing over an older copy works. Delete the old folder first: reference files moved into subfolders.
 
@@ -15,6 +15,7 @@ The skill keeps its name, install path and trigger, so installing over an older 
 - Scripts: `shots`, `audit`, `flow`, `perf`, `diff`, `check-links`, `selftest`. They need Playwright and add nothing to your project.
 - A 36-prompt benchmark with blinded judging (`evals/benchmark`).
 - Eight larger demos in `docs/demos`.
+- First benchmark results: six prompts, three arms, three blinded judges (`evals/benchmark/results`). The new version averaged 47 of 60 against 40 for the previous one and 30 without a skill, and lost one prompt of five to the previous one. One run per prompt.
 
 **Changed**
 - `SKILL.md` is shorter and routes to two to four references per job instead of loading everything.

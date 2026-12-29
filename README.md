@@ -75,6 +75,10 @@ npm install --prefix ~/.fde-tools playwright axe-core && npx --prefix ~/.fde-too
 FDE_PLAYWRIGHT=~/.fde-tools node frontend-design-excellence/scripts/audit.mjs page.html
 ```
 
+## Benchmark
+
+Three AI judges scored unlabelled screenshots for five prompts. Average out of 60: no skill 30, previous version 40, this version 47. This version came first in 11 of 15 judgements and lost the dashboard prompt to the previous one. One run per prompt, so an indication, not proof: [results, judges' notes and limits](frontend-design-excellence/evals/benchmark/results/README.md).
+
 ## Repository layout
 
 | Path | What it is |

@@ -66,6 +66,8 @@ Always for Screen and Showpiece: `references/foundations/ai-tells.md` (the tells
 - **Riskiest thing first.** Get the signature (the shader, the gesture, the 3D form) right alone before building the page around it. If it cannot be made good, change the idea.
 - **Tokens before layout**: a closed set of spacing, type, colour, radius and motion values. Hierarchy from size, weight and space first, colour last.
 - **Few words.** Controls explain themselves; details open on demand. Never hide price, the primary action, errors or what the page is.
+- **Say each fact once.** A number in the headline is not repeated in a stat beside it, nor a chart repeated as a table underneath. Merge them.
+- **The main control and its result fit the first phone screen.** Nothing cut off mid-row at a panel edge.
 - **Every visible control works.** No dead buttons, fake data claims, invented testimonials, broken image URLs, emoji as icons. Label fictional content as such where someone could be misled.
 - **All states**: loading, empty, error, partial, offline, long content, zero and huge values. Undo beats confirmation.
 - **Each platform composed on purpose.** A phone layout is its own design with thumb reach; a desktop layout uses its width, keyboard and pointer.

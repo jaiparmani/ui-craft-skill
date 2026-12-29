@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Incident console</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#17191d;--mute:#5d6470;--line:#e1e4e9;--sel:#e5efff;--accent:#1858c4;--crit:#c22d2d;--high:#b85c00;--warn:#806600;--info:#3d6b8c}
+@media (prefers-color-scheme:dark){:root{--bg:#111317;--panel:#181b21;--ink:#e6e8ec;--mute:#99a1ad;--line:#2b2f37;--sel:#1d2d4a;--accent:#7aa9ff;--crit:#ff7b72;--high:#ffa657;--warn:#e3c14f;--info:#8ab8d6}}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:13px/1.4 system-ui,sans-serif}
+header,#bulk{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:14px;margin:0}
+input,select,button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:4px 9px}
+input[type=search]{flex:1;min-width:160px;max-width:360px}
+button{cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#counts{color:var(--mute);margin-left:auto}
+#bulk .hint{color:var(--mute);margin-left:auto;font-size:12px}
+main{flex:1;min-height:0;display:flex;position:relative}
+#list{flex:1;min-width:0;overflow:auto}
+.row{display:grid;grid-template-columns:20px 68px minmax(0,1fr) minmax(0,160px) 52px 54px;gap:10px;align-items:center;padding:5px 14px;border-bottom:1px solid var(--line);background:var(--panel);cursor:pointer}
+.row>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.row input{margin:0}
+.group{position:sticky;top:0;z-index:1;background:var(--bg);font-weight:600;grid-template-columns:20px 68px minmax(0,1fr) auto}
+.alert .title{padding-left:18px}
+.row.sel{background:var(--sel)}
+.row.cursor{box-shadow:inset 3px 0 var(--accent)}
+.row.open-detail{outline:2px solid var(--accent);outline-offset:-2px}
+.row.acked .title,.row.acked .host{color:var(--mute)}
+.sev{font-weight:700;font-size:11px;text-transform:uppercase}
+.critical{color:var(--crit)}.high{color:var(--high)}.warning{color:var(--warn)}.info{color:var(--info)}
+.host,.age,.state,.meta{color:var(--mute)}
+.age{text-align:right;font-variant-numeric:tabular-nums}
+.empty{padding:48px;text-align:center;color:var(--mute)}
+#detail{width:min(420px,45%);overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:14px 16px}
+#detail[hidden]{display:none}
+#detail h2{font-size:15px;margin:6px 0}
+#detail h3{font-size:11px;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
+dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:4px 10px;margin:12px 0}
+dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:8px;border-radius:5px;font-size:12px;margin:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:7px;z-index:5;white-space:nowrap}
+#toast[hidden]{display:none}
+#toast button{background:none;color:inherit;border-color:currentColor}
+@media (max-width:720px){
+  #detail{position:absolute;inset:35% 0 0 0;width:auto;border-left:0;border-top:2px solid var(--accent);z-index:3}
+  .row{grid-template-columns:20px 58px minmax(0,1fr) 40px;gap:8px;padding:8px 10px}
+  .alert .host,.alert .state{display:none}
+  .group{grid-template-columns:20px 58px minmax(0,1fr) auto}
+  #bulk .hint{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Incident console</h1>
+  <input type="search" id="q" placeholder="Filter: service, host, alert, region  ( / )" aria-label="Filter alerts">
+  <select id="status" aria-label="Status"><option value="open">Open</option><option value="acked">Acknowledged</option><option value="all">All</option></select>
+  <select id="sevf" aria-label="Severity"><option value="">All severities</option><option>critical</option><option>high</option><option>warning</option><option>info</option></select>
+  <select id="by" aria-label="Group by"><option value="name">Group: alert + service</option><option value="service">Group: service</option><option value="severity">Group: severity</option></select>
+  <span id="counts"></span>
+</header>
+<div id="bulk">
+  <button id="all">Select all shown</button>
+  <button id="none">Clear</button>
+  <button id="ack" class="primary">Acknowledge</button>
+  <button id="fold">Collapse all</button>
+  <span class="hint">j/k move · x select · shift-click range · a ack · Enter detail · o fold · u undo · Esc close</span>
+</div>
+<main>
+  <div id="list" tabindex="0" aria-label="Alerts"></div>
+  <aside id="detail" aria-label="Alert detail" hidden></aside>
+</main>
+<div id="toast" role="status" hidden><span id="toasttext"></span><button id="undo">Undo</button></div>
+
+<script>
+"use strict";
+// Sample data, seeded so every load shows the same 200 alerts. Replace ALERTS with a real feed.
+const NOW = Date.now();
+const ALERTS = (() => {
+  let s = 7;
+  const rnd = n => (s = (s * 48271) % 2147483647) % n;
+  const pick = a => a[rnd(a.length)];
+  const kinds = [
+    ["HighErrorRate", "5xx ratio above 5% for 5m", ["critical", "high"]],
+    ["LatencyP99", "p99 latency above 2s", ["high", "warning"]],
+    ["PodCrashLooping", "Container restarted more than 5 times in 10m", ["critical", "high"]],
+    ["DiskFilling", "Disk projected full within 4h", ["high", "warning"]],
+    ["MemoryPressure", "Memory usage above 90%", ["warning"]],
+    ["QueueBacklog", "Consumer lag above 10k messages", ["high", "warning"]],
+    ["CertExpiring", "TLS certificate expires in under 14 days", ["info"]]
+  ];
+  const services = ["checkout", "payments", "auth", "search", "ingest", "notifications"];
+  return Array.from({ length: 200 }, (_, i) => {
+    const [name, summary, sevs] = pick(kinds);
+    const service = pick(services);
+    const region = pick(["us-east-1", "eu-west-1", "ap-south-1"]);
+    return { id: "ALT-" + (1000 + i), name, summary, service, region,
+      severity: pick(sevs), host: service + "-" + region + "-" + (10 + rnd(40)),
+      started: NOW - (1 + rnd(360)) * 60000, value: 50 + rnd(950) / 10, ackedAt: null };
+  });
+})();
+
+const RANK = { critical: 0, high: 1, warning: 2, info: 3 };
+const byId = new Map(ALERTS.map(a => [a.id, a]));
+const $ = id => document.getElementById(id);
+const list = $("list"), detail = $("detail");
+const selected = new Set(), folded = new Set();
+let rows = [];          // visible rows in order: {key, group} or {key, alert}
+let groups = new Map(); // group key -> filtered alerts
+let cursor = null, anchor = null, openId = null, lastAck = null, toastTimer;
+
+const esc = v => String(v).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const age = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 60 ? m + "m" : Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0"); };
+
+function filtered() {
+  const terms = $("q").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const st = $("status").value, sev = $("sevf").value;
+  return ALERTS.filter(a => {
+    if (st !== "all" && (st === "acked") !== !!a.ackedAt) return false;
+    if (sev && a.severity !== sev) return false;
+    const hay = [a.id, a.name, a.service, a.host, a.region, a.summary].join(" ").toLowerCase();
+    return terms.every(t => hay.includes(t));
+  });
+}
+
+function build() {
+  const by = $("by").value, shown = filtered();
+  shown.sort((a, b) => RANK[a.severity] - RANK[b.severity] || b.started - a.started);
+  groups = new Map();
+  for (const a of shown) {
+    const k = by === "name" ? a.name + " · " + a.service : a[by];
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(a);
+  }
+  // Selection never includes alerts the filters hide, so a bulk ack only touches what you can find on screen.
+  const ids = new Set(shown.map(a => a.id));
+  for (const id of selected) if (!ids.has(id)) selected.delete(id);
+  rows = [];
+  for (const [k, items] of groups) {
+    rows.push({ key: "g:" + k, group: k });
+    if (!folded.has(k)) for (const a of items) rows.push({ key: a.id, alert: a });
+  }
+}
+
+function rowHtml(r) {
+  const cur = r.key === cursor ? " cursor" : "";
+  if (r.alert) {
+    const a = r.alert;
+    return `<div class="row alert${cur}${selected.has(a.id) ? " sel" : ""}${a.id === openId ? " open-detail" : ""}${a.ackedAt ? " acked" : ""}" data-key="${a.id}">
+      <input type="checkbox" aria-label="Select ${a.id}"${selected.has(a.id) ? " checked" : ""}>
+      <span class="sev ${a.severity}">${a.severity}</span>
+      <span class="title">${esc(a.name)} · ${esc(a.service)} <span class="meta">${a.id}</span></span>
+      <span class="host">${esc(a.host)}</span>
+      <span class="state">${a.ackedAt ? "✓ ack" : "open"}</span>
+      <span class="age">${age(a.started)}</span></div>`;
+  }
+  const items = groups.get(r.group);
+  const n = items.filter(a => selected.has(a.id)).length;
+  const worst = items[0].severity;
+  const isFolded = folded.has(r.group);
+  return `<div class="row group${cur}" data-key="${esc(r.key)}" aria-expanded="${!isFolded}">
+    <input type="checkbox" aria-label="Select group ${esc(r.group)}"${n === items.length ? " checked" : ""}${n && n < items.length ? ' data-some="1"' : ""}>
+    <span class="sev ${worst}">${worst}</span>
+    <span>${isFolded ? "▸" : "▾"} ${esc(r.group)}</span>
+    <span class="meta">${items.length} alert${items.length > 1 ? "s" : ""}${n ? " · " + n + " selected" : ""}</span></div>`;
+}
+
+function render() {
+  build();
+  if (cursor && !rows.some(r => r.key === cursor)) cursor = null;
+  const top = list.scrollTop;
+  list.innerHTML = rows.length ? [...groups.keys()].map(k => {
+    // one wrapper per group so each sticky header is pushed away by the next
+    const own = [rows.find(r => r.group === k), ...(folded.has(k) ? [] : groups.get(k).map(a => ({ key: a.id, alert: a })))];
+    return "<div>" + own.map(rowHtml).join("") + "</div>";
+  }).join("") : '<div class="empty">No alerts match these filters.</div>';
+  list.scrollTop = top;
+  for (const box of list.querySelectorAll("[data-some]")) box.indeterminate = true;
+  const open = ALERTS.filter(a => !a.ackedAt);
+  $("counts").textContent = `${open.length} open · ${open.filter(a => a.severity === "critical").length} critical · ${ALERTS.length - open.length} acked`;
+  const pending = [...selected].filter(id => !byId.get(id).ackedAt).length;
+  $("ack").disabled = !pending;
+  $("ack").textContent = pending ? `Acknowledge ${pending}` : "Acknowledge";
+  $("none").disabled = !selected.size;
+  $("fold").textContent = [...groups.keys()].every(k => folded.has(k)) && groups.size ? "Expand all" : "Collapse all";
+  renderDetail();
+}
+
+function renderDetail() {
+  const a = byId.get(openId);
+  detail.hidden = !a;
+  if (!a) { detail.innerHTML = ""; return; }
+  const related = ALERTS.filter(b => b !== a && b.service === a.service && !b.ackedAt);
+  const top = detail.scrollTop;
+  detail.innerHTML = `
+    <div class="actions">
+      <button data-act="ack" class="primary"${a.ackedAt ? " disabled" : ""}>${a.ackedAt ? "Acknowledged" : "Acknowledge"}</button>
+      <button data-act="close">Close (Esc)</button>
+    </div>
+    <h2><span class="sev ${a.severity}">${a.severity}</span> ${esc(a.name)}</h2>
+    <div>${esc(a.summary)}</div>
+    <dl>
+      <dt>ID</dt><dd>${a.id}</dd>
+      <dt>Service</dt><dd>${esc(a.service)}</dd>
+      <dt>Host</dt><dd>${esc(a.host)}</dd>
+      <dt>Region</dt><dd>${a.region}</dd>
+      <dt>Started</dt><dd>${new Date(a.started).toLocaleString()} (${age(a.started)} ago)</dd>
+      <dt>Status</dt><dd>${a.ackedAt ? "Acknowledged " + new Date(a.ackedAt).toLocaleTimeString() : "Open"}</dd>
+    </dl>
+    <h3>Recent log (sample)</h3>
+    <pre>level=error host=${esc(a.host)} alert=${a.name} value=${a.value.toFixed(1)}
+msg="${esc(a.summary)}"</pre>
+    <h3>Other open alerts on ${esc(a.service)} (${related.length})</h3>
+    ${related.slice(0, 8).map(b => `<div><button data-open="${b.id}">${b.id}</button> <span class="sev ${b.severity}">${b.severity}</span> ${esc(b.name)}</div>`).join("") || '<div class="meta">None</div>'}`;
+  detail.scrollTop = top;
+}
+
+function reveal() {
+  const el = list.querySelector(`[data-key="${CSS.escape(cursor || "")}"]`);
+  if (!el) return;
+  // keep the row clear of the sticky group header
+  const box = list.getBoundingClientRect(), r = el.getBoundingClientRect();
+  if (r.top < box.top + 30) list.scrollTop -= box.top + 30 - r.top;
+  else if (r.bottom > box.bottom) list.scrollTop += r.bottom - box.bottom;
+}
+
+function openAlert(id) {
+  if (openId !== id) detail.scrollTop = 0;
+  openId = id;
+  cursor = id;
+  render();
+  reveal();
+}
+
+function toggle(key, range) {
+  const r = rows.find(x => x.key === key);
+  if (!r) return;
+  if (r.group !== undefined) {
+    const items = groups.get(r.group);
+    const on = !items.every(a => selected.has(a.id));
+    for (const a of items) on ? selected.add(a.id) : selected.delete(a.id);
+  } else {
+    const on = !selected.has(key);
+    const i = rows.findIndex(x => x.key === anchor), j = rows.indexOf(r);
+    const span = range && i >= 0 ? rows.slice(Math.min(i, j), Math.max(i, j) + 1) : [r];
+    for (const x of span) if (x.alert) on ? selected.add(x.key) : selected.delete(x.key);
+    anchor = key;
+  }
+}
+
+function ack(ids) {
+  const done = ids.filter(id => !byId.get(id).ackedAt);
+  if (!done.length) return;
+  const at = Date.now();
+  for (const id of done) { byId.get(id).ackedAt = at; selected.delete(id); }
+  lastAck = done;
+  // If the cursor row is about to leave the list, move it to the next one that stays.
+  const i = rows.findIndex(r => r.key === cursor);
+  const gone = r => r.alert && $("status").value === "open" && r.alert.ackedAt;
+  if (i >= 0 && gone(rows[i])) {
+    const next = rows.slice(i).find(r => r.alert && !gone(r)) || rows.slice(0, i).reverse().find(r => r.alert && !gone(r));
+    cursor = next ? next.key : null;
+  }
+  render();
+  $("toasttext").textContent = `Acknowledged ${done.length} alert${done.length > 1 ? "s" : ""}`;
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").hidden = true, 8000);
+}
+
+function undo() {
+  if (!lastAck) return;
+  for (const id of lastAck) byId.get(id).ackedAt = null;
+  lastAck = null;
+  $("toast").hidden = true;
+  render();
+}
+
+function setFold(k) { folded.has(k) ? folded.delete(k) : folded.add(k); }
+
+list.addEventListener("click", e => {
+  const el = e.target.closest(".row");
+  if (!el) return;
+  const key = el.dataset.key;
+  cursor = key;
+  if (e.target.matches("input")) toggle(key, e.shiftKey);
+  else if (e.shiftKey || e.metaKey || e.ctrlKey) toggle(key, e.shiftKey);
+  else if (key.startsWith("g:")) setFold(key.slice(2));
+  else return openAlert(key);
+  render();
+  list.focus({ preventScroll: true });
+});
+list.addEventListener("mousedown", e => { if (e.shiftKey) e.preventDefault(); });
+
+detail.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.open) return openAlert(b.dataset.open);
+  if (b.dataset.act === "ack") return ack([openId]);
+  openId = null;
+  render();
+  list.focus({ preventScroll: true });
+});
+
+$("all").onclick = () => { for (const items of groups.values()) for (const a of items) selected.add(a.id); render(); };
+$("none").onclick = () => { selected.clear(); render(); };
+$("ack").onclick = () => ack([...selected]);
+$("undo").onclick = undo;
+$("fold").onclick = () => {
+  const every = [...groups.keys()].every(k => folded.has(k));
+  for (const k of groups.keys()) every ? folded.delete(k) : folded.add(k);
+  render();
+};
+$("q").oninput = () => { list.scrollTop = 0; render(); };
+$("status").onchange = $("sevf").onchange = () => { list.scrollTop = 0; render(); };
+$("by").onchange = () => { folded.clear(); anchor = null; list.scrollTop = 0; render(); };
+
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const t = e.target, k = e.key;
+  if (t.matches("input[type=search], select")) {
+    if (k === "Escape") t.blur();
+    return;
+  }
+  if (k === "Enter" && t.matches("button")) return;
+  const i = rows.findIndex(r => r.key === cursor);
+  if (k === "j" || k === "k" || k === "ArrowDown" || k === "ArrowUp") {
+    if (!rows.length) return;
+    const step = k === "j" || k === "ArrowDown" ? 1 : -1;
+    const next = rows[i < 0 ? 0 : Math.min(rows.length - 1, Math.max(0, i + step))];
+    cursor = next.key;
+    if (openId && next.alert) openId = next.key;
+    render();
+    reveal();
+  } else if (k === "x" && i >= 0) { toggle(cursor, e.shiftKey); render(); }
+  else if (k === "a" && !e.repeat) ack(selected.size ? [...selected] : rows[i] && rows[i].alert ? [cursor] : []);
+  else if (k === "Enter" && i >= 0) {
+    if (rows[i].alert) openAlert(cursor); else { setFold(rows[i].group); render(); }
+  } else if (k === "o" && i >= 0) {
+    const g = rows[i].group ?? [...groups].find(([, items]) => items.includes(rows[i].alert))[0];
+    setFold(g);
+    cursor = "g:" + g;
+    render();
+    reveal();
+  } else if (k === "u") undo();
+  else if (k === "Escape") { if (openId) openId = null; else selected.clear(); render(); }
+  else if (k === "/") $("q").focus();
+  else return;
+  e.preventDefault();
+});
+
+setInterval(render, 60000);
+render();
+</script>
+</body>
+</html>

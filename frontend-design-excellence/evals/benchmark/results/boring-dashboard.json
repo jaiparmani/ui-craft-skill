@@ -1,0 +1,92 @@
+[
+ {
+  "scores": {
+   "current": {
+    "visual": 15,
+    "originality": 12,
+    "ux": 12,
+    "responsive": 8,
+    "why": "Giant red 317, hazard-stripe edge and one-square-per-late-order rows give a real warehouse voice; worst fault is the repeated 317 beside itself and a long ranked list that the table then says again, with an orphaned third stat on phone."
+   },
+   "none": {
+    "visual": 11,
+    "originality": 5,
+    "ux": 11,
+    "responsive": 5,
+    "why": "Tidy cards and a highlighted Zone B row with rate bars all fit one desktop screen, but it is the stock KPI-card dashboard and the Cause column is sliced off on phone."
+   },
+   "previous": {
+    "visual": 17,
+    "originality": 13,
+    "ux": 14,
+    "responsive": 9,
+    "why": "Headline states the finding, then a zone-by-shift grid of counted squares makes the 141 block jump out beside a causes ranking; worst fault is small grey rate labels and an empty right side next to the headline."
+   }
+  },
+  "ranking": [
+   "previous",
+   "current",
+   "none"
+  ]
+ },
+ {
+  "scores": {
+   "current": {
+    "visual": 15,
+    "originality": 11,
+    "ux": 11,
+    "responsive": 8,
+    "why": "A hazard stripe, a giant red 317 and one-square-per-order rows give a real warehouse identity, but the worst fault is redundancy: 317 is stated twice and the shift rows are repeated again in the table below."
+   },
+   "none": {
+    "visual": 11,
+    "originality": 5,
+    "ux": 10,
+    "responsive": 4,
+    "why": "Clean KPI cards and a table with rate bars are competent template work, with the worst fault being the phone table cut off at the Cause column."
+   },
+   "previous": {
+    "visual": 16,
+    "originality": 11,
+    "ux": 13,
+    "responsive": 8,
+    "why": "A headline that states the finding, a zone-by-shift grid of order squares and a causes sidebar make the problem obvious at once, though the oversized headline pushes the grid below the desktop fold."
+   }
+  },
+  "ranking": [
+   "previous",
+   "current",
+   "none"
+  ]
+ },
+ {
+  "scores": {
+   "previous": {
+    "visual": 17,
+    "originality": 12,
+    "ux": 13,
+    "responsive": 8,
+    "why": "An editorial headline states the finding and a one-square-per-order zone/shift matrix with cause bars proves it, the worst fault being that the large headline pushes the matrix half below the desktop fold."
+   },
+   "current": {
+    "visual": 15,
+    "originality": 12,
+    "ux": 12,
+    "responsive": 8,
+    "why": "A hazard-striped report with a huge 317 and ranked unit rows is vivid and clear, but '317' is printed twice side by side and the long chart duplicates the table below it."
+   },
+   "none": {
+    "visual": 11,
+    "originality": 4,
+    "ux": 10,
+    "responsive": 5,
+    "why": "A clean but stock KPI-card-and-table dashboard whose phone view cuts the Cause column off mid-letter."
+   }
+  },
+  "ranking": [
+   "previous",
+   "current",
+   "none"
+  ]
+ }
+]

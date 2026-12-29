@@ -1,0 +1,92 @@
+[
+ {
+  "scores": {
+   "previous": {
+    "visual": 15,
+    "originality": 13,
+    "ux": 12,
+    "responsive": 7,
+    "why": "A bowl hanging over its glaze bucket with pickable glazes, carried to the shelf and the order sheet, is an idea only this studio could own, set in a characterful serif; worst faults are flat clip-art pots, the shelf cut off on phone and thin, empty sections."
+   },
+   "none": {
+    "visual": 11,
+    "originality": 6,
+    "ux": 12,
+    "responsive": 6,
+    "why": "Clear range, process, kitchen facts and enquiry form, but cream, terracotta and serif is the expected ceramics look, the logo is jammed against the top edge, the phone nav wraps and tablet leaves an orphan card."
+   },
+   "current": {
+    "visual": 15,
+    "originality": 11,
+    "ux": 13,
+    "responsive": 7,
+    "why": "Indigo dotted cloth with speckled plates drawn to scale and a live covers, price and kiln-date planner is rich and useful to a restaurant; worst faults are the cup handle chopped off, cramped control labels and the quote pushed below the fold, then plain lower sections."
+   }
+  },
+  "ranking": [
+   "previous",
+   "current",
+   "none"
+  ]
+ },
+ {
+  "scores": {
+   "current": {
+    "visual": 15,
+    "originality": 11,
+    "ux": 13,
+    "responsive": 8,
+    "why": "An indigo block-print hero with speckled plates drawn to scale, a covers configurator, prices and a firing queue is specific and useful, though the hero's stacked controls are crowded and spill past the desktop fold."
+   },
+   "previous": {
+    "visual": 14,
+    "originality": 12,
+    "ux": 11,
+    "responsive": 7,
+    "why": "A handsome serif and a dip-the-bowl glaze toy feel owned by a pottery, but the headline breaks into five ragged lines on desktop, the flat vector wares are thin and large areas sit empty with no prices."
+   },
+   "none": {
+    "visual": 11,
+    "originality": 5,
+    "ux": 10,
+    "responsive": 7,
+    "why": "A cream-and-terracotta landing page with clip-art crockery, card grid and form is orderly but interchangeable with any template, and its phone nav wraps leaving Enquire orphaned."
+   }
+  },
+  "ranking": [
+   "current",
+   "previous",
+   "none"
+  ]
+ },
+ {
+  "scores": {
+   "none": {
+    "visual": 11,
+    "originality": 6,
+    "ux": 10,
+    "responsive": 6,
+    "why": "A tidy cream-and-terracotta template with clear sections and specs, but flat clip-art crockery feels generic and the phone nav wraps to orphan 'Enquire' on its own line."
+   },
+   "previous": {
+    "visual": 14,
+    "originality": 11,
+    "ux": 11,
+    "responsive": 7,
+    "why": "Handsome serif type and an inventive glaze-dipping bowl plus covers calculator, but the flat vector pots and wide pale emptiness feel thin, and the bucket is sliced by the phone fold."
+   },
+   "current": {
+    "visual": 15,
+    "originality": 12,
+    "ux": 12,
+    "responsive": 7,
+    "why": "An indigo block-print hero with to-scale speckled plates, live pricing and a kiln queue is specific to selling to restaurants, but the hero controls are crammed and spill below the fold and the cup handle looks clipped."
+   }
+  },
+  "ranking": [
+   "current",
+   "previous",
+   "none"
+  ]
+ }
+]

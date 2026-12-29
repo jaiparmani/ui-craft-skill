@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>Run</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:#fff;color:#000;overscroll-behavior:none;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+  body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  [hidden]{display:none!important}
+  .screen{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:12px;
+    padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  #live{height:100vh;height:100dvh;touch-action:none;overflow:hidden}
+  body.paused,body.paused #live{background:#ffd400}
+
+  .status{display:flex;justify-content:space-between;gap:8px;font-size:18px;font-weight:800;text-transform:uppercase}
+  .status span{border:3px solid #000;border-radius:8px;padding:4px 10px}
+  .status .bad{background:#000;color:#fff}
+  .metrics{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;text-align:center}
+  .label{font-size:clamp(14px,2.6vh,22px);font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+  .value{font-weight:900;line-height:.95;letter-spacing:-.03em;white-space:nowrap}
+  #dist{font-size:min(36vw,23vh)}
+  #pace{font-size:min(27vw,16vh)}
+  #time{font-size:min(19vw,11vh)}
+  .rule{border-top:4px solid #000}
+
+  button{font:inherit;color:#000;background:#fff;border:4px solid #000;border-radius:20px;min-height:72px;
+    padding:8px 16px;font-size:24px;font-weight:900;text-transform:uppercase;cursor:pointer;touch-action:none}
+  button.solid{background:#000;color:#fff}
+  button:focus-visible{outline:5px solid #0047ff;outline-offset:3px}
+  .controls{display:flex;gap:16px}
+  .controls button{flex:1;height:clamp(96px,17vh,160px);font-size:clamp(24px,7vw,36px)}
+
+  /* hold-to-confirm: the fill sweeps across while held */
+  .hold{position:relative;overflow:hidden;isolation:isolate}
+  .hold::after{content:"";position:absolute;inset:0;background:#d64500;transform-origin:left;transform:scaleX(0);z-index:-1}
+  .hold.holding::after{transform:scaleX(1);transition:transform var(--hold) linear}
+  .hold small{display:block;font-size:15px;letter-spacing:.08em}
+
+  #start{justify-content:space-between}
+  h1{font-size:min(22vw,96px);font-weight:900;line-height:.9;text-transform:uppercase}
+  h2{font-size:22px;font-weight:900;text-transform:uppercase;border-bottom:4px solid #000;padding-bottom:4px;margin-top:12px}
+  p{font-size:20px;font-weight:600;line-height:1.35}
+  .stack{display:flex;flex-direction:column;gap:14px}
+  #go{height:30vh;min-height:160px;font-size:64px}
+  .units{display:flex;gap:12px}
+  .units button{flex:1}
+  .units button[aria-pressed=true]{background:#000;color:#fff}
+
+  #summary,#start{max-width:640px;margin:0 auto}
+  .big{text-align:center}
+  .big .value{font-size:min(30vw,170px)}
+  .trio{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
+  .trio .value{font-size:min(13vw,64px)}
+  svg{width:100%;height:auto;border:4px solid #000;border-radius:16px}
+  table{width:100%;border-collapse:collapse;font-size:24px;font-weight:800}
+  th{font-size:15px;text-transform:uppercase;text-align:left;padding:6px 4px}
+  td{padding:10px 4px;border-top:2px solid #000;white-space:nowrap}
+  td.barcell{width:50%}
+  .bar{height:22px;background:#000;border-radius:4px}
+  tr.best .bar{background:#ff5a00;border:3px solid #000}
+  .tag{font-size:13px;background:#000;color:#fff;border-radius:4px;padding:2px 5px;margin-left:6px}
+
+  @media (orientation:landscape) and (max-height:560px){
+    .metrics{flex-direction:row;align-items:center}
+    .metrics>div{flex:1}
+    .rule{display:none}
+    #dist,#pace,#time{font-size:min(12vw,28vh)}
+    .controls button{height:88px}
+  }
+</style>
+</head>
+<body>
+
+<main id="start" class="screen">
+  <div class="stack">
+    <h1>Go<br>run</h1>
+    <p>Hold to pause or finish, so sweat and stray taps don't stop your run.</p>
+    <p>Keep this page open with the screen on. A browser can't track you reliably in the background.</p>
+    <div class="units" role="group" aria-label="Distance units">
+      <button data-unit="km">Kilometres</button>
+      <button data-unit="mi">Miles</button>
+    </div>
+  </div>
+  <div class="stack">
+    <button id="go" class="solid">Start</button>
+    <button id="demo">Simulated demo run</button>
+  </div>
+</main>
+
+<main id="live" class="screen" hidden>
+  <div class="status" role="status">
+    <span id="state">Running</span>
+    <span id="gps">GPS…</span>
+  </div>
+  <div class="metrics">
+    <div><div class="value" id="dist">0.00</div><div class="label" id="distLabel">km</div></div>
+    <div class="rule"></div>
+    <div><div class="value" id="pace">–:––</div><div class="label" id="paceLabel">pace /km</div></div>
+    <div class="rule"></div>
+    <div><div class="value" id="time">0:00</div><div class="label">time</div></div>
+  </div>
+  <div class="controls">
+    <button id="pause" class="solid hold" style="--hold:600ms">Pause<small>hold</small></button>
+    <button id="resume" class="solid" hidden>Resume</button>
+    <button id="finish" class="hold" style="--hold:1500ms" hidden>Finish<small>hold</small></button>
+  </div>
+</main>
+
+<main id="summary" class="screen" hidden>
+  <div class="label" id="when"></div>
+  <div class="big"><div class="value" id="sDist"></div><div class="label" id="sDistLabel"></div></div>
+  <div class="trio rule" style="padding-top:12px">
+    <div><div class="value" id="sTime"></div><div class="label">time</div></div>
+    <div><div class="value" id="sPace"></div><div class="label" id="sPaceLabel"></div></div>
+  </div>
+  <section id="routeBox" class="stack">
+    <h2>Route</h2>
+    <svg id="route" viewBox="0 0 400 300" role="img" aria-label="Shape of your route. Circle marks the start, square the finish."></svg>
+    <p>● start &nbsp; ■ finish</p>
+  </section>
+  <section class="stack">
+    <h2>Splits</h2>
+    <table id="splits"></table>
+  </section>
+  <button id="again" class="hold" style="--hold:900ms">New run<small>hold — clears this summary</small></button>
+</main>
+
+<script>
+"use strict";
+const KEY = "run.v1", UNIT_M = { km: 1000, mi: 1609.344 };
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k){ try { localStorage.removeItem(k); } catch {} }
+};
+let unit = store.get("run.unit") === "mi" ? "mi" : "km";
+let run = null;       // {status, startedAt, elapsed, since, dist, seg, pts:[[lat,lon,metres,ms,seg]], demo}
+let anchor = null;    // last accepted position
+let watchId = null, demoId = null, tickId = null, wakeLock = null;
+let lastFix = 0, gpsError = "", rejects = 0, ticks = 0;
+
+/* ---------- maths ---------- */
+const elapsed = () => run.elapsed + (run.status === "running" ? (Date.now() - run.since) * (run.demo ? 20 : 1) : 0);
+
+function metres(a, b){
+  const R = 6371000, r = Math.PI / 180;
+  const h = Math.sin((b.lat - a.lat) * r / 2) ** 2 +
+    Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function clock(ms){
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  const ss = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+}
+// pace in ms per unit; anything slower than an hour per unit is noise
+function paceText(ms, m){
+  if (m < 10) return "–:––";
+  const p = ms / m * UNIT_M[unit];
+  return p > 3600000 ? "–:––" : clock(Math.round(p / 1000) * 1000);
+}
+// pace over roughly the last 30 s of the current segment
+function currentPace(){
+  const now = elapsed(), recent = run.pts.filter(p => p[4] === run.seg && now - p[3] <= 30000);
+  if (recent.length < 2) return "–:––";
+  const a = recent[0];
+  return paceText(now - a[3], run.dist - a[2]);
+}
+function splits(){
+  const size = UNIT_M[unit], out = [];
+  let mark = size, prevT = 0, prev = [0, 0, 0, 0];
+  for (const p of run.pts){
+    while (p[2] >= mark){
+      const f = p[2] === prev[2] ? 1 : (mark - prev[2]) / (p[2] - prev[2]);
+      const t = prev[3] + f * (p[3] - prev[3]);
+      out.push({ n: out.length + 1, m: size, ms: t - prevT });
+      prevT = t; mark += size;
+    }
+    prev = p;
+  }
+  const rest = run.dist - (mark - size);
+  if (rest >= 50) out.push({ n: out.length + 1, m: rest, ms: run.elapsed - prevT, partial: true });
+  return out;
+}
+
+/* ---------- position ---------- */
+function addFix(lat, lon, acc){
+  if (!run || run.status !== "running") return;
+  if (acc > 35) return;
+  lastFix = Date.now(); gpsError = "";
+  const fix = { lat, lon, t: elapsed() };
+  if (anchor){
+    const d = metres(anchor, fix), dt = Math.max((fix.t - anchor.t) / 1000, 1);
+    if (d < Math.max(3, acc * 0.3)) return;        // standing-still jitter
+    if (d / dt > 9){                               // faster than a sprinter: GPS jump
+      if (++rejects < 4) return;
+      run.seg++;                                   // it persisted: re-anchor without counting it
+    } else run.dist += d;
+  }
+  rejects = 0;
+  anchor = fix;
+  run.pts.push([lat, lon, run.dist, fix.t, run.seg]);
+}
+function startSensors(){
+  anchor = null; rejects = 0; lastFix = 0; gpsError = "";
+  if (run.demo){
+    let i = run.pts.length;
+    const beat = () => {
+      const a = ++i / 16;                          // 20x time: one beat = 10 run-seconds, ~3 m/s
+      const rad = 0.0036 * (1 + 0.25 * Math.sin(a * 3));
+      addFix(51.5 + rad * Math.sin(a), -0.12 + rad * 1.6 * Math.cos(a), 5);
+    };
+    beat(); demoId = setInterval(beat, 500);
+  } else if (!navigator.geolocation){
+    gpsError = "No GPS";
+  } else {
+    watchId = navigator.geolocation.watchPosition(
+      p => addFix(p.coords.latitude, p.coords.longitude, p.coords.accuracy),
+      e => { gpsError = e.code === 1 ? "GPS blocked" : "No GPS"; render(); },
+      { enableHighAccuracy: true, maximumAge: 0 });
+  }
+  keepAwake();
+  clearInterval(tickId);
+  tickId = setInterval(() => { render(); if (++ticks % 20 === 0) save(); }, 250);
+}
+function stopSensors(){
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  clearInterval(demoId); clearInterval(tickId);
+  watchId = demoId = tickId = null;
+  if (wakeLock) wakeLock.release().catch(() => {});
+  wakeLock = null;
+}
+async function keepAwake(){
+  try {
+    const lock = await navigator.wakeLock.request("screen");
+    if (run && run.status === "running") wakeLock = lock; else lock.release();
+  } catch {}
+}
+
+/* ---------- state ---------- */
+function save(){
+  if (run) store.set(KEY, { ...run, elapsed: elapsed(), since: Date.now() });
+}
+function begin(demo){
+  run = { status: "running", startedAt: Date.now(), elapsed: 0, since: Date.now(), dist: 0, seg: 0, pts: [], demo };
+  startSensors(); show("live"); save();
+}
+function pause(){
+  run.elapsed = elapsed(); run.status = "paused";
+  stopSensors(); buzz([80, 60, 80]); show("live"); save();
+}
+function resume(){
+  run.status = "running"; run.since = Date.now(); run.seg++;
+  startSensors(); buzz(80); show("live"); save();
+}
+function finish(){
+  run.status = "done"; stopSensors(); buzz(300); save(); show("summary");
+}
+function reset(){
+  run = null; store.del(KEY); show("start");
+}
+const buzz = p => { if (navigator.vibrate) navigator.vibrate(p); };
+
+/* ---------- views ---------- */
+function show(name){
+  for (const id of ["start", "live", "summary"]) $(id).hidden = id !== name;
+  const paused = name === "live" && run.status === "paused";
+  document.body.classList.toggle("paused", paused);
+  $("pause").hidden = paused;
+  $("resume").hidden = $("finish").hidden = !paused;
+  for (const b of document.querySelectorAll("[data-unit]")) b.setAttribute("aria-pressed", b.dataset.unit === unit);
+  if (name === "live") render();
+  if (name === "summary") renderSummary();
+  scrollTo(0, 0);
+}
+function render(){
+  if (!run || run.status === "done") return;
+  const paused = run.status === "paused";
+  $("dist").textContent = (run.dist / UNIT_M[unit]).toFixed(2);
+  $("distLabel").textContent = unit;
+  $("time").textContent = clock(elapsed());
+  // when paused, show the average: there is no current pace
+  $("pace").textContent = paused ? paceText(run.elapsed, run.dist) : currentPace();
+  $("paceLabel").textContent = (paused ? "avg pace /" : "pace /") + unit;
+  $("state").textContent = paused ? "Paused" : run.demo ? "Demo ×20" : "Running";
+  const stale = !lastFix || Date.now() - lastFix > 10000;
+  const gps = paused ? "GPS off" : gpsError || (stale ? (run.pts.length ? "GPS weak" : "Finding GPS") : "GPS ok");
+  $("gps").textContent = gps;
+  $("gps").className = !paused && gps !== "GPS ok" ? "bad" : "";
+}
+function renderSummary(){
+  $("when").textContent = (run.demo ? "Demo run · " : "") +
+    new Date(run.startedAt).toLocaleString([], { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  $("sDist").textContent = (run.dist / UNIT_M[unit]).toFixed(2);
+  $("sDistLabel").textContent = unit;
+  $("sTime").textContent = clock(run.elapsed);
+  $("sPace").textContent = paceText(run.elapsed, run.dist);
+  $("sPaceLabel").textContent = "avg pace /" + unit;
+  drawRoute();
+
+  const list = splits(), full = list.filter(s => !s.partial);
+  const pace = s => s.ms / s.m;
+  const fastest = full.length > 1 ? full.reduce((a, b) => pace(b) < pace(a) ? b : a) : null;
+  const top = Math.min(...list.map(pace));
+  $("splits").innerHTML = list.length
+    ? `<tr><th>${unit}</th><th>pace</th><th>speed (longer is faster)</th></tr>` + list.map(s =>
+        `<tr class="${s === fastest ? "best" : ""}"><td>${s.partial ? (s.m / UNIT_M[unit]).toFixed(2) : s.n}</td>` +
+        `<td>${paceText(s.ms, s.m)}${s === fastest ? '<span class="tag">BEST</span>' : ""}</td>` +
+        `<td class="barcell"><div class="bar" style="width:${Math.max(5, top / pace(s) * 100).toFixed(1)}%"></div></td></tr>`).join("")
+    : "<tr><td>Too short for a split.</td></tr>";
+}
+function drawRoute(){
+  const pts = run.pts;
+  $("routeBox").hidden = pts.length < 2;
+  if (pts.length < 2) return;
+  const k = Math.cos(pts[0][0] * Math.PI / 180);
+  const xs = pts.map(p => p[1] * k), ys = pts.map(p => -p[0]);
+  const min = a => a.reduce((m, v) => Math.min(m, v)), max = a => a.reduce((m, v) => Math.max(m, v));
+  const x0 = min(xs), y0 = min(ys), w = max(xs) - x0 || 1e-9, h = max(ys) - y0 || 1e-9;
+  const s = Math.min(360 / w, 260 / h);
+  const at = i => [((xs[i] - x0) * s + (400 - w * s) / 2).toFixed(1), ((ys[i] - y0) * s + (300 - h * s) / 2).toFixed(1)];
+  const d = pts.map((p, i) => (i && p[4] === pts[i - 1][4] ? "L" : "M") + at(i).join(" ")).join("");
+  const [sx, sy] = at(0), [ex, ey] = at(pts.length - 1);
+  $("route").innerHTML =
+    `<path d="${d}" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<circle cx="${sx}" cy="${sy}" r="11" fill="#fff" stroke="#000" stroke-width="6"/>` +
+    `<rect x="${ex - 10}" y="${ey - 10}" width="20" height="20" fill="#ff5a00" stroke="#000" stroke-width="4"/>`;
+}
+
+/* ---------- input ---------- */
+function holdButton(btn, action){
+  let timer = null, pointer = null;
+  const ms = parseInt(btn.style.getPropertyValue("--hold"), 10);
+  const cancel = () => { clearTimeout(timer); timer = pointer = null; btn.classList.remove("holding"); };
+  const press = () => {
+    if (timer) return;
+    btn.classList.add("holding");
+    timer = setTimeout(() => { cancel(); action(); }, ms);
+  };
+  btn.addEventListener("pointerdown", e => {
+    if (e.button || timer) return;
+    pointer = e.pointerId; btn.setPointerCapture(pointer); press();
+  });
+  // a sweaty finger slides: only cancel if it leaves the button by a wide margin
+  btn.addEventListener("pointermove", e => {
+    if (e.pointerId !== pointer) return;
+    const r = btn.getBoundingClientRect(), pad = 40;
+    if (e.clientX < r.left - pad || e.clientX > r.right + pad || e.clientY < r.top - pad || e.clientY > r.bottom + pad) cancel();
+  });
+  for (const type of ["pointerup", "pointercancel"])
+    btn.addEventListener(type, e => { if (e.pointerId === pointer) cancel(); });
+  btn.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter"){ e.preventDefault(); if (!e.repeat) press(); } });
+  btn.addEventListener("keyup", cancel);
+  btn.addEventListener("blur", cancel);
+}
+holdButton($("pause"), pause);
+holdButton($("finish"), finish);
+holdButton($("again"), reset);
+$("resume").onclick = resume;
+$("go").onclick = () => begin(false);
+$("demo").onclick = () => begin(true);
+for (const b of document.querySelectorAll("[data-unit]"))
+  b.onclick = () => { unit = b.dataset.unit; store.set("run.unit", unit); show("start"); };
+document.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") save();
+  else if (run && run.status === "running") keepAwake();
+});
+addEventListener("pagehide", save);
+
+// after a reload, an unfinished run comes back paused so nothing is lost
+run = store.get(KEY);
+if (run && run.status === "running") run.status = "paused";
+show(!run ? "start" : run.status === "done" ? "summary" : "live");
+</script>
+</body>
+</html>

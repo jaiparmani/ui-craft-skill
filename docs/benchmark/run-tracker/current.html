@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffe500">
+<title>Run</title>
+<style>
+:root{--ink:#0b0b0b;--paper:#fff;--hold:#ffe500;--push:#ff8a3d;--ease:#7fe0ff;--off:#e4e4e0;--field:var(--hold);
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--rule:4px solid var(--ink)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--field);color:var(--ink);font:700 18px/1.3 "Avenir Next",Avenir,"Segoe UI",Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums;color-scheme:light}
+body{min-height:100dvh}
+button{font:inherit;color:inherit;background:var(--paper);border:var(--rule);border-radius:10px;min-height:48px;padding:var(--s2) var(--s4);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{translate:0 2px}
+button:focus-visible,input:focus-visible+span{outline:4px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+svg.num{display:block;overflow:visible;max-width:100%;fill:none;stroke:currentColor;stroke-width:17;stroke-linejoin:round}
+noscript{display:block;padding:var(--s5)}
+
+/* run screen */
+#run{min-height:100dvh;max-width:560px;margin:auto;display:grid;grid-template-rows:auto 1fr auto;gap:var(--s3);
+  padding:max(var(--s3),env(safe-area-inset-top)) max(var(--s4),env(safe-area-inset-right)) max(var(--s4),env(safe-area-inset-bottom)) max(var(--s4),env(safe-area-inset-left))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:var(--s3)}
+#gps{font-size:18px}
+.top button{background:transparent;border-width:3px;min-height:44px;padding:var(--s1) var(--s3);font-size:16px}
+.read{display:flex;flex-direction:column;justify-content:space-evenly;gap:var(--s3);min-width:0}
+.cue{display:flex;align-items:center;gap:var(--s3);font-size:clamp(34px,10.5vw,54px);font-weight:900;line-height:1;text-transform:uppercase}
+.cue svg{width:.9em;height:.9em;flex:none;fill:var(--ink)}
+#pace svg{height:clamp(110px,23dvh,210px);width:100%}
+.unit{margin-top:var(--s2);font-size:20px}
+.gauge{position:relative;height:42px;border:var(--rule);background:var(--paper)}
+.gauge i{position:absolute;inset:0 39% 0 39%;background:var(--ink)}
+.gauge b{position:absolute;top:-10px;bottom:-10px;width:16px;margin-left:-8px;background:var(--ink);border:4px solid var(--paper);outline:3px solid var(--ink);left:50%;transition:left .5s}
+.ends{display:flex;justify-content:space-between;font-size:16px;margin-top:var(--s3)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);border-top:var(--rule);padding-top:var(--s3)}
+.pair>div{min-width:0}
+.pair svg{height:clamp(40px,7.5dvh,66px);width:100%}
+#gap{font-size:22px;border-top:var(--rule);padding-top:var(--s2)}
+.controls{display:grid;gap:var(--s3)}
+.row{display:grid;grid-template-columns:1fr 1.6fr;gap:var(--s3)}
+.big{min-height:clamp(96px,15dvh,128px);font-size:28px;font-weight:900;line-height:1.1}
+.hold{position:relative;overflow:hidden;background:var(--ink);color:var(--paper);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+.hold::before{content:"";position:absolute;left:0;right:0;top:0;height:18px;background:var(--hold);transform-origin:left;transform:scaleX(0)}
+.hold.holding::before{transform:scaleX(1);transition:transform .9s linear}
+.hold small{display:block;font-size:17px}
+.target{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+.target button{min-width:76px;min-height:60px;font-size:24px}
+.target p{text-align:center;font-size:20px}
+#note{position:fixed;z-index:5;left:var(--s4);right:var(--s4);top:max(var(--s3),env(safe-area-inset-top));max-width:528px;margin:auto;background:var(--ink);color:var(--paper);border:4px solid var(--paper);border-radius:10px;padding:var(--s3) var(--s4);display:flex;align-items:center;justify-content:space-between;gap:var(--s3);font-size:24px}
+#note button{color:var(--ink);font-size:18px}
+@media (orientation:landscape) and (min-width:640px){
+  #run{max-width:1200px;grid-template-columns:1.6fr 1fr;grid-template-rows:auto 1fr;column-gap:var(--s6)}
+  .top{grid-column:1/-1}.controls{align-self:end}
+  #pace svg{height:clamp(90px,28dvh,280px)}
+  .row{grid-template-columns:1fr}.big{min-height:clamp(80px,22dvh,160px)}
+}
+
+/* summary */
+#sum{max-width:640px;margin:auto;padding:max(var(--s5),env(safe-area-inset-top)) var(--s4) max(var(--s5),env(safe-area-inset-bottom))}
+h1{font-size:28px;line-height:1.2;font-weight:900}
+h1:focus{outline:none}
+#total{margin:var(--s5) 0 var(--s4)}
+#total svg{height:clamp(80px,22vw,140px);width:100%}
+#sum .pair{border-bottom:var(--rule);padding-bottom:var(--s3)}
+h2{font-size:22px;margin:var(--s6) 0 var(--s2)}
+.key{display:flex;justify-content:space-between;font-size:16px}
+ol{list-style:none}
+.split{display:grid;grid-template-columns:4.2em 1fr 3.4em;align-items:center;gap:var(--s3);min-height:52px;border-top:2px solid var(--ink)}
+.split>span:last-child{text-align:right;font-size:22px;font-weight:900}
+.dev{position:relative;height:30px}
+.dev::before{content:"";position:absolute;left:50%;top:-11px;bottom:-11px;border-left:3px dashed var(--ink)}
+.dev i{position:absolute;top:0;bottom:0;border:3px solid var(--ink)}
+.dev .fast{right:50%;background:var(--ink)}
+.dev .slow{left:50%;background:var(--push)}
+.split small{display:block;font-size:14px;line-height:1.1}
+.actions{display:grid;gap:var(--s3);margin-top:var(--s6)}
+.actions button{min-height:64px;font-size:22px}
+.actions .primary{background:var(--ink);color:var(--paper);min-height:88px;font-size:28px}
+#status{min-height:2.6em;margin-top:var(--s3)}
+
+dialog{margin:auto;width:min(92vw,400px);border:var(--rule);border-radius:12px;padding:var(--s5);color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:#000a}
+fieldset{border:0;display:flex;gap:var(--s2);margin:var(--s3) 0}
+fieldset label{flex:1}
+fieldset input{position:absolute;opacity:0}
+fieldset span{display:block;text-align:center;border:3px solid var(--ink);border-radius:8px;padding:var(--s3)}
+fieldset input:checked+span{background:var(--ink);color:var(--paper)}
+dialog button{width:100%;margin-top:var(--s2)}
+@media (prefers-reduced-motion:reduce){.gauge b{transition:none}button:active{translate:none}}
+</style>
+</head>
+<body>
+<noscript>This run tracker needs JavaScript.</noscript>
+
+<main id="run" hidden>
+  <header class="top">
+    <span id="gps"></span>
+    <button id="demoBtn" type="button">Simulated run</button>
+  </header>
+  <section class="read" aria-label="Run readout">
+    <h1 class="cue"><svg id="cueIcon" viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span id="cue"></span></h1>
+    <div>
+      <div id="pace"></div>
+      <p class="unit" id="paceUnit"></p>
+    </div>
+    <div aria-hidden="true">
+      <div class="gauge"><i></i><b id="needle"></b></div>
+      <div class="ends"><span>Slower</span><span>On target</span><span>Faster</span></div>
+    </div>
+    <div class="pair">
+      <div><div id="dist"></div><p class="unit">km</p></div>
+      <div><div id="time"></div><p class="unit">time</p></div>
+    </div>
+    <p id="gap"></p>
+  </section>
+  <div class="controls">
+    <div class="target" id="targetRow" hidden>
+      <button type="button" id="slower" aria-label="Target pace 5 seconds slower">+5 s</button>
+      <p>Target<br><span id="target"></span> /km</p>
+      <button type="button" id="faster" aria-label="Target pace 5 seconds faster">−5 s</button>
+    </div>
+    <div class="row">
+      <button type="button" class="big" id="second">Lap</button>
+      <button type="button" class="big hold" id="pause">Pause<small>hold</small></button>
+      <button type="button" class="big" id="resume" hidden>Resume</button>
+    </div>
+  </div>
+</main>
+
+<main id="sum" hidden>
+  <h1 id="headline" tabindex="-1"></h1>
+  <div id="total"></div>
+  <div class="pair">
+    <div><div id="sDist"></div><p class="unit">km</p></div>
+    <div><div id="sPace"></div><p class="unit">average /km</p></div>
+  </div>
+  <h2>Splits</h2>
+  <div class="key" id="key"><span>← faster</span><span id="keyT"></span><span>slower →</span></div>
+  <ol id="splits"></ol>
+  <div id="lapWrap"><h2>Your laps</h2><ol id="laps"></ol></div>
+  <div class="actions">
+    <button type="button" class="primary" id="save">Save run</button>
+    <button type="button" id="copy">Copy summary</button>
+    <button type="button" id="discard">Discard run</button>
+    <button type="button" id="again">Start a new run</button>
+  </div>
+  <p id="status" role="status"></p>
+</main>
+
+<div id="note" hidden><span id="noteText"></span><button type="button" id="undo" hidden>Undo</button></div>
+<p class="sr" id="say" aria-live="polite"></p>
+
+<dialog id="demo" aria-labelledby="demoTitle">
+  <h2 id="demoTitle" style="margin-top:0">Simulated run</h2>
+  <p>No location is read. Pace and distance are made up so you can try the screen.</p>
+  <fieldset><legend class="sr">Clock speed</legend>
+    <label><input type="radio" name="speed" value="1" checked><span>1×</span></label>
+    <label><input type="radio" name="speed" value="10"><span>10×</span></label>
+    <label><input type="radio" name="speed" value="60"><span>60×</span></label>
+  </fieldset>
+  <button type="button" id="lose">Lose GPS signal</button>
+  <button type="button" id="close">Done</button>
+</dialog>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const KEY = "run.current.v1", SAVED = "run.saved.v1", BAND = 8;
+
+/* Numerals drawn as road paint: the same heavy shapes on every phone. */
+const GLYPH = {
+  0:"M8.5 34C8.5 0 51.5 0 51.5 34V66C51.5 100 8.5 100 8.5 66Z",
+  1:"M15 27L35 9V100",
+  2:"M9 32C9 1 51.5 1 51.5 31C51.5 50 9 67 9 91.5H60",
+  3:"M8 8.5H49L27 41C59 38 61 91.5 29 91.5C19 91.5 12 87 8 80",
+  4:"M41 100V6L9 67H60",
+  5:"M52 8.5H14L11 48C25 35 51.5 39 51.5 65C51.5 97 17 99 8 82",
+  6:"M43 6C21 27 8.5 46 8.5 65C8.5 30 51.5 33 51.5 65C51.5 100 8.5 100 8.5 65",
+  7:"M0 8.5H50L22 100",
+  8:"M30 8.5C6 8.5 6 46 30 46S54 8.5 30 8.5ZM30 46C2 46 2 91.5 30 91.5S58 46 30 46Z",
+  9:"M17 94C39 73 51.5 54 51.5 35C51.5 70 8.5 67 8.5 35C8.5 0 51.5 0 51.5 35",
+  "-":"M8 52H52", ":":"M11 33v.1M11 75v.1", ".":"M11 90v.1"
+};
+function draw(el, text, label){
+  if (el.dataset.t === text + label) return;
+  el.dataset.t = text + label;
+  let x = 0, g = "";
+  for (const c of text){
+    const dot = c === ":" || c === ".";
+    g += `<path transform="translate(${x})" d="${GLYPH[c]}"${dot ? ' stroke-linecap="round" style="stroke-width:20"' : ""}/>`;
+    x += dot ? 31 : 69;
+  }
+  el.innerHTML = `<svg class="num" viewBox="0 0 ${x - 9} 100" preserveAspectRatio="xMinYMid meet" role="img" aria-label="${label}">${g}</svg>`;
+}
+
+const clock = s => {
+  s = Math.max(0, Math.round(s));
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+};
+const km = m => (Math.floor(m / 10) / 100).toFixed(2);
+
+const fresh = () => ({ mode:"run", t:0, d:0, target:330, pace:330, splits:[], lastKmT:0, laps:[], gps:true, saved:false, phase:0 });
+const seeded = () => Object.assign(fresh(), { t:779, d:2360, pace:327, splits:[334, 327], lastKmT:661, phase:40 });
+
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+};
+const old = store.get(KEY);
+let S = old && Array.isArray(old.splits) ? old : seeded();
+let speed = 1, last = Date.now(), noteTimer, undoFn, lock, cueNow = "";
+
+const buzz = p => { if (navigator.vibrate) navigator.vibrate(p); };
+const say = text => { $("say").textContent = text; };
+function note(text, undo){
+  clearTimeout(noteTimer);
+  $("noteText").textContent = text;
+  undoFn = undo;
+  $("undo").hidden = !undo;
+  $("note").hidden = false;
+  say(text);
+  noteTimer = setTimeout(() => { $("note").hidden = true; }, 6000);
+}
+const hideNote = () => { clearTimeout(noteTimer); $("note").hidden = true; };
+
+function step(dt){
+  S.t += dt;
+  S.phase += dt;
+  const wanted = S.target + 17 * Math.sin(S.phase / 41) + 7 * Math.sin(S.phase / 13);
+  S.pace += (wanted - S.pace) * Math.min(1, dt / 6);
+  const before = S.d;
+  S.d += dt * 1000 / S.pace;
+  const n = Math.floor(S.d / 1000);
+  while (S.splits.length < n){
+    const mark = (S.splits.length + 1) * 1000;
+    const at = S.t - dt * (S.d - mark) / (S.d - before);
+    const split = at - S.lastKmT;
+    S.splits.push(split);
+    S.lastKmT = at;
+    note(`Km ${S.splits.length}: ${clock(split)}`);
+    buzz([180, 90, 180]);
+  }
+}
+
+function tick(){
+  const now = Date.now();
+  let dt = (now - last) / 1000 * speed;
+  last = now;
+  if (S.mode !== "run") return;
+  /* small steps keep splits right after the phone sleeps */
+  while (dt > 0){ step(Math.min(1, dt)); dt -= 1; }
+  store.set(KEY, S);
+  render();
+}
+
+const CUES = {
+  hold:{ text:"Hold this", field:"var(--hold)", icon:"M3 6h18v5H3zM3 14h18v5H3z" },
+  push:{ text:"Pick it up", field:"var(--push)", icon:"M12 2l11 12h-6v8H7v-8H1z" },
+  ease:{ text:"Ease off", field:"var(--ease)", icon:"M12 22L1 10h6V2h10v8h6z" },
+  paused:{ text:"Paused", field:"var(--paper)", icon:"M5 3h5v18H5zM14 3h5v18h-5z" },
+  lost:{ text:"No GPS", field:"var(--off)", icon:"M5 2l7 7 7-7 3 3-7 7 7 7-3 3-7-7-7 7-3-3 7-7-7-7z" },
+  start:{ text:"Go", field:"var(--hold)", icon:"M5 2l17 10L5 22z" }
+};
+
+function render(){
+  if (S.mode === "done") return;
+  const paused = S.mode === "paused";
+  const off = S.pace - S.target;
+  const state = paused ? "paused" : !S.gps ? "lost" : S.d < 30 ? "start" : off > BAND ? "push" : off < -BAND ? "ease" : "hold";
+  const cue = CUES[state];
+  document.documentElement.style.setProperty("--field", cue.field);
+  $("cue").textContent = cue.text;
+  $("cueIcon").firstElementChild.setAttribute("d", cue.icon);
+  if (state !== cueNow){ if (cueNow && state !== "start") { say(cue.text); if (!paused) buzz(state === "push" ? [300] : [80]); } cueNow = state; }
+
+  const avg = S.d >= 30 ? S.t / (S.d / 1000) : 0;
+  const shown = paused ? avg : S.gps && S.d >= 30 ? S.pace : 0;
+  draw($("pace"), shown ? clock(shown) : "-:--", shown ? `${clock(shown)} per kilometre` : "Pace not available");
+  $("paceUnit").textContent = paused ? "average /km so far" : !S.gps ? "Time still counts. Distance is waiting." : `/km now · target ${clock(S.target)}`;
+  draw($("dist"), km(S.d), `${km(S.d)} kilometres`);
+  draw($("time"), clock(S.t), `Time ${clock(S.t)}`);
+  $("needle").style.left = (S.gps && S.d >= 30 ? Math.max(3, Math.min(97, 50 - off * 1.375)) : 50) + "%";
+  $("needle").hidden = !S.gps || paused;
+  const gap = Math.round(S.t - S.d / 1000 * S.target);
+  $("gap").textContent = S.d < 30 ? "Your lead or deficit shows here." : gap === 0 ? "Overall: exactly on target." : `Overall: ${clock(Math.abs(gap))} ${gap > 0 ? "behind" : "ahead"}.`;
+  $("gps").textContent = S.gps ? "GPS good" : "GPS lost";
+  $("lose").textContent = S.gps ? "Lose GPS signal" : "Restore GPS signal";
+
+  $("targetRow").hidden = !paused;
+  $("target").textContent = clock(S.target);
+  $("pause").hidden = paused;
+  $("resume").hidden = !paused;
+  const second = $("second");
+  second.classList.toggle("hold", paused);
+  const html = paused ? "Finish<small>hold</small>" : "Lap";
+  if (second.dataset.h !== html){ second.innerHTML = second.dataset.h = html; }
+}
+
+function setMode(mode){
+  S.mode = mode;
+  last = Date.now();
+  hideNote();
+  store.set(KEY, S);
+  show();
+}
+
+function lap(){
+  const prev = S.laps.slice();
+  const from = prev.length ? prev[prev.length - 1] : { t:0, d:0 };
+  if (S.t - from.t < 3) return note("Lap just marked");
+  S.laps.push({ t:S.t, d:S.d });
+  buzz(120);
+  note(`Lap ${S.laps.length}: ${clock(S.t - from.t)}`, () => { S.laps = prev; store.set(KEY, S); note("Lap removed"); });
+  store.set(KEY, S);
+}
+
+/* Hold to act: a wet or bumped screen cannot stop the run. */
+function holdable(btn, active, action){
+  let timer, by = null;
+  const start = source => {
+    if (!active() || by !== null) return;
+    by = source;
+    btn.classList.add("holding");
+    timer = setTimeout(() => { cancel(); buzz(250); action(); }, 900);
+  };
+  const cancel = () => { clearTimeout(timer); by = null; btn.classList.remove("holding"); };
+  const release = source => {
+    if (by !== source) return;
+    cancel();
+    note("Keep holding");
+  };
+  btn.addEventListener("pointerdown", e => { if (e.button === 0){ if (btn.setPointerCapture) btn.setPointerCapture(e.pointerId); start("pointer"); } });
+  btn.addEventListener("pointerup", () => release("pointer"));
+  btn.addEventListener("pointercancel", cancel);
+  btn.addEventListener("keydown", e => { if (active() && (e.key === " " || e.key === "Enter")){ e.preventDefault(); if (!e.repeat) start("key"); } });
+  btn.addEventListener("keyup", e => { if (active() && (e.key === " " || e.key === "Enter")){ e.preventDefault(); release("key"); } });
+  btn.addEventListener("blur", cancel);
+  btn.addEventListener("contextmenu", e => e.preventDefault());
+  /* screen readers and switch control send a click with no pointer: act at once */
+  btn.addEventListener("click", e => { if (e.detail === 0 && by === null && active()) action(); });
+}
+
+let ignoreUntil = 0;
+/* a held Enter must not press whatever gets focus next */
+document.addEventListener("keydown", e => { if (e.repeat && e.key === "Enter") e.preventDefault(); }, true);
+holdable($("pause"), () => S.mode === "run", () => { setMode("paused"); ignoreUntil = Date.now() + 700; $("resume").focus({ preventScroll:true }); });
+holdable($("second"), () => S.mode === "paused" && Date.now() > ignoreUntil, () => { setMode("done"); $("headline").focus(); });
+$("second").addEventListener("click", () => { if (S.mode === "run" && Date.now() > ignoreUntil){ lap(); ignoreUntil = Date.now() + 500; } });
+$("resume").addEventListener("click", () => { if (Date.now() > ignoreUntil){ setMode("run"); $("pause").focus({ preventScroll:true }); } });
+$("undo").addEventListener("click", () => { if (undoFn) undoFn(); });
+const retarget = by => { S.target = Math.max(180, Math.min(720, S.target + by)); S.pace = S.target; store.set(KEY, S); render(); };
+$("slower").addEventListener("click", () => retarget(5));
+$("faster").addEventListener("click", () => retarget(-5));
+
+$("demoBtn").addEventListener("click", () => $("demo").showModal());
+$("close").addEventListener("click", () => $("demo").close());
+$("lose").addEventListener("click", () => { S.gps = !S.gps; store.set(KEY, S); render(); });
+document.querySelectorAll("input[name=speed]").forEach(r => r.addEventListener("change", () => { tick(); speed = Number(r.value); }));
+
+/* summary */
+function splitRows(){
+  const rows = S.splits.map((s, i) => ({ name:`Km ${i + 1}`, pace:s }));
+  const rest = S.d - S.splits.length * 1000;
+  if (rest >= 50) rows.push({ name:`${km(rest)} km`, pace:(S.t - S.lastKmT) / (rest / 1000) });
+  return rows;
+}
+function row(name, pace, tag){
+  const off = pace - S.target, w = Math.min(50, Math.abs(off) / 30 * 50);
+  const words = Math.round(off) === 0 ? "on target" : `${Math.abs(Math.round(off))} seconds ${off < 0 ? "faster" : "slower"} than target`;
+  return `<li class="split"><span>${name}${tag ? `<small>${tag}</small>` : ""}</span><span class="dev"><span class="sr">${words}</span><i class="${off < 0 ? "fast" : "slow"}" style="width:${w}%" aria-hidden="true"></i></span><span>${clock(pace)}</span></li>`;
+}
+function summaryText(){
+  return `Run: ${km(S.d)} km in ${clock(S.t)}` + (S.d >= 50 ? `, ${clock(S.t / (S.d / 1000))} /km` : "") +
+    S.splits.map((s, i) => `\nKm ${i + 1}: ${clock(s)}`).join("") + "\n(simulated)";
+}
+function renderSummary(){
+  document.documentElement.style.setProperty("--field", "var(--paper)");
+  const short = S.d < 50, avg = short ? 0 : S.t / (S.d / 1000);
+  const gap = Math.round(S.t - S.d / 1000 * S.target);
+  $("headline").textContent = short ? "Too short to measure a pace." :
+    gap === 0 ? `Right on your ${clock(S.target)} target.` :
+    `${clock(Math.abs(gap))} ${gap < 0 ? "ahead of" : "behind"} your ${clock(S.target)} /km target.`;
+  draw($("total"), clock(S.t), `Total time ${clock(S.t)}`);
+  draw($("sDist"), km(S.d), `${km(S.d)} kilometres`);
+  draw($("sPace"), short ? "-:--" : clock(avg), short ? "No average pace" : `${clock(avg)} per kilometre`);
+  const rows = splitRows();
+  const full = S.splits.length > 1 ? S.splits : [];
+  const best = Math.min(...full), worst = Math.max(...full);
+  $("splits").innerHTML = rows.length
+    ? rows.map((r, i) => row(r.name, r.pace, i < full.length ? (r.pace === best ? "fastest" : r.pace === worst ? "slowest" : "") : "")).join("")
+    : `<li class="split" style="display:block;padding-top:12px">No splits. Run at least 50 m to get one.</li>`;
+  $("key").hidden = !rows.length;
+  $("keyT").textContent = `┆ ${clock(S.target)}`;
+  $("lapWrap").hidden = !S.laps.length;
+  const marks = [{ t:0, d:0 }, ...S.laps];
+  $("laps").innerHTML = S.laps.map((l, i) => `<li class="split"><span>Lap ${i + 1}</span><span>${km(l.d - marks[i].d)} km</span><span>${clock(l.t - marks[i].t)}</span></li>`).join("");
+  $("save").textContent = S.saved ? "Saved on this device" : "Save run";
+  $("save").disabled = S.saved || short;
+  $("discard").hidden = S.saved;
+  $("status").textContent = "";
+}
+$("save").addEventListener("click", () => {
+  const list = store.get(SAVED) || [];
+  list.push({ date:new Date().toISOString(), t:S.t, d:S.d, splits:S.splits, laps:S.laps, simulated:true });
+  if (!store.set(SAVED, list)) return void ($("status").textContent = "Could not save: browser storage is blocked or full. Use Copy summary to keep this run.");
+  S.saved = true;
+  store.set(KEY, S);
+  renderSummary();
+  buzz(150);
+  $("status").textContent = "Run saved in this browser.";
+});
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(summaryText()); $("status").textContent = "Summary copied."; }
+  catch { $("status").textContent = "Copy was blocked. Select this text: " + summaryText(); }
+});
+function restart(message){
+  const previous = S;
+  S = fresh();
+  setMode("run");
+  window.scrollTo(0, 0);
+  note(message, () => { S = previous; setMode("done"); });
+}
+$("discard").addEventListener("click", () => restart("Run discarded"));
+$("again").addEventListener("click", () => restart("New run started"));
+
+async function wake(){
+  try { if (navigator.wakeLock && !document.hidden && S.mode === "run" && (!lock || lock.released)) lock = await navigator.wakeLock.request("screen"); } catch {}
+}
+function show(){
+  const done = S.mode === "done";
+  $("run").hidden = done;
+  $("sum").hidden = !done;
+  if (done){ renderSummary(); if (lock) lock.release().catch(() => {}); }
+  else { render(); wake(); }
+}
+document.addEventListener("visibilitychange", () => { tick(); wake(); });
+show();
+setInterval(tick, 250);
+</script>
+</body>
+</html>

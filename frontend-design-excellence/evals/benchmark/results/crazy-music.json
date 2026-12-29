@@ -1,0 +1,92 @@
+[
+ {
+  "scores": {
+   "none": {
+    "visual": 9,
+    "originality": 6,
+    "ux": 10,
+    "responsive": 6,
+    "why": "A deadpan goblin on a vinyl label is funny, but neon outlines on purple-black, emoji pills and a glitch title are the stock 'crazy' kit, with half-empty panels and a loop button orphaned on its own row."
+   },
+   "previous": {
+    "visual": 15,
+    "originality": 13,
+    "ux": 10,
+    "responsive": 7,
+    "why": "Poster-bold red, cream and brass music-box strip with a comb and a crank is a striking single idea; worst faults are the song label buried unreadably under the comb teeth and control rows that wrap raggedly, stranding Loud and the help button."
+   },
+   "current": {
+    "visual": 17,
+    "originality": 14,
+    "ux": 12,
+    "responsive": 8,
+    "why": "A fairground organ with a sleeping drum face, numbered pipes, colour-matched punched paper and a flywheel is a full, joyful world and still explains itself; worst faults are the title crammed against the top edge, button text sitting high and Play far down on phone."
+   }
+  },
+  "ranking": [
+   "current",
+   "previous",
+   "none"
+  ]
+ },
+ {
+  "scores": {
+   "previous": {
+    "visual": 15,
+    "originality": 13,
+    "ux": 10,
+    "responsive": 6,
+    "why": "A bold red-and-cream punched-paper music box with a crank is a distinctive idea, but the comb covers the vertical song label and the phone view cuts off the lower controls, with an orphaned slider row on desktop."
+   },
+   "none": {
+    "visual": 10,
+    "originality": 6,
+    "ux": 11,
+    "responsive": 6,
+    "why": "A neon Goblin Deck with a spinning record, emoji buttons and stacked panels is a familiar synthwave dashboard whose worst fault is generic boxed styling that runs off the screen at tablet size."
+   },
+   "current": {
+    "visual": 16,
+    "originality": 13,
+    "ux": 12,
+    "responsive": 8,
+    "why": "A fairground organ with a sleeping drum face, coloured pipes, punch-paper roll and fling wheel is rich and cohesive, with the worst fault being that the phone pushes the wheel and Play below the fold."
+   }
+  },
+  "ranking": [
+   "current",
+   "previous",
+   "none"
+  ]
+ },
+ {
+  "scores": {
+   "none": {
+    "visual": 10,
+    "originality": 7,
+    "ux": 10,
+    "responsive": 6,
+    "why": "Goblin Deck is a competent neon-on-purple card grid with an emoji-button soundboard that reads as stock 'crazy', and the tablet view crops the lower panels."
+   },
+   "current": {
+    "visual": 17,
+    "originality": 14,
+    "ux": 12,
+    "responsive": 8,
+    "why": "Wallop-o-phone is a fully art-directed fairground organ with a sleeping drum face, pipes, punchable paper roll and crank wheel, its worst fault being that on phone the wheel and Play fall below the fold."
+   },
+   "previous": {
+    "visual": 14,
+    "originality": 12,
+    "ux": 10,
+    "responsive": 7,
+    "why": "Punchdrunk's bold red piano roll and crank are a confident concept, but the song label collides with the comb teeth, desktop controls wrap awkwardly and the phone cuts off the last controls."
+   }
+  },
+  "ranking": [
+   "current",
+   "previous",
+   "none"
+  ]
+ }
+]

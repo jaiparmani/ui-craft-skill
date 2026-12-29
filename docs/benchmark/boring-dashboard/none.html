@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warehouse report</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f3ef;--card:#fff;--ink:#17201d;--mute:#5d6864;--line:#e2e0d9;--good:#17704a;--bad:#b3361b;--badbg:#fcebe6;--bar:#8a9a94}
+@media (prefers-color-scheme:dark){:root{--bg:#111513;--card:#1a201d;--ink:#e9eeeb;--mute:#9aa7a1;--line:#2c3531;--good:#62c99a;--bad:#ff8a6b;--badbg:#3a211b;--bar:#64756d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:980px;margin:0 auto;padding:40px 20px 56px}
+h1{margin:0;font-size:32px;line-height:1.15;letter-spacing:-.02em}
+h2{margin:0;font-size:17px}
+p{margin:0}
+.sub{color:var(--mute);margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:28px 0 14px}
+.kpi,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.kpi{padding:18px 20px}
+.kpi span{display:block;color:var(--mute);font-size:13px}
+.kpi b{display:block;font-size:34px;line-height:1.2;letter-spacing:-.02em;margin:6px 0}
+.kpi em{font-style:normal;font-size:13px;font-weight:600}
+.good{color:var(--good)}.worse{color:var(--bad)}
+.kpi.alert{background:var(--badbg);border-color:var(--bad)}
+.panel{overflow:hidden}
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 20px}
+select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+select:focus-visible{outline:2px solid var(--good);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:11px 20px;text-align:left;border-top:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-size:12px;font-weight:600}
+.n{text-align:right}
+tbody tr:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+tbody tr.hot,tbody tr.hot:hover{background:var(--badbg)}
+.hot .rate,.hot .cause{color:var(--bad);font-weight:600}
+.meter{display:inline-block;width:90px;height:6px;margin-right:10px;vertical-align:middle;border-radius:3px;background:var(--line)}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--bar)}
+.hot .meter i{background:var(--bad)}
+tfoot td{font-weight:700;border-top:2px solid var(--line)}
+.note{color:var(--mute);font-size:13px;margin-top:14px}
+@media (max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}.meter{display:none}th,td{padding:10px 12px}}
+@media (max-width:400px){.kpi{padding:14px}.kpi b{font-size:28px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Warehouse report</h1>
+<p class="sub">Pune hub, week 48. Compared with week 47.</p>
+</header>
+
+<section class="kpis" aria-label="Weekly totals">
+<div class="kpi"><span>Orders shipped</span><b>8,412</b><em class="good">▲ up 3%</em></div>
+<div class="kpi alert"><span>Late orders</span><b>317</b><em class="worse">▲ up 41%</em></div>
+<div class="kpi"><span>Returns</span><b>204</b><em class="good">▼ down 6%</em></div>
+<div class="kpi"><span>Pick errors</span><b>58</b><em class="worse">▲ up 2%</em></div>
+</section>
+
+<section class="panel">
+<div class="head">
+<h2>Late orders by zone and shift</h2>
+<select id="f" aria-label="Filter by zone"><option value="">All zones</option><option value="A">Zone A</option><option value="B">Zone B</option><option value="C">Zone C</option></select>
+</div>
+<div class="scroll">
+<table>
+<thead><tr><th>Zone</th><th>Shift</th><th class="n">Orders</th><th class="n">Late</th><th>Late rate</th><th>Cause</th></tr></thead>
+<tbody id="t"></tbody>
+<tfoot id="s"></tfoot>
+</table>
+</div>
+</section>
+<p class="note">Late means dispatched after the promised cut-off time. Highlighted rows have a late rate of 10% or more.</p>
+</main>
+<script>
+const d=[['A','Morning',1510,22,'Carrier'],['A','Evening',1384,31,'Carrier'],['A','Night',902,18,'Stock'],['B','Morning',1302,29,'Stock'],['B','Evening',1120,141,'Conveyor 2 down'],['B','Night',640,12,'Staffing'],['C','Morning',702,20,'Address'],['C','Evening',560,33,'Staffing'],['C','Night',292,11,'Address']];
+const num=v=>v.toLocaleString('en-US');
+const pct=(late,orders)=>(late/orders*100).toFixed(1)+'%';
+const max=Math.max(...d.map(x=>x[3]/x[2]));
+const r=()=>{
+  const rows=d.filter(x=>!f.value||x[0]===f.value);
+  t.innerHTML=rows.map(([zone,shift,orders,late,cause])=>`<tr${late/orders>=.1?' class="hot"':''}><td>${zone}</td><td>${shift}</td><td class="n">${num(orders)}</td><td class="n">${num(late)}</td><td class="rate"><span class="meter" aria-hidden="true"><i style="width:${late/orders/max*100}%"></i></span>${pct(late,orders)}</td><td class="cause">${cause}</td></tr>`).join('');
+  const orders=rows.reduce((a,x)=>a+x[2],0),late=rows.reduce((a,x)=>a+x[3],0);
+  s.innerHTML=`<tr><td colspan="2">Total</td><td class="n">${num(orders)}</td><td class="n">${num(late)}</td><td>${pct(late,orders)}</td><td></td></tr>`;
+};
+f.onchange=r;
+r();
+</script>
+</body>
+</html>

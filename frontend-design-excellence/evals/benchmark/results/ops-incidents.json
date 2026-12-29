@@ -1,0 +1,92 @@
+[
+ {
+  "scores": {
+   "current": {
+    "visual": 14,
+    "originality": 12,
+    "ux": 12,
+    "responsive": 6,
+    "why": "Annunciator board of 200 numbered lamps above a grouped list with a reserved detail pane shows the whole incident at once; worst faults are the board clipped mid-row at tablet and desktop, a large empty detail pane, and the phone Acknowledge button wrapped onto its own line."
+   },
+   "previous": {
+    "visual": 13,
+    "originality": 9,
+    "ux": 11,
+    "responsive": 7,
+    "why": "Cream flight-strip rows with solid severity edges and per-group Ack buttons read fast and look deliberate; worst faults are the service name repeated on every row, a wide empty middle on desktop and no visible overview or bulk bar."
+   },
+   "none": {
+    "visual": 9,
+    "originality": 4,
+    "ux": 10,
+    "responsive": 5,
+    "why": "Dense, legible and sensibly grouped by alert and service with shortcuts shown, but it is an unstyled-looking white table that repeats the group name on every row, and the phone toolbar wraps into six ragged rows with IDs truncated."
+   }
+  },
+  "ranking": [
+   "current",
+   "previous",
+   "none"
+  ]
+ },
+ {
+  "scores": {
+   "previous": {
+    "visual": 11,
+    "originality": 8,
+    "ux": 9,
+    "responsive": 7,
+    "why": "A dense cream ledger with severity stripes and group Ack buttons scans well, but no detail view is visible, one group fills the whole screen and wide dead gaps separate alert from host."
+   },
+   "none": {
+    "visual": 10,
+    "originality": 4,
+    "ux": 10,
+    "responsive": 5,
+    "why": "A plain white grouped table with bulk controls is functional and generic, with repetitive row titles, faint small text and IDs truncated on the phone."
+   },
+   "current": {
+    "visual": 14,
+    "originality": 12,
+    "ux": 12,
+    "responsive": 7,
+    "why": "A lamp board of all 200 alerts above a grouped list and a persistent detail pane gives overview and place-keeping at once, but the board is clipped mid-row on desktop and tablet."
+   }
+  },
+  "ranking": [
+   "current",
+   "previous",
+   "none"
+  ]
+ },
+ {
+  "scores": {
+   "current": {
+    "visual": 14,
+    "originality": 11,
+    "ux": 12,
+    "responsive": 7,
+    "why": "The annunciator lamp grid over a grouped list with a persistent detail pane and bulk bar answers the brief directly, but the lamp panel clips its last row, badly so on tablet, where it squeezes the list."
+   },
+   "previous": {
+    "visual": 11,
+    "originality": 7,
+    "ux": 8,
+    "responsive": 6,
+    "why": "A calm cream ledger with severity stripes and per-group Ack, but one group fills the screen with huge empty column gaps and no detail area or bulk bar is visible."
+   },
+   "none": {
+    "visual": 10,
+    "originality": 4,
+    "ux": 9,
+    "responsive": 5,
+    "why": "A generic thin-grey table with a useful bulk bar and key hints, but every row repeats its group name, text is small and faint, and phone rows truncate the alert IDs."
+   }
+  },
+  "ranking": [
+   "current",
+   "previous",
+   "none"
+  ]
+ }
+]

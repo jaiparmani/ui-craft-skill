@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warehouse report</title>
+<style>
+/* Material: the dock floor. Concrete, black stencil signage, safety orange, one carton per late order. */
+:root{
+  --floor:#e9e8e3;--sheet:#f7f6f2;--ink:#181a19;--soft:#53574f;--rule:#c4c3ba;
+  --hot:#c2410c;--carton:#3b3f3b;--good:#1f6b43;--tape:#f2b705;
+  --sign:"Avenir Next Condensed","Roboto Condensed","Bahnschrift SemiCondensed","Arial Narrow",sans-serif;
+  --body:"Avenir Next","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --floor:#171917;--sheet:#20231f;--ink:#eeede6;--soft:#a9ada3;--rule:#41453e;
+  --hot:#ff7a3d;--carton:#c9ccc2;--good:#6fce98;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--floor);color:var(--ink);font:15px/1.5 var(--body);font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:0 auto;padding:24px 32px 64px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+h1,h2{font-family:var(--sign);margin:0;line-height:1.05}
+h2{font-size:24px;font-weight:700}
+
+.plate{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding-bottom:12px;border-bottom:4px solid var(--ink);font-family:var(--sign);font-size:18px;font-weight:600}
+.plate span:last-child{color:var(--soft);font-weight:500}
+h1{font-size:clamp(38px,6.4vw,76px);font-weight:800;max-width:17ch;margin:40px 0 16px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--hot)}
+.def{margin:0;color:var(--soft)}
+
+.other{display:flex;flex-wrap:wrap;gap:8px 48px;margin:32px 0 48px;padding:16px 0;border-block:1px solid var(--rule)}
+.other div{display:flex;align-items:baseline;gap:8px}
+.other dt{color:var(--soft)}
+.other dd{margin:0}
+.other b{font:700 28px/1 var(--sign);margin-right:8px}
+.good{color:var(--good)}.bad{color:var(--hot)}
+
+.board{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:48px;align-items:start}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.zones{display:flex;border:2px solid var(--ink)}
+.zones button{min-height:36px;padding:4px 16px;font:700 16px var(--sign)}
+.zones button+button{border-left:2px solid var(--ink)}
+.zones button[aria-pressed=true]{background:var(--ink);color:var(--floor)}
+
+.floor{display:grid;grid-template-columns:32px repeat(3,minmax(0,1fr));gap:4px}
+.col,.row{font:600 16px var(--sign);color:var(--soft)}
+.row{align-self:center;font-size:26px;font-weight:800;color:var(--ink)}
+.bay{display:flex;flex-direction:column;gap:12px;text-align:left;background:var(--sheet);padding:12px;min-height:128px;border:2px solid transparent;transition:opacity .16s,border-color .16s}
+.bay:hover{border-color:var(--rule)}
+.bay[aria-pressed=true]{border-color:var(--ink)}
+.bay .n{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 8px}
+.bay .n b{font:800 32px/1 var(--sign)}
+.bay .n small{font-size:12px;color:var(--soft)}
+.stack{display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start}
+.stack i{width:8px;height:8px;background:var(--carton)}
+.hot .stack i{background:var(--hot)}
+.hot .n b{color:var(--hot)}
+.hot{box-shadow:inset 0 6px 0 var(--tape)}
+.off{opacity:.25}
+.key{display:flex;align-items:center;gap:8px;margin:12px 0 0 36px;color:var(--soft);font-size:13px}
+.key i{width:8px;height:8px;background:var(--carton)}
+
+.causes{list-style:none;margin:16px 0 0;padding:0}
+.causes button{display:block;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--rule)}
+.causes span{display:flex;justify-content:space-between;gap:8px}
+.causes b{font:700 20px/1.2 var(--sign)}
+.causes .bar{display:block;height:6px;margin-top:8px;background:var(--carton)}
+.causes .conv .bar{background:var(--hot)}
+.causes button[aria-pressed=true]{background:var(--ink);color:var(--floor);padding-inline:8px}
+
+.manifest{margin-top:56px}
+.status{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:baseline;margin:8px 0 16px;color:var(--soft)}
+.status button{text-decoration:underline;color:var(--ink)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--sheet)}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--rule)}
+th{border-bottom:2px solid var(--ink);font:700 15px var(--sign);white-space:nowrap}
+th button{font:inherit;min-height:28px}
+.num{text-align:right}
+th[aria-sort=ascending] button::after{content:" ↑"}
+th[aria-sort=descending] button::after{content:" ↓"}
+tr.hot{box-shadow:none}
+tr.hot td{color:var(--hot);font-weight:700}
+tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+
+@media (max-width:860px){
+  .board{grid-template-columns:minmax(0,1fr);gap:40px}
+}
+@media (max-width:560px){
+  main{padding:16px 16px 48px}
+  h1{margin-top:24px}
+  .other{flex-direction:column;margin-block:24px 32px}
+  .floor{grid-template-columns:20px repeat(3,minmax(0,1fr))}
+  .bay{padding:8px 6px}
+  .bay .n b{font-size:26px}
+  .bay .n small{width:100%}
+  .stack i{width:6px;height:6px}
+  .key{margin-left:0}
+  th,td{padding:8px 6px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header class="plate"><span>Warehouse report · Pune hub</span><span>Week 48, compared with week 47</span></header>
+
+  <h1>Late orders are up <em>41%</em>. Conveyor 2 caused 141 of 317.</h1>
+  <p class="def">Late means dispatched after the promised cut-off time.</p>
+
+  <dl class="other">
+    <div><dt>Orders shipped</dt><dd><b>8,412</b><span class="good">▲ up 3%</span></dd></div>
+    <div><dt>Returns</dt><dd><b>204</b><span class="good">▼ down 6%</span></dd></div>
+    <div><dt>Pick errors</dt><dd><b>58</b><span class="bad">▲ up 2%</span></dd></div>
+  </dl>
+
+  <div class="board">
+    <section aria-labelledby="floorTitle">
+      <div class="head">
+        <h2 id="floorTitle">Late orders by zone and shift</h2>
+        <div class="zones" id="zones" role="group" aria-label="Zone"></div>
+      </div>
+      <div class="floor" id="floor"></div>
+      <p class="key"><i aria-hidden="true"></i>One square is one late order. Select a box to see that shift.</p>
+    </section>
+    <section aria-labelledby="causeTitle">
+      <h2 id="causeTitle">Causes</h2>
+      <ul class="causes" id="causes"></ul>
+    </section>
+  </div>
+
+  <section class="manifest" aria-labelledby="tableTitle">
+    <h2 id="tableTitle">Shift by shift</h2>
+    <p class="status"><span id="status" aria-live="polite"></span><button type="button" id="reset" hidden>Show all</button></p>
+    <div class="scroll">
+      <table>
+        <thead><tr id="cols"></tr></thead>
+        <tbody id="t"></tbody>
+        <tfoot id="total"></tfoot>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+const d=[['A','Morning',1510,22,'Carrier'],['A','Evening',1384,31,'Carrier'],['A','Night',902,18,'Stock'],['B','Morning',1302,29,'Stock'],['B','Evening',1120,141,'Conveyor 2 down'],['B','Night',640,12,'Staffing'],['C','Morning',702,20,'Address'],['C','Evening',560,33,'Staffing'],['C','Night',292,11,'Address']]
+  .map(([zone,shift,orders,late,cause],i)=>({i,zone,shift,orders,late,cause,rate:late/orders}));
+const shifts=['Morning','Evening','Night'], zones=['A','B','C'], HOT='Conveyor 2 down';
+const cols=[['zone','Zone'],['shift','Shift'],['orders','Orders',1],['late','Late',1],['rate','Late rate',1],['cause','Cause']];
+const state={zone:'',cause:'',bay:null,sort:null,dir:1};
+const $=id=>document.getElementById(id);
+const n=v=>v.toLocaleString('en-IN');
+const pct=v=>(v*100).toFixed(1)+'%';
+const sum=(a,k)=>a.reduce((s,x)=>s+x[k],0);
+const match=x=>(!state.zone||x.zone===state.zone)&&(!state.cause||x.cause===state.cause)&&(state.bay===null||x.i===state.bay);
+
+$('zones').innerHTML=['',...zones].map(z=>`<button type="button" data-zone="${z}">${z||'All zones'}</button>`).join('');
+
+$('floor').innerHTML='<span></span>'+shifts.map(s=>`<span class="col">${s}</span>`).join('')+
+  zones.map(z=>`<span class="row" aria-label="Zone ${z}">${z}</span>`+d.filter(x=>x.zone===z).map(x=>
+    `<button type="button" class="bay${x.cause===HOT?' hot':''}" data-bay="${x.i}" aria-label="Zone ${z}, ${x.shift}: ${x.late} late of ${n(x.orders)} orders, cause ${x.cause}">
+      <span class="n"><b>${x.late}</b><small>${pct(x.rate)} late</small></span>
+      <span class="stack" aria-hidden="true">${'<i></i>'.repeat(x.late)}</span>
+    </button>`).join('')).join('');
+
+const causes=Object.entries(d.reduce((m,x)=>(m[x.cause]=(m[x.cause]||0)+x.late,m),{})).sort((a,b)=>b[1]-a[1]);
+$('causes').innerHTML=causes.map(([c,v])=>
+  `<li><button type="button" class="${c===HOT?'conv':''}" data-cause="${c}"><span>${c}<b>${v}</b></span><span class="bar" style="width:${v/causes[0][1]*100}%"></span></button></li>`).join('');
+
+$('cols').innerHTML=cols.map(([k,label,num])=>`<th scope="col" class="${num?'num':''}" data-key="${k}"><button type="button" data-sort="${k}">${label}</button></th>`).join('');
+
+function render(){
+  const rows=d.filter(match);
+  if(state.sort){
+    const k=state.sort;
+    rows.sort((a,b)=>state.dir*(typeof a[k]==='number'?a[k]-b[k]:a[k].localeCompare(b[k])));
+  }
+  $('t').innerHTML=rows.map(x=>`<tr class="${x.cause===HOT?'hot':''}">`+cols.map(([k,,num])=>
+    `<td class="${num?'num':''}">${k==='rate'?pct(x[k]):num?n(x[k]):x[k]}</td>`).join('')+'</tr>').join('')
+    ||'<tr><td colspan="6">No shift matches. Choose “Show all”.</td></tr>';
+  const orders=sum(rows,'orders'), late=sum(rows,'late');
+  $('total').innerHTML=rows.length?`<tr><td colspan="2">Total</td><td class="num">${n(orders)}</td><td class="num">${late}</td><td class="num">${pct(late/orders)}</td><td></td></tr>`:'';
+  $('status').textContent=`${rows.length} of ${d.length} shifts · ${late} late orders`;
+  $('reset').hidden=!state.zone&&!state.cause&&state.bay===null;
+  document.querySelectorAll('[data-zone]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.zone===state.zone));
+  document.querySelectorAll('[data-cause]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cause===state.cause));
+  document.querySelectorAll('[data-bay]').forEach(b=>{
+    b.setAttribute('aria-pressed',+b.dataset.bay===state.bay);
+    b.classList.toggle('off',!match(d[b.dataset.bay]));
+  });
+  document.querySelectorAll('[data-key]').forEach(th=>{
+    if(th.dataset.key===state.sort) th.setAttribute('aria-sort',state.dir>0?'ascending':'descending');
+    else th.removeAttribute('aria-sort');
+  });
+}
+function reset(){Object.assign(state,{zone:'',cause:'',bay:null});render()}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  const {zone,cause,bay,sort}=b.dataset;
+  if(b.id==='reset')return reset();
+  if(zone!==undefined)Object.assign(state,{zone,cause:'',bay:null});
+  if(cause!==undefined)Object.assign(state,{cause:state.cause===cause?'':cause,zone:'',bay:null});
+  if(bay!==undefined)Object.assign(state,{bay:state.bay===+bay?null:+bay,zone:'',cause:''});
+  if(sort){
+    state.dir=state.sort===sort?-state.dir:(cols.find(c=>c[0]===sort)[2]?-1:1);
+    state.sort=sort;
+  }
+  render();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')reset()});
+render();
+</script>
+</body>
+</html>

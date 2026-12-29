@@ -1,0 +1,92 @@
+[
+ {
+  "scores": {
+   "current": {
+    "visual": 16,
+    "originality": 12,
+    "ux": 13,
+    "responsive": 8,
+    "why": "Full-bleed sunlight yellow with a colossal pace, a plain 'HOLD THIS / PICK IT UP' instruction, an orange state change and huge Lap/Pause targets is exactly the in-run screen; worst fault is the dead upper-right quadrant on tablet and desktop, with 5:38 also shown both as hold and pick-up."
+   },
+   "none": {
+    "visual": 8,
+    "originality": 4,
+    "ux": 8,
+    "responsive": 4,
+    "why": "Black-on-white setup screen with an enormous START, but it shows no in-run data, opens with two paragraphs of caveats in a default-looking sans, and is only a centred phone column on desktop."
+   },
+   "previous": {
+    "visual": 9,
+    "originality": 6,
+    "ux": 8,
+    "responsive": 4,
+    "why": "Condensed heavy type and a pace stepper make a clearer, more run-specific start screen, but no in-run view is visible, 'per km' sits on the rule below it and a huge blank gap fills the middle at every size."
+   }
+  },
+  "ranking": [
+   "current",
+   "previous",
+   "none"
+  ]
+ },
+ {
+  "scores": {
+   "none": {
+    "visual": 10,
+    "originality": 5,
+    "ux": 7,
+    "responsive": 6,
+    "why": "Only a black-and-white start screen with huge GO RUN type and big buttons is shown, legible in sun but generic, with no in-run or summary view visible and the worst fault being two paragraphs of caveats and a gap above START."
+   },
+   "previous": {
+    "visual": 10,
+    "originality": 6,
+    "ux": 7,
+    "responsive": 4,
+    "why": "A target-pace setup in condensed type is tidy, but no in-run or summary view is visible and the worst fault is a large blank void between the pace note and the buttons, stretched unchanged across all sizes."
+   },
+   "current": {
+    "visual": 16,
+    "originality": 11,
+    "ux": 13,
+    "responsive": 8,
+    "why": "A full-bleed yellow/orange run screen with a giant pace figure, a HOLD THIS / PICK IT UP cue, a pace band and big Lap and hold-to-Pause buttons answers the brief, though no summary is visible and desktop leaves the upper right empty."
+   }
+  },
+  "ranking": [
+   "current",
+   "none",
+   "previous"
+  ]
+ },
+ {
+  "scores": {
+   "previous": {
+    "visual": 10,
+    "originality": 6,
+    "ux": 7,
+    "responsive": 5,
+    "why": "A crisp high-contrast pace picker with condensed type, but the images show only a setup screen (no in-run or summary view) with a large dead gap in the middle and a narrow phone column on desktop."
+   },
+   "current": {
+    "visual": 16,
+    "originality": 11,
+    "ux": 13,
+    "responsive": 8,
+    "why": "A sunlight-proof yellow/orange in-run screen with a giant pace, coaching verb, target gauge and fat Lap/hold-to-pause buttons; the worst fault is the loose desktop layout with an empty upper-right quadrant (and no summary shown)."
+   },
+   "none": {
+    "visual": 9,
+    "originality": 4,
+    "ux": 6,
+    "responsive": 5,
+    "why": "A generic black-and-white GO RUN start screen with big targets, but it shows no in-run or summary view and leads with two paragraphs of small explanatory text over a stretched-phone layout."
+   }
+  },
+  "ranking": [
+   "current",
+   "previous",
+   "none"
+  ]
+ }
+]
