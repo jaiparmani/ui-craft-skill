@@ -15,7 +15,7 @@ Direction and judgement: what should move, when, how fast, and how to check it. 
 10. How to review motion
 11. Failure table
 
-For tactile controls, animated validation, pull widgets, reactive icons, assistant states, payments and data-driven micro-motion, read `microinteractions.md` (original pattern recipes and credited Lottie Wizard inspiration index).
+For tactile controls, animated validation, pull widgets, reactive icons, assistant states, payments and data-driven micro-motion, read `microinteractions.md` (original pattern recipes and credited Lottie Wizard inspiration index). For a broader product-specific catalog see `reel-catalog.md` (54 source reels, with caption and playback evidence distinguished).
 
 Other files: scroll scenes `scroll.md`; text, SVG, morph, page and shared-element transitions `type-svg-transitions.md`; libraries and versions `tech-stack.md`; drag, scrub, flick, undo `../interaction/interaction.md`; native phone motion `../platforms/mobile.md`.
 

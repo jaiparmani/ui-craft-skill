@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0 (2026-12-31)
+
+- Expanded Lottie Wizard coverage from 24 public previews to a 54-reel, individually linked caption-level source inventory after signing in. Added sampled playback findings for six selection controls, flat data motion and payment statuses. Remaining visual-only variants are marked rather than invented.
+- Added 23 original implementation contracts covering duration switches, mixed selection, hold/fan/scrub gestures, direct-manipulation widgets, auth, semantic progress, charts, commerce, error screens, spatial workflows and material accents. Routed the domain-matched catalog through the main skill; no source videos or assets copied.
+- Verified all 54 reel IDs are unique; documentation changes only, no runtime demo or performance claim.
+
 ## 2.1.0 (2026-12-31)
 
 - Added the micro-interaction and living-interface guide with 24 individually credited public Lottie Wizard preview observations, supplemental portfolio references, original interaction briefs, platform choices and state/accessibility/performance acceptance tests.

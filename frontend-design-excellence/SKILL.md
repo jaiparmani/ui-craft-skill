@@ -52,7 +52,7 @@ Always for Screen and Showpiece: `references/foundations/ai-tells.md` (the tells
 | macOS, Windows, Linux, Electron, Tauri | `platforms/desktop.md` |
 | Tablet, foldable, ultrawide, kiosk, TV | `platforms/form-factors.md` |
 | Drag, scrub, dials, undo, "interactive", less text | `interaction/interaction.md` |
-| Tactile toggles, reactive icons, animated forms/OTP, pull widgets, assistant/payment states, living cards, data motion | `motion/microinteractions.md` |
+| Tactile toggles, reactive icons, animated forms/OTP, pull widgets, assistant/payment states, living cards, data motion | `motion/microinteractions.md`; for expanded concept selection and specific interaction ideas, `motion/reel-catalog.md` |
 | Timing and choreography; scroll stories; type, SVG, transitions; choosing a library | `motion/motion.md`; `motion/scroll.md`; `motion/type-svg-transitions.md`; `motion/tech-stack.md` |
 | Real-time 3D scene; believable objects; shaders and particles | `three-dimensional/three.md`; `three-dimensional/objects.md`; `three-dimensional/shaders.md` |
 | Glass; metal, paper, fabric, tactile controls | `materials/glass.md`; `materials/surfaces.md` |
@@ -72,7 +72,7 @@ Always for Screen and Showpiece: `references/foundations/ai-tells.md` (the tells
 - **Every visible control works.** No dead buttons, fake data claims, invented testimonials, broken image URLs, emoji as icons. Label fictional content as such where someone could be misled.
 - **All states**: loading, empty, error, partial, offline, long content, zero and huge values. Undo beats confirmation.
 - **Each platform composed on purpose.** A phone layout is its own design with thumb reach; a desktop layout uses its width, keyboard and pointer.
-- **Motion has a cause.** Something the user did, or one opening moment. Interruptible, reversible, springs for anything touched. For premium interactive controls, choose a product-specific micro-interaction from `references/motion/microinteractions.md`; map it to real state, not a decorative loop. Read the pattern’s failure and reduced-motion requirements before building.
+- **Motion has a cause.** Something the user did, or one opening moment. Interruptible, reversible, springs for anything touched. For premium interactive controls, choose a product-specific micro-interaction from `references/motion/microinteractions.md`; map it to real state, not a decorative loop. Read the pattern’s failure and reduced-motion requirements before building. For expressive or experimental jobs, scan the domain-matched rows in `references/motion/reel-catalog.md` and translate a mechanic into this product's own art direction and actual state. Use the catalog as a menu, not a checklist; never copy a reel's assets or exact interface.
 
 **Floors, not options** (whatever the style): WCAG 2.2 AA contrast; visible focus; full keyboard path; a button for every gesture; 44px touch targets, 24px minimum elsewhere, a lone text link or email address included; inputs and selects at 16px or more on phones (smaller makes iOS zoom); an `aria-label` begins with the words on the control; zoom allowed; reduced motion complete and still handsome; content readable without JavaScript where the page is a document; no scroll-jacking, unskippable intro or broken Back; a designed fallback for every WebGL scene; nothing presented as real, photographed or measured that is not.
 

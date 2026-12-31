@@ -57,7 +57,7 @@ The rules in this skill are drawn from these. When you need more depth, or the u
 
 ## Motion inspiration
 
-- **Lottie Wizard** — [Instagram](https://www.instagram.com/lottiewizard/), [studio](https://lottiewizard.com/), [portfolio](https://dribbble.com/dumbwizard12). Study semantic, tactile controls, reactive icons, animated feedback and compact motion-rich widgets. The annotated 24-preview index and original implementation recipes are in `../motion/microinteractions.md`. Public grid observed 2026-12-31; full reels require sign-in. References are inspiration, not licensed production assets.
+- **Lottie Wizard** — [Instagram](https://www.instagram.com/lottiewizard/), [studio](https://lottiewizard.com/), [portfolio](https://dribbble.com/dumbwizard12). Study semantic, tactile controls, reactive icons, animated feedback and compact motion-rich widgets. The annotated 54-reel inventory and concept-level notes are in `../motion/reel-catalog.md`; implementation contracts and the older 24-preview index are in `../motion/microinteractions.md`. Signed-in profile/caption review and sampled playback observed 2026-12-31. Evidence levels distinguish captions, preview observations and video samples; coverage is not frame-by-frame. References are inspiration, not licensed production assets.
 
 ## Motion documentation
 - GSAP ScrollTrigger (gsap.com/docs/v3/Plugins/ScrollTrigger) and demos (gsap.com/demos)

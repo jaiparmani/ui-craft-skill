@@ -43,7 +43,7 @@ What the references cover:
 |---|---|
 | Platforms | Web, PWA, iOS, Android, Flutter, React Native, desktop apps, tablets, foldables, ultrawide, kiosk, TV |
 | Styles | 34 visual styles, with what each is for and how it goes wrong |
-| Motion | Timing, scroll stories, type and SVG, page transitions, working recipes, and a [24-preview micro-interaction inspiration index](frontend-design-excellence/references/motion/microinteractions.md) with original implementation briefs for tactile controls, authentication, dynamic widgets, icons and app states |
+| Motion | Timing, scroll stories, type and SVG, page transitions, working recipes, and a [54-reel design inspiration catalog](frontend-design-excellence/references/motion/reel-catalog.md) with all exposed reel captions, sampled playback observations, and [original implementation recipes](frontend-design-excellence/references/motion/microinteractions.md) for tactile controls, authentication, dynamic widgets, icons, charts and app states |
 | 3D and materials | three.js scenes, believable objects, shaders, glass, metal, paper, fabric |
 | Products | Commerce, finance and data, media and social, work, learning, health; loading, empty, error and offline states |
 | Type and assets | Typography, Hindi and other scripts, right-to-left, photos, icons, licences |

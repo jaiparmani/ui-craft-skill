@@ -5,7 +5,7 @@ Use for animated controls, playful auth/forms, drag-to-configure widgets, icon f
 ## Contents
 
 1. Interaction contract
-2. Inspiration index (24 public previews)
+2. Inspiration index (24 historical grid previews; [54-reel catalog](reel-catalog.md))
 3. Reusable pattern recipes
 4. Platform choices
 5. Acceptance tests and maintenance
@@ -28,7 +28,7 @@ For every nominated control, write the following before implementation:
 
 ## 2. Inspiration index — Lottie Wizard
 
-Source: [@lottiewizard on Instagram](https://www.instagram.com/lottiewizard/), public profile grid observed 2026-12-31. The 24 visible December 15–30 previews are indexed below. Individual playback/captions required sign-in, so these descriptions are **thumbnail-level observations**; implementation ideas are our own extrapolations, not claims about the complete reels. Several previews advertise multiple examples; their unseen examples are not enumerated. No media was copied or downloaded. This index is a starting point, not a complete account archive.
+The original 24 public grid previews remain below as a compact historical index. The follow-up signed-in review covers all 54 accessible reel links and captions, plus selected video playback observations: **[reel-by-reel catalog](reel-catalog.md)**. Use the expanded catalog for individual concepts, provenance, evidence levels and remaining gaps. The older grid rows are thumbnail-level evidence only. All recipes are original; no media was copied or downloaded.
 
 | Source preview | Observed idea | Transferable design mechanic / where to apply it |
 |---|---|---|
@@ -108,6 +108,39 @@ finally, for current revision only:
 ```
 
 For destructive or financial operations, don't use latest-wins cancellation to infer whether a server side effect happened; use operation identity, a controlled pending state and reconcile unknown results. For local controls, update synchronous state immediately and retarget animation from its current value. For keyboard navigation keep focus on the semantic element; decorative layers should ignore pointer events.
+
+
+### Expanded mechanics from the signed-in reel review
+
+Use the [54-reel catalog](reel-catalog.md) as the discovery index; the following are original implementation contracts inspired by those categories. Each row is a distinct option rather than a requirement to use them all.
+
+| Mechanic | Trigger, state and animation | Production checks |
+|---|---|---|
+| Duration switch | A switch changes enabled; a separate bounded drag/slider previews expiry. Commit both together on release or explicit Apply if it changes persisted settings. A small expanding track visualizes duration. | Keep visible enabled state and expiry time; allow simple toggle, keyboard and numeric alternatives. Reject invalid duration; cancel restores prior state. |
+| Aggregate mixed state | Derive selected/total from child choices. Render an aggregate fill fraction and native mixed checkbox; the master action updates permitted children, not a cosmetic boolean. | All/none/partial/disabled children, keyboard Space, label count, failed writes, rapid clicks and partial server response. |
+| Hold-to-confirm | Press down previews a reversible consequence; a progress arc fills from elapsed hold time; releasing early cancels. A regular Confirm button is available. | Use only where added friction is appropriate; guard duplicate invocation, pointercancel, Escape and lost capture; provide undo where possible. |
+| Swipe option field | Stable choices with adjacent previews; drag offset maps to a tentative index, then snap to a valid item. Offer previous/next and a regular select/list. | Wrap only if domain allows, avoid trapping vertical scroll; keep focus, unavailable options visible, and committed value distinct from preview. |
+| Press-and-slide menu | Press opens options; pointer movement highlights candidate; release inside commits; release elsewhere cancels. Geometry is responsive and text stays upright. | Always support tap-to-open, arrows/Enter/Escape, touch reach, focus transfer and no accidental selection when scrolling. |
+| Scrub picker | Bounded vertical drag moves through labeled, ordered entries; display live tentative value and availability; release snaps to a valid entry. | Alternative combobox/list, increment/decrement, explicit unavailable state, no fake availability, preserved selection after cancel. |
+| Peel, fold and slider widget | A calendar peel, extendable timer or fold may reveal the next page/value from a stable anchor. Gesture displacement controls progress; release commits or returns. | Preserve date/time zone correctness, support direct input, free scroll, no hidden data, reduced-motion instant change. |
+| Lens/tuner | Map angle or slider to normalized scalar, render bounded focus/clarity response; display precise value and meaningful domain result. | Avoid expensive live blur on mobile; don't use sharpness or audio alone to encode selection. Support range input, arrows, min/max and mute. |
+| Proximity response | Derive nearest-point distance on pointer movement, ease toward a bounded deformation, clear on leave/blur. | Separate visual layer from hit areas; no global tracking outside component; pause out of view; use tap/focus fallback. |
+| Gesture tutorial | An original hand or directional cue demonstrates a single optional gesture once, only where needed. | Never block task; clear dismiss/skip, readable instructions and equivalent button action. |
+| QR / magic-link / account chooser | State machine: editing → requesting → message sent/QR ready → verified or expired; user identity appears only after verified callback. | Real scan target, visible expiry, retry, abort, alternative login, secure server verification; no credential leakage or visual-only auth. |
+| Auth feedback metaphors | Map neutral deformation to field validity, Caps Lock, failed request, retry and rate-limit. Use one quick feedback animation, not a performance. | Do not reveal secret characters unintentionally, disclose account existence, invent remaining tries, or grant access on length/gesture. |
+| Task semantic loader family | Use original metaphors based on domain (travel, files, music, clinical admin, commerce) instead of interchangeable spinners. | Actual phase/percent or indeterminate label; no fake vitals, cashback, completion or route; timeout, retry, cancel and reduced motion. |
+| Payment state system | Render the provider lifecycle into named states: pending, processing, success, failure, action needed, refund pending/refunded, cancelled, scheduled, partial where supported. | Idempotency; distinguish partial/refund balance from final settlement; show timestamp/reference and next action; never trust animation completion. |
+| Data morph | Keep a datum's key, color and numeric value stable across mark/layout changes; tween geometry from current state. Donut→band, treemap, regrouped dot array, flow bands and focus bars are alternative encodings. | Preserve totals, zero/baselines, count/area/width meaning, labels and accessibility table or textual summary. Do not animate a misleading insight. |
+| Focused bar/dial chart | Map pointer/keyboard index to data key and highlight; enlarge focus area or rotate visual focus without changing the value encoding. | Fixed value scale; identify actual date/category and units; no focus distortion interpreted as magnitude; avoid continuous motion. |
+| Date ribbon | Render date selection as a connected region across calendar cells; move endpoints with preview and commit. | Keyboard date grid, local calendar rules, unavailable days, overnight duration, exact start/end strings, no color-only selection. |
+| Commerce journey | Use event-driven glyphs for add-to-cart, saved item, confirmed order, dispatch, delivery, coupon, refund and return; use undo and retry where appropriate. | No fake discounts, false urgency or delivery precision; prevent duplicate checkout; accessible status and price text. |
+| Optional playful recovery | Render primary error explanation and recovery action immediately; optional original lightweight puzzle/interaction below it. | Correct 404/error semantics, no gameplay required for navigation, no replica of a specific game, keyboard and touch, no disabling Back. |
+| Pendulum-like page change | Map gesture or arrow to direction-aware scene transform around a stable pivot. Render outgoing/incoming panels with shared layout anchor; release commits or snaps back. | Scroll and Back remain native; no forced intro; keep all pages reachable by buttons/tabs; reduced-motion crossfade or instant switch. |
+| Spatial workflow | Link original geometric object/scene to a real list item, history and state. Selecting one highlights the same stable record everywhere. | Non-3D list fallback, meaningful accessible selection, lazy assets, no false location or shipment state. |
+| Liquid material accent | Use a separate visual surface with small bounded refraction, ripple or elastic movement on press, focus or drag. | Preserve text contrast, actual control geometry and hit targets; disable expensive effects based on device and preference; solid fallback. |
+| Illustrated empty world | Show a purpose-specific original scene for no search matches, pristine inbox, empty cart, completed task, missing files, etc. | Distinguish initial empty from error/loading/filter/permission; primary action restores useful state; omit ambient decoration if distracting. |
+
+**Implementation seed for every gesture:** keep `committedValue`, `previewValue`, `gesturePhase` and `requestState` separate. On press/drag update only preview and visual response. On release or accessible alternative, validate and commit exactly once; on Escape, pointer cancellation, loss of focus or rejection, restore the committed value. For asynchronous actions use a per-intent ID/abort signal and ignore stale completions. A CSS transition, WAAPI animation, SVG state machine, SwiftUI animation, Compose or Flutter animation is just a rendering of these values, never the authority. Test these transitions independently of the animation.
 
 ## 4. Platform choices
 
