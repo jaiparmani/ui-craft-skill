@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.1 (2026-12-31)
+
+- Follow-up video playback sampling individually identifies all 10 geometric loaders, all 8 fluid-hover cards and all 6 liquid-glass widgets, replacing generic captions in the 54-reel inventory with actionable original design directions. Seven of nine payment-state labels now confirmed; two motifs remain inferred. Source audit is still not frame-by-frame, and no media was bundled.
+
 ## 2.2.0 (2026-12-31)
 
 - Expanded Lottie Wizard coverage from 24 public previews to a 54-reel, individually linked caption-level source inventory after signing in. Added sampled playback findings for six selection controls, flat data motion and payment statuses. Remaining visual-only variants are marked rather than invented.
