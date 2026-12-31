@@ -6,6 +6,8 @@ A [Claude Code](https://claude.com/claude-code) skill that makes Claude build fr
 
 **[jaiparmani.github.io/ui-craft-skill](https://jaiparmani.github.io/ui-craft-skill/)** — the skill's website, built with the skill itself.
 
+**[Motion inspiration library](https://jaiparmani.github.io/ui-craft-skill/inspiration/)** — search and filter all 54 credited reel entries, including their original implementation directions and source links.
+
 | Page | What it shows |
 |---|---|
 | [AURUM watch](https://jaiparmani.github.io/ui-craft-skill/demos/aurum/) | Wind a mechanical watch by hand; the movement stores the hours. WebGL, scroll scenes, sound |
