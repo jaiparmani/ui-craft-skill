@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0 (2026-12-31)
+
+- Added the micro-interaction and living-interface guide with 24 individually credited public Lottie Wizard preview observations, supplemental portfolio references, original interaction briefs, platform choices and state/accessibility/performance acceptance tests.
+- Routed tactile controls, animated forms, pull-to-configure widgets, reactive icons, assistant/payment states, animated data and living materials into the skill's normal reference selection. No source media bundled; individual reels were gated, so the index is preview-level, not a complete account archive.
+
 ## 2.0.2 (2026-12-29)
 
 - VELOCITY and AURUM no longer freeze on a first visit, when no shaders are cached. In lab runs at desktop size the slowest tap while VELOCITY loaded fell from 4.6 s to 54 ms in Chromium (4x CPU slowdown) and from 12.8 s to 0.24 s in WebKit. VELOCITY shows its shoe sooner, then swaps in the see-through heel clip.
